@@ -250,6 +250,7 @@
 
   globalThis.pokerogueArt = {
     url, preload, play,
+    registerAssets(extra){Object.assign(assets.moves,extra.moves??{});Object.assign(assets.sounds,extra.sounds??{});for(const graphic of extra.graphics??[])graphics.add(graphic);},
     size: src => src.startsWith(base.href) ? assets.dimensions?.[decodeURIComponent(src.slice(base.href.length))] : undefined,
     species: (key, shiny, back) => url(assets.species[(back ? 'back/' : '') + (shiny ? 'shiny/' : '') + key]),
     trainer: key => assets.trainers[key]?.map(url),

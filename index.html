@@ -1930,6 +1930,17 @@ for(const [id,removed] of Object.entries(retiredSpeciesAbilities)){
 function normalizeSpeciesAbility(id,ability){
   return retiredSpeciesAbilities[id]?.includes(ability)?signatureAbilities.get(id):ability;
 }
+function isSpeciesAbilityChoice(id,ability){
+  return !ability||signatureAbilities.get(id)===ability||![...signatureAbilities.values()].includes(ability);
+}
+function unlockedSpeciesAbilities(id,root=baseSpeciesId(id)){
+  const signature=signatureAbilities.get(id);
+  return [...new Set((profile.traitUnlocks[root]?.abilities??[]).flatMap(ability=>{
+    if(isSpeciesAbilityChoice(id,ability)) return [ability];
+    // A family's saved signature unlock grants this species' version, never a later evolution's version.
+    return signature&&[...signatureAbilities].some(([owner,value])=>value===ability&&baseSpeciesId(owner)===root)?[signature]:[];
+  }))];
+}
 function encounterAbility(id){
   const signature=signatureAbilities.get(id);
   return signature&&!profile.traitUnlocks[id]?.abilities?.includes(signature)?signature:undefined;
@@ -2558,7 +2569,8 @@ function battleMon(entry,level=startingLevel,traits={},luck=0){
   const mon=speciesById(id);
   if(!mon)throw new RangeError('This Pokémon is not implemented.');
   const natureId=traits.natureId??1+Math.floor(Math.random()*25);
-  const abilitySlot=normalizeSpeciesAbility(id,traits.abilitySlot??rollAbility(id,luck));
+  const choice=isSpeciesAbilityChoice(id,traits.abilitySlot)?traits.abilitySlot:signatureAbilities.get(id);
+  const abilitySlot=normalizeSpeciesAbility(id,choice??rollAbility(id,luck));
   const personality=traits.personality??Math.floor(Math.random()*0x100000000);
   const unownIndex=(((personality&0x03000000)>>>18)|((personality&0x00030000)>>>12)|((personality&0x00000300)>>>6)|(personality&3))%28;
   const unownForm=id===201?('abcdefghijklmnopqrstuvwxyz'.split('').concat('exclamation_mark','question_mark')[unownIndex]):undefined;
@@ -3434,8 +3446,11 @@ async function evolvePartyMember(p,targetId,run){
     await showEvolution(p,{...evolved,shiny:p.shiny});
     const {id,name,type,base,growth,evol}=evolved;
     const previousAbilities=speciesAbilities[p.id],nextAbilities=speciesAbilities[id];
+    const previousSignature=signatureAbilities.get(p.id),nextSignature=signatureAbilities.get(id),previousAbility=p.abilityId;
     const slot=previousAbilities.common.indexOf(p.abilityId);
-    p.abilityId=p.abilityId===previousAbilities.hidden&&nextAbilities.hidden?nextAbilities.hidden:
+    p.abilityId=previousSignature||nextSignature?
+      previousSignature===previousAbility?(nextSignature??previousAbility):previousAbility:
+      p.abilityId===previousAbilities.hidden&&nextAbilities.hidden?nextAbilities.hidden:
       nextAbilities.common.includes(p.abilityId)?p.abilityId:nextAbilities.common[Math.max(0,slot)]??nextAbilities.common[0];
     Object.assign(p,{id,name,type,base,growth,evol});
     recordSeen(id);
@@ -7235,6 +7250,7 @@ $('spin').onclick=async()=>{
     return;
   }
   rolling=true;
+  const spinRun=state;
   globalThis.alolaRules?.prepareSpin?.(state);
   recordGameAnalytics('first_spin',state);
   try{
@@ -7281,7 +7297,8 @@ $('spin').onclick=async()=>{
   const stopSelector=initialLibrary?selectUnmodifiedSpinStops:selectSpinStops;
   const {mask:layoutMask,positions}=guided?{mask:0,positions:guided.positions}:stopSelector(draw,state.reels,normalIsWild);
   const layout=stackLayout(state.reels,layoutMask);
-  const finalBoard=boardAt(layout,positions);
+  const rolledBoard=boardAt(layout,positions);
+  const finalBoard=globalThis.alolaRules?.applyReelLocks?.(spinRun,rolledBoard)??rolledBoard;
   const stops=Array.from({length:boardSize},(_,column)=>2000+column*1000/(boardSize-1));
   const grid=$('grid');
   setLineLights(0);
@@ -7299,6 +7316,7 @@ $('spin').onclick=async()=>{
   });
   grid.innerHTML=strips.map(strip=>reelMarkup(strip)).join('');
   const tracks=grid.querySelectorAll('.reel-strip');
+  globalThis.alolaRules?.startReelLocks?.(spinRun,tracks,finalBoard);
   const lead=0;
   const animations=Array.from(tracks,(track,column)=>{
     const distance=(strips[column].length-boardSize)/strips[column].length*100;
@@ -7319,6 +7337,7 @@ $('spin').onclick=async()=>{
     track.style.height='100%';
     while(track.children.length>boardSize) track.lastElementChild.remove();
   });
+  globalThis.alolaRules?.endReelLocks?.(spinRun);
   grid.classList.remove('spinning');
   state.positions=Array.from(positions);
   state.layoutMask=layoutMask;
@@ -7336,6 +7355,7 @@ $('spin').onclick=async()=>{
     }
     await resolveSpin(state,finalBoard,tracks);
   }finally{
+    globalThis.alolaRules?.endReelLocks?.(spinRun);
     if($('grid').classList.contains('spinning')){
       $('grid').classList.remove('spinning');
       renderBoard(state.board,state.matches);
@@ -7529,7 +7549,7 @@ function loadProfile(){
         for(const key of ['natures','abilities'])entry[key]=[...new Set([...(entry[key]??[]),...(oldChanseyTraits[key]??[])])];
       }
       if(saved.teamPreferences?.[113]&&!saved.teamPreferences[440])saved.teamPreferences[440]={...saved.teamPreferences[113]};
-      return {viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>species[egg.id-1]&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
+      return {...(saved.starterSelectionComplete===true?{starterSelectionComplete:true}:{}),viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>species[egg.id-1]&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
     }
   }catch{}
   return {viewedRelease:'',favorites:[],playerName:'',starter:null,caught:[],unlocked:[],seen:[],shinyUnlocked:[],traitUnlocks:{},teamPreferences:{},eggs:[],tickets:0};
@@ -7537,6 +7557,15 @@ function loadProfile(){
 const profile=loadProfile();
 function saveProfile(){
   try{slotAccount.setItem(profileKey,JSON.stringify(profile));}catch{}
+}
+function initializeNewPlayerProfile(){
+  const historyKeys=[profileKey,'poke-slot-wallet-v1',...['auto',1,2,3].map(slot=>'poke-slot-run-v1-'+slot)];
+  try{if(profile.starterSelectionComplete||historyKeys.some(key=>slotAccount.getItem(key)!==null)) return false;}catch{return false;}
+  const starters=[...new Set(Object.values(regionalStarters).flat())].filter(id=>speciesById(id));
+  profile.caught=starters.slice();profile.unlocked=starters.slice();profile.seen=starters.slice();
+  profile.starterSelectionComplete=true;
+  saveProfile();
+  return true;
 }
 function completeStage(s,message){
   if(s.won) return;
@@ -7557,7 +7586,7 @@ function unlockTraits(baseId,mon){
   const source=speciesAbilities[mon.id],base=speciesAbilities[baseId];
   if(!source||!base) return;
   const commonSlot=source.common.indexOf(mon.abilityId);
-  const ability=mon.abilityId===signatureAbilities.get(mon.id)?mon.abilityId:mon.abilityId===source.hidden?base.hidden:
+  const ability=mon.abilityId===signatureAbilities.get(mon.id)?signatureAbilities.get(baseId)??mon.abilityId:mon.abilityId===source.hidden?base.hidden:
     base.common.includes(mon.abilityId)?mon.abilityId:commonSlot>=0?base.common[commonSlot]??base.common[0]:null;
   if(ability&&!entry.abilities.includes(ability)) entry.abilities.push(ability);
 }
@@ -8407,6 +8436,17 @@ for(const field of musicStyleFields){
 }
 $('settingsOpen').onclick=()=>$('settingsDialog').showModal();
 const releaseNotes=[
+  {version:'0.8.0',date:'2026-11-30',changes:[
+    ['收錄阿羅拉地區寶可夢/技能/特性','Added Alola Pokémon, moves, and abilities'],
+    ['開放阿羅拉地區挑戰關卡','Opened Alola challenge stages'],
+    ['新增超極巨化機制及相關道具','Added Gigantamax and related items'],
+    ['少量道具效果平衡','Rebalanced selected item effects'],
+    ['寶可夢特性提示機制','Added Pokémon ability notifications'],
+    ['遊戲動畫流暢度','Improved animation smoothness'],
+    ['神獸/幻獸專屬特性持續補足新設計','Continued adding signature ability designs for Legendary and Mythical Pokémon'],
+    ['調整遊戲不同階段道具稀有度機率','Adjusted item rarity rates at different stages of the game'],
+    ['優化部分細節操作直覺度','Made several interactions more intuitive']
+  ]},
   {version:'0.7.6',date:'2026-11-27',changes:[
     ['熱修進化道具','Hotfixed evolution items'],
     ['部分寶可夢進化機制實裝','Implemented additional Pokémon evolution methods'],
@@ -9057,7 +9097,7 @@ $('dexTypeClear').onclick=()=>$('dexTypeChoices').querySelectorAll(':checked').f
 const dexRegionEnds=[151,251,386,493,649,721,809,898];
 function renderSetup(){
   energyRule.textContent=musicLabel('任意屬性可觸發，一般系攻擊總條數達標即有全威力','Any type can trigger moves. Normal attacks use full power when the total line count meets the requirement.');
-  const pickingStarter=mode==='formal'&&!profile.starter&&!promotionDraft;
+  const pickingStarter=mode==='formal'&&!profile.starter&&!profile.starterSelectionComplete&&!promotionDraft;
   $('setupTitle').textContent=promotionDraft?musicLabel('宣傳用測試 · 組隊','Promotional Test · Team Builder'):mode==='trial'?musicLabel('新手教學 · 1 / 6','Tutorial · 1 / 6'):musicLabel('開始冒險 · 組隊','Start Adventure · Team Builder');
   $('starterSetup').hidden=!pickingStarter;
   $('partySetup').hidden=pickingStarter;
@@ -9210,10 +9250,10 @@ function shinyCollection(mon,root,preview,shiny){
 }
 function abilityBag(mon,root,preview){
   const {common,hidden}=speciesAbilities[mon.id];
-  const unlocked=profile.traitUnlocks[root]?.abilities??[];
+  const unlocked=unlockedSpeciesAbilities(mon.id,root);
   const chosen=preview?0:selectedTraits.get(root)?.abilitySlot??0;
   const signature=signatureAbilities.get(mon.id);
-  const options=[...new Set([...(!preview?[0]:[]),...common,...(hidden?[hidden]:[]),...unlocked,...(signature&&!common.includes(signature)&&signature!==hidden?[signature]:[])])];
+  const options=[...new Set([...(!preview?[0]:[]),...common,...(hidden?[hidden]:[]),...unlocked,...(signature&&!common.includes(signature)&&signature!==hidden?[signature]:[])])].filter(ability=>isSpeciesAbilityChoice(mon.id,ability));
   const list=options.map(id=>{
     const locked=preview||id!==0&&!unlocked.includes(id);
     const caption=id===0?musicLabel('隨機','Random'):displayAbility(id)+(id===signature?musicLabel(' · 專屬',' · Signature'):'');
@@ -9329,6 +9369,7 @@ $('teamMemberDetails').onclick=event=>{
     previewAbilityOption(event);
     if(ability.getAttribute('aria-disabled')==='true') return;
     const id=configuringMember;
+    if(!isSpeciesAbilityChoice(id,Number(ability.dataset.abilityOption))) return;
     selectedTraits.set(id,{...selectedTraits.get(id),abilitySlot:Number(ability.dataset.abilityOption)||undefined,abilityCustomized:true});
     rememberMemberSettings(id);
     renderTeamMember();
@@ -9431,7 +9472,7 @@ function openSetup(nextMode,promotion=null){
       if(!pref||!speciesById(id)) continue;
       if(pref.shiny&&profile.shinyUnlocked.includes(id)) selectedShiny.add(id);
       const natureId=known?.natures?.includes(pref.natureId)?pref.natureId:undefined;
-      const abilitySlot=known?.abilities?.includes(pref.abilitySlot)?pref.abilitySlot:undefined;
+      const abilitySlot=!isSpeciesAbilityChoice(id,pref.abilitySlot)?signatureAbilities.get(id):unlockedSpeciesAbilities(id).includes(pref.abilitySlot)?pref.abilitySlot:undefined;
       if(natureId||abilitySlot||pref.abilityCustomized) selectedTraits.set(id,{natureId,abilitySlot,abilityCustomized:pref.abilityCustomized});
     }
   }
@@ -9847,10 +9888,11 @@ async function openBattleStage(entering=false,playerEnters=entering){
     img.alt=run.enemy.name;
     const legendary=run.kind==='神獸';
     const shiny=run.enemy.shiny;
-    const label=legendary?(shiny?musicLabel('色違神獸','Shiny Legendary'):musicLabel('神獸','Legendary')):musicLabel('色違寶可夢','Shiny Pokémon');
+    const totem=Boolean(run.alolaTotem);
+    const label=totem?musicLabel('超極巨化霸主','Gigantamax Totem'):legendary?(shiny?musicLabel('色違神獸','Shiny Legendary'):musicLabel('神獸','Legendary')):shiny?musicLabel('色違寶可夢','Shiny Pokémon'):musicLabel('野生寶可夢','Wild Pokémon');
     $('trainerIntroTitle').textContent=musicLabel('第 '+run.stage+' 關','Stage '+run.stage)+' · '+label;
     const name=displayPokemon(run.enemy);
-    $('trainerIntroText').textContent=musicLabel('野生的'+(shiny?'色違':'')+name+'出現了！','A wild '+(shiny?'shiny ':'')+name+' appeared!');
+    $('trainerIntroText').textContent=totem?musicLabel('霸主寶可夢'+name+'出現了！','Totem Pokémon '+name+' appeared!'):musicLabel('野生的'+(shiny?'色違':'')+name+'出現了！','A wild '+(shiny?'shiny ':'')+name+' appeared!');
   }
   dialog.oncancel=event=>event.preventDefault();
   dialog.showModal();
@@ -11997,6 +12039,7 @@ for(const skill of Object.values(skillDetails))if(skill.effect==='SEMI_INVULNERA
 }
 for(const [name,rule]of Object.entries(moveRules))if(isCounterProtectionMove(name)){const description=(rule.description??moveEffectText(name))+musicLabel(' 防護類招式不可在同次或連續兩次拉霸中成功施放。',' Protection moves cannot succeed twice in the same or consecutive spins.');rule.description=description;skillDetails[name].description=description;}
 globalThis.installAlola?.();
+initializeNewPlayerProfile();
 state=fresh();
 render();
 showDex();
@@ -12004,7 +12047,7 @@ showDex();
 </script>
 <script src="./assets/alola-effects.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/alola-animations.js?v=20261129-1"></script>
-<script src="./assets/alola-engine.js?v=20261130-flow-fix-2"></script>
+<script src="./assets/alola-engine.js?v=20261130-rock-lock-1"></script>
 <script src="./assets/reliable-media.js?v=20261127-media-1"></script>
 <script src="./assets/ability-notices.js?v=20261130-flow-fix-2"></script>
 <script defer src="./assets/player-account.js?v=20261129-alola-cache-1"></script>

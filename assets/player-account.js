@@ -8,14 +8,106 @@ const keys=['poke-slot-profile-v1','poke-slot-wallet-v1','poke-slot-settings-v1'
 const marker='poke-slot-account-active-v1',cachePrefix='poke-slot-cloud-cache-v1-';
 const $=id=>document.getElementById(id);
 let client,session,records={},revision=0,pending=false,request=null,sending=null,blocked=false,timer,booted=false,busy=false,errorKind='',message='';
-let initialized=false,registeredName='',nameReady=false;
+let initialized=false,registeredName='',nameReady=false,authLocked=false,authEpoch=0;
+let stateEventActive=false;
+let writerHeld=false,writerRelease=null,writerUnavailable=false,pageClosing=false,guestReadFailed=false,guestStorageError=null;
+const guestUnsaved={};
+const accountRequests=new Set();
 const initialSettings=()=>{try{return JSON.parse(localStorage.getItem('poke-slot-settings-v1')||'{}');}catch{return {};}};
 const text=(zh,en)=>((booted?document.documentElement.lang:initialSettings().language)==='en'?en:zh);
 function valid(data){return data&&typeof data==='object'&&!Array.isArray(data)&&Object.entries(data).every(([k,v])=>keys.includes(k)&&typeof v==='string');}
 function cacheKey(){return cachePrefix+session.user.id;}
-function persist(){if(!session)return;localStorage.setItem(cacheKey(),JSON.stringify({records,revision,pending,request}));}
+function requireWriter(){if(!writerHeld||pageClosing)throw Object.assign(new Error('This account is not writable in this tab'),{code:'ACCOUNT_TAB_LOCKED'});}
+function persist(){if(!session)return;requireWriter();localStorage.setItem(cacheKey(),JSON.stringify({records,revision,pending,request}));}
+function writerBlocked(unsupported=false){
+ writerUnavailable=true;blocked=true;errorKind='tab';
+ message=unsupported?text('此瀏覽器目前無法安全鎖定帳號存檔。請使用支援分頁鎖的新版瀏覽器，並從 HTTPS 正式網站登入。訪客遊玩不受影響。','This browser cannot safely lock account saves. Use an up-to-date browser with Web Locks on the HTTPS game website. Guest play remains available.'):
+ text('這個帳號已在另一個分頁開啟。請回到原分頁繼續，避免覆蓋尚未同步的紀錄。關閉原分頁後，再按「重新檢查」。','This account is already open in another tab. Continue there to protect unsynced progress. After closing that tab, select Check again.');
+ $('accountStartup').hidden=false;render();
+ let dialog=$('accountWriterLock');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='accountWriterLock';dialog.setAttribute('aria-labelledby','accountWriterLockTitle');
+  Object.assign(dialog.style,{width:'min(640px,94vw)',maxHeight:'90dvh',border:'4px solid #554966',background:'#ece7d4',color:'#253c36',padding:'1rem',font:'inherit'});
+  const title=document.createElement('h2');title.id='accountWriterLockTitle';title.textContent=text('帳號存檔保護','Account save protection');
+  const note=document.createElement('p');note.textContent=message;
+  const retry=document.createElement('button');retry.id='accountWriterRetry';retry.type='button';retry.textContent=text('重新檢查','Check again');retry.onclick=()=>location.reload();
+  dialog.append(title,note,retry);dialog.oncancel=e=>e.preventDefault();document.body.append(dialog);
+ }
+ if(!dialog.open)dialog.showModal();
+}
+async function acquireWriter(){
+ if(!navigator.locks?.request){writerBlocked(true);return false;}
+ return new Promise(resolve=>{
+  let answered=false;
+  navigator.locks.request('poke-slot-account-writer-v1-'+session.user.id,{mode:'exclusive',ifAvailable:true},lock=>{
+   answered=true;
+   if(!lock){writerBlocked();resolve(false);return;}
+   if(authLocked||pageClosing){resolve(false);return;}
+   writerHeld=true;resolve(true);
+   return new Promise(release=>{writerRelease=()=>{writerHeld=false;release();};});
+  }).catch(()=>{if(!answered){writerBlocked(true);resolve(false);}});
+ });
+}
+function releaseWriter(){
+ clearTimeout(timer);
+ if(writerHeld&&(pending||request))try{persist();}catch{}
+ pageClosing=true;
+ for(const controller of accountRequests)controller.abort();
+ const release=writerRelease;writerRelease=null;writerHeld=false;release?.();
+}
+function guestStorageFailure(error,read=false){
+ guestStorageError=error;guestReadFailed||=read;errorKind='storage';
+ message=guestReadFailed?text('無法讀取此瀏覽器的本機紀錄，已停止載入與寫入，避免覆蓋原有進度。請允許網站儲存後重新載入。','Local progress cannot be read. Loading and writing have stopped to protect existing progress. Allow website storage, then reload.'):
+ text('本機儲存失敗，最新變更暫時只在這個分頁。請重試儲存或下載未同步備份，確認成功後再關閉分頁。','Local storage failed. Recent changes remain only in this tab. Retry saving or download an unsynced backup before closing it.');
+ render();if(guestReadFailed)$('accountStartup').hidden=false;
+}
+function retryGuestStorage(){
+ if(guestReadFailed){location.reload();return;}
+ try{for(const [key,value]of Object.entries(guestUnsaved)){localStorage.setItem(key,value);delete guestUnsaved[key];}guestStorageError=null;errorKind='';message=text('本機紀錄已儲存。','Local progress saved.');render();}
+ catch(error){guestStorageFailure(error);}
+}
+function checkGuestReadable(){for(const key of keys)try{localStorage.getItem(key);}catch(error){guestStorageFailure(error,true);throw error;}}
 function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('script'));document.head.append(s);});}
 async function sdk(){if(!client){await loadScript('./assets/vendor/supabase.js?v=20261125');client=supabase.createClient(URL,KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true,autoRefreshToken:true},global:{fetch:(input,options={})=>fetch(input,{...options,signal:options.signal||AbortSignal.timeout(12000)})}});}return client;}
+function accountChanged(){return Object.assign(new Error('Account identity changed'),{code:'ACCOUNT_CHANGED'});}
+function lockAccount(){
+ if(!authLocked){authLocked=true;authEpoch++;clearTimeout(timer);for(const controller of accountRequests)controller.abort();try{persist();}catch{}}
+ blocked=true;errorKind='auth';
+ message=text('登入狀態已改變。此帳號的未同步紀錄已保留，請重新載入後再繼續。','Sign-in status changed. Unsynced progress is preserved for its original account. Reload before continuing.');
+ $('accountStartup').hidden=false;render();
+ let dialog=$('accountAuthLock');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='accountAuthLock';dialog.setAttribute('aria-labelledby','accountAuthLockTitle');
+  Object.assign(dialog.style,{width:'min(640px,94vw)',maxHeight:'90dvh',border:'4px solid #554966',background:'#ece7d4',color:'#253c36',padding:'1rem',font:'inherit'});
+  const title=document.createElement('h2');title.id='accountAuthLockTitle';title.textContent=text('請重新讀取帳號','Reload account progress');
+  const note=document.createElement('p');note.textContent=message;
+  const backup=document.createElement('button');backup.type='button';backup.textContent=text('下載未同步備份','Download unsynced backup');backup.onclick=download;
+  const reload=document.createElement('button');reload.type='button';reload.textContent=text('重新載入','Reload');reload.onclick=()=>location.reload();
+  const guest=document.createElement('button');guest.type='button';guest.textContent=text('登出並使用訪客紀錄','Sign out and use guest progress');guest.onclick=()=>{$('accountStartupGuest').click();};
+  dialog.append(title,note,backup,reload,guest);document.body.append(dialog);dialog.oncancel=e=>e.preventDefault();
+ }
+ if(!dialog.open)dialog.showModal();
+}
+async function accountRpc(name,args){
+ if(authLocked||!session)throw accountChanged();
+ requireWriter();
+ const owner=session.user.id,epoch=authEpoch;
+ const current=await client.auth.getSession();if(current.error)throw current.error;
+ const identity=current.data?.session;
+ if(authLocked||epoch!==authEpoch||identity?.user?.id!==owner){lockAccount();throw accountChanged();}
+ requireWriter();
+ // Pin this request to the verified owner's token. A later SDK auth event must
+ // never attach a different user's bearer token to this owner's record snapshot.
+ const call=client.rpc(name,args);
+ if(!identity.access_token||typeof call.setHeader!=='function'||typeof call.abortSignal!=='function')throw new Error('Account transport unavailable');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);accountRequests.add(controller);
+ try{
+  const result=await call.setHeader('Authorization','Bearer '+identity.access_token).abortSignal(controller.signal);
+  if(authLocked||epoch!==authEpoch){lockAccount();throw accountChanged();}
+  requireWriter();
+  return result;
+ }finally{clearTimeout(timeout);accountRequests.delete(controller);}
+}
 function ui(){
  if(!$('accountDialog')){
  const style=document.createElement('style');style.textContent=`
@@ -41,7 +133,7 @@ function ui(){
  $('accountClose').onclick=()=>{$('accountDialog').close();$('accountOpen')?.focus();};
  $('accountGoogle').onclick=login;
  $('accountLogout').onclick=logout;$('accountNameSave').onclick=saveName;$('accountNameInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveName();}};
- $('accountRetry').onclick=async()=>{if(busy)return;if(errorKind==='conflict')return;blocked=false;await flush();};
+ $('accountRetry').onclick=async()=>{if(busy)return;if(!session){retryGuestStorage();return;}if(authLocked||writerUnavailable||errorKind==='conflict')return;blocked=false;await flush();};
  $('accountDownload').onclick=download;
  $('accountReload').onclick=()=>{if(confirm(text('先下載備份。重新讀取雲端將捨棄這個裝置尚未同步的變更，確定繼續？','Download a backup first. Reloading cloud progress discards unsynced changes on this device. Continue?'))){localStorage.removeItem(cacheKey());location.reload();}};
  $('accountImport').onclick=()=>{$('accountImportConfirm').hidden=false;$('accountImportPrompt').hidden=false;$('accountImportYes').focus();};
@@ -71,17 +163,18 @@ function render(){
  $('accountGoogle').hidden=!!session;
  $('accountImport').hidden=!session||revision!==0||Object.keys(records).length>0||pending||!booted;
  $('accountLogout').hidden=!session;
- $('accountRetry').hidden=!pending||errorKind==='conflict';
- $('accountDownload').hidden=!pending;
+ $('accountRetry').hidden=session?(!pending||errorKind==='conflict'||authLocked||writerUnavailable):!guestStorageError;
+ $('accountDownload').hidden=session?!pending:!Object.keys(guestUnsaved).length;
  $('accountReload').hidden=errorKind!=='conflict';
  if($('accountLanguage')){$('accountLanguage').textContent=text('English','繁體中文');$('accountLanguage').title=text('切換為英文','Switch to Traditional Chinese');}
  for(const id of ['accountGoogle','accountLogout','accountImport','accountImportYes','accountReload'])$(id).disabled=busy||!!sending;
- const badge=$('accountBadge');badge.hidden=!booted||!session||!pending;
- badge.textContent=blocked?text('雲端尚未同步・查看','Cloud not synced · Details'):text('雲端同步中…','Syncing cloud progress…');
+ const badge=$('accountBadge');badge.hidden=session?(!booted||!pending):!guestStorageError;
+ badge.textContent=!session&&guestStorageError?text('本機未儲存・查看','Local changes not saved · Details'):blocked?text('雲端尚未同步・查看','Cloud not synced · Details'):text('雲端同步中…','Syncing cloud progress…');
  $('accountStartupText').textContent=message||text('讀取帳號進度中…','Loading account progress…');
  $('accountStartupRetry').hidden=!errorKind;
- $('accountStartupGuest').hidden=!errorKind;
+ $('accountStartupGuest').hidden=!errorKind||writerUnavailable||guestReadFailed;
  if($('accountOpenLabel'))$('accountOpenLabel').textContent=session?(nickname()||text('已登入','Signed in'))+text('・帳號',' · Account'):busy?text('連線中…','Connecting…'):text('Google 登入','Sign in with Google');
+ if(!stateEventActive){stateEventActive=true;try{dispatchEvent(new Event('slot-account-state'));}finally{stateEventActive=false;}}
 }
 function nickname(){return registeredName;}
 async function saveName(){
@@ -89,22 +182,25 @@ async function saveName(){
  const name=$('accountNameInput').value.trim();
  if(!/^[A-Za-z0-9]{1,15}$/.test(name)){message=text('暱稱僅可包含 1–15 個英文字母或數字。','Nicknames must contain 1–15 letters or digits.');render();$('accountNameInput').focus();return;}
  busy=true;render();
- try{const {data,error}=await client.rpc('set_player_nickname',{new_nickname:name});if(error)throw error;if(data?.nickname!==name)throw new Error('response');registeredName=data.nickname;profile.playerName=registeredName;saveProfile();await flush();}
+ try{const {data,error}=await accountRpc('set_player_nickname',{new_nickname:name});if(error)throw error;if(data?.nickname!==name)throw new Error('response');registeredName=data.nickname;profile.playerName=registeredName;saveProfile();await flush();}
  catch(e){message=e?.code==='PT409'?text('此暱稱已被使用，請換一個。','This nickname is already taken. Choose another.'):text('暱稱尚未儲存，請稍後重試。','Nickname was not saved. Please retry.');}
  finally{busy=false;render();}
 }
 function open(){if(document.activeElement!==$('accountNameInput'))$('accountNameInput').value=nickname();render();if(!$('accountDialog').open)$('accountDialog').showModal();}
-function failure(error){blocked=true;if(error?.name==='QuotaExceededError'){errorKind='storage';message=text('此裝置儲存空間不足，變更暫時只在記憶體中。請立即下載未同步備份，再清理瀏覽器空間並重試。','Device storage is full. Changes are currently only in memory. Download an unsynced backup now, free browser storage, and retry.');render();return;}errorKind=error?.code==='PT409'||error?.status===409?'conflict':'network';message=errorKind==='conflict'?text('另一個裝置已有較新進度。已保留此裝置的未同步資料。請先下載備份，再重新讀取雲端。','Another device has newer progress. Unsynced changes are preserved here. Download a backup, then reload cloud progress.'):text('雲端同步失敗，已保留此裝置的變更。請重試；確認同步完成後再登出。','Cloud sync failed. Changes are preserved on this device. Retry and finish syncing before signing out.');render();}
+function failure(error){if(pageClosing)return;if(authLocked||error?.code==='ACCOUNT_CHANGED'){lockAccount();return;}blocked=true;if(error?.name==='QuotaExceededError'){errorKind='storage';message=text('此裝置儲存空間不足，變更暫時只在記憶體中。請立即下載未同步備份，再清理瀏覽器空間並重試。','Device storage is full. Changes are currently only in memory. Download an unsynced backup now, free browser storage, and retry.');render();return;}errorKind=error?.code==='PT409'||error?.status===409?'conflict':'network';message=errorKind==='conflict'?text('另一個裝置已有較新進度。已保留此裝置的未同步資料。請先下載備份，再重新讀取雲端。','Another device has newer progress. Unsynced changes are preserved here. Download a backup, then reload cloud progress.'):text('雲端同步失敗，已保留此裝置的變更。請重試；確認同步完成後再登出。','Cloud sync failed. Changes are preserved on this device. Retry and finish syncing before signing out.');render();}
 async function flush(){
  clearTimeout(timer);
  if(sending)return sending;
+ if(!session)return !guestStorageError;
+ if(authLocked||session&&(!writerHeld||pageClosing))return false;
  if(!session||blocked||(!pending&&!request))return !pending;
- sending=(async()=>{try{while(pending||request){if(!request){request={expected_revision:revision,new_records:{...records}};pending=false;persist();}const {data,error}=await client.rpc('save_player_game',request);if(error)throw error;if(!Number.isSafeInteger(data?.revision))throw new Error('response');revision=data.revision;pending=JSON.stringify(records)!==JSON.stringify(request.new_records);request=null;persist();}message=text('雲端進度已同步。','Cloud progress synced.');errorKind='';return true;}catch(e){pending=true;try{persist();}catch{}failure(e);return false;}finally{sending=null;render();}})();render();return sending;
+ sending=(async()=>{try{while(pending||request){if(!request){request={expected_revision:revision,new_records:{...records}};pending=false;persist();}const {data,error}=await accountRpc('save_player_game',request);if(error)throw error;if(!Number.isSafeInteger(data?.revision))throw new Error('response');revision=data.revision;pending=JSON.stringify(records)!==JSON.stringify(request.new_records);request=null;persist();}message=text('雲端進度已同步。','Cloud progress synced.');errorKind='';return true;}catch(e){pending=true;try{persist();}catch{}failure(e);return false;}finally{sending=null;render();}})();render();return sending;
 }
 async function login(){if(busy)return;busy=true;render();try{const c=await sdk();const {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch{busy=false;message=text('Google 登入無法開啟，請確認連線後再試。','Google sign-in could not start. Check your connection and retry.');render();open();}}
-async function logout(){if(busy)return;busy=true;render();try{if(pending||request){blocked=false;if(errorKind==='conflict'){blocked=true;return;}if(!await flush())return;}const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;localStorage.removeItem(marker);location.reload();}catch{message=text('無法登出，請稍後重試。','Unable to sign out. Please retry.');}finally{busy=false;render();}}
-function download(){const blob=new Blob([JSON.stringify({version:1,records,revision,unsynced:true},null,2)],{type:'application/json'});const url=globalThis.URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pokemon-slot-unsynced-backup.json';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000);}
-async function importGuest(){if(busy||revision!==0||Object.keys(records).length)return;busy=true;render();try{for(const key of keys){const value=localStorage.getItem(key);if(value!==null)records[key]=value;}pending=true;persist();if(await flush())location.reload();}catch(e){failure(e);}finally{busy=false;render();}}
+async function logout(){if(busy||authLocked||writerUnavailable||!writerHeld)return;busy=true;render();try{if(pending||request){if(errorKind==='conflict')return;blocked=false;if(!await flush())return;}const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;localStorage.removeItem(marker);location.reload();}catch{message=text('無法登出，請稍後重試。','Unable to sign out. Please retry.');}finally{busy=false;render();}}
+function download(){const backupRecords=session?records:{...safeGuestSnapshot(),...guestUnsaved};const blob=new Blob([JSON.stringify({version:1,records:backupRecords,revision,unsynced:true},null,2)],{type:'application/json'});const url=globalThis.URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pokemon-slot-unsynced-backup.json';a.click();setTimeout(()=>globalThis.URL.revokeObjectURL(url),1000);}
+async function importGuest(){if(busy||authLocked||writerUnavailable||!writerHeld||!session||revision!==0||Object.keys(records).length)return;busy=true;render();try{for(const key of keys){const value=localStorage.getItem(key);if(value!==null)records[key]=value;}pending=true;persist();if(await flush())location.reload();}catch(e){failure(e);}finally{busy=false;render();}}
+function safeGuestSnapshot(){const snapshot={};for(const key of keys)try{const value=localStorage.getItem(key);if(value!==null)snapshot[key]=value;}catch{}return snapshot;}
 function guestSnapshot(){
  const snapshot={};for(const key of keys){const value=localStorage.getItem(key);if(value!==null)snapshot[key]=value;}return snapshot;
 }
@@ -127,7 +223,7 @@ async function chooseGuestInheritance(){
     status.textContent=text('正在建立帳號進度…','Preparing account progress…');
     try{
      if(chosen===null){chosen=inherit;records=inherit?{...guest}:{};pending=true;persist();}
-     if(errorKind==='conflict'){reload.hidden=false;status.textContent=message;return;}
+     if(authLocked||errorKind==='conflict'){reload.hidden=false;status.textContent=message;return;}
      blocked=false;
      if(await flush()){resolve();return;}
      status.textContent=message;reload.hidden=errorKind!=='conflict';
@@ -140,36 +236,45 @@ async function chooseGuestInheritance(){
   });
  }finally{dialog.close();dialog.remove();}
 }
-async function boot(){if(booted)return;const script=document.createElement('script');const source=$('slotGameSource');script.textContent=source.textContent;document.body.append(script);source.remove();script.remove();booted=true;const btn=document.createElement('button');btn.id='accountOpen';btn.type='button';btn.onclick=()=>session?open():login();btn.append($('accountGoogle').querySelector('svg').cloneNode(true));const label=document.createElement('span');label.id='accountOpenLabel';btn.append(label);const controls=document.createElement('div');controls.id='accountControls';controls.append($('changelogOpen'),btn);const language=document.createElement('button');language.id='accountLanguage';language.type='button';language.onclick=()=>{settings.language=settings.language==='en'?'zh-Hant':'en';saveSettings();render();};controls.append(language);const signout=document.createElement('button');signout.id='accountQuickLogout';signout.type='button';signout.onclick=logout;controls.append(signout);$('menu').append(controls);$('accountStartup').hidden=true;render();await loadScript('./assets/ui-language.js?v=20261129-alola-1');if(session&&nameReady&&!nickname()&&!blocked){open();$('accountNameInput').focus();}if(pending&&!blocked)timer=setTimeout(flush,150);}
+async function boot(){if(booted)return;const script=document.createElement('script');const source=$('slotGameSource');script.textContent=source.textContent;document.body.append(script);source.remove();script.remove();if(guestReadFailed){guestStorageFailure(guestStorageError,true);return;}booted=true;const btn=document.createElement('button');btn.id='accountOpen';btn.type='button';btn.onclick=()=>session?open():login();btn.append($('accountGoogle').querySelector('svg').cloneNode(true));const label=document.createElement('span');label.id='accountOpenLabel';btn.append(label);const controls=document.createElement('div');controls.id='accountControls';controls.append($('changelogOpen'),btn);const language=document.createElement('button');language.id='accountLanguage';language.type='button';language.onclick=()=>{settings.language=settings.language==='en'?'zh-Hant':'en';saveSettings();render();};controls.append(language);const signout=document.createElement('button');signout.id='accountQuickLogout';signout.type='button';signout.onclick=logout;controls.append(signout);$('menu').append(controls);$('accountStartup').hidden=true;render();await loadScript('./assets/ui-language.js?v=20261202-galar-1');if(session&&nameReady&&!nickname()&&!blocked){open();$('accountNameInput').focus();}if(pending&&!blocked)timer=setTimeout(flush,150);}
 const adapter=globalThis.slotAccount={
- getItem(key){return session?(records[key]??null):localStorage.getItem(key);},
- setItem(key,value){if(!keys.includes(key))throw new Error('Unknown save key');if(!session){localStorage.setItem(key,value);return;}records[key]=String(value);pending=true;try{persist();}catch(e){failure(e);return;}render();if(!blocked){clearTimeout(timer);timer=setTimeout(flush,350);}},
+ getSyncState(){
+  const account=Boolean(session),unsavedKeys=Object.freeze(Object.keys(guestUnsaved));
+  const unavailable=authLocked||writerUnavailable||pageClosing||account&&!writerHeld;
+  return Object.freeze({mode:account?'account':'guest',accountId:session?.user?.id??null,revision:account?revision:null,pending:account?Boolean(pending||request||sending):unsavedKeys.length>0,blocked:account?Boolean(blocked||unavailable):guestReadFailed,errorKind,unsavedKeys,canWrite:Boolean(booted&&!unavailable&&(account?!blocked:!guestReadFailed))});
+ },
+ getItem(key){if(session)return records[key]??null;try{return Object.hasOwn(guestUnsaved,key)?guestUnsaved[key]:localStorage.getItem(key);}catch(error){guestStorageFailure(error,true);throw error;}},
+ setItem(key,value){if(authLocked)throw accountChanged();if(!keys.includes(key))throw new Error('Unknown save key');if(!session){if(guestReadFailed)throw guestStorageError;try{localStorage.setItem(key,value);delete guestUnsaved[key];if(!Object.keys(guestUnsaved).length&&guestStorageError){guestStorageError=null;errorKind='';message='';render();}return;}catch(error){guestUnsaved[key]=String(value);guestStorageFailure(error);throw error;}}requireWriter();records[key]=String(value);pending=true;try{persist();}catch(e){failure(e);throw e;}render();if(!blocked){clearTimeout(timer);timer=setTimeout(flush,350);}},
  flush,
 };
-addEventListener('beforeunload',e=>{if(session&&(pending||request)){e.preventDefault();e.returnValue='';}});
-addEventListener('online',()=>{if(errorKind==='network'){blocked=false;flush();}});
+addEventListener('beforeunload',e=>{if(session&&(pending||request)||!session&&Object.keys(guestUnsaved).length){e.preventDefault();e.returnValue='';}});
+addEventListener('pagehide',releaseWriter);
+addEventListener('pageshow',event=>{if(event.persisted&&pageClosing)location.reload();});
+addEventListener('online',()=>{if(!authLocked&&writerHeld&&!pageClosing&&errorKind==='network'){blocked=false;flush();}});
 async function start(){ui();render();try{
  const query=new globalThis.URL(location.href).searchParams;
  const authError=query.has('error')||location.hash.includes('error=');
  const hasSession=!!localStorage.getItem('sb-giptktculfrnawpbodqw-auth-token');const wasSignedIn=!!localStorage.getItem(marker);
- if(!query.has('code')&&!hasSession&&!localStorage.getItem(marker)&&!authError){await boot();return;}
+ if(!query.has('code')&&!hasSession&&!localStorage.getItem(marker)&&!authError){checkGuestReadable();await boot();return;}
  const c=await sdk();const result=await c.auth.getSession();if(result.error)throw result.error;session=result.data.session;
  if(authError||query.has('code')){const clean=new globalThis.URL(location.href);for(const key of ['code','error','error_code','error_description'])clean.searchParams.delete(key);if(clean.hash.includes('error='))clean.hash='';history.replaceState(null,'',clean.pathname+clean.search+clean.hash);}
- if(!session){localStorage.removeItem(marker);message=authError?text('Google 登入未完成，請再試一次。','Google sign-in did not finish. Please retry.'):wasSignedIn?text('登入已過期，目前使用訪客紀錄。請重新登入讀取帳號進度。','Your session expired. Guest progress is active. Sign in again to load account progress.'):'';await boot();if(message)open();return;}
+ if(!session){localStorage.removeItem(marker);message=authError?text('Google 登入未完成，請再試一次。','Google sign-in did not finish. Please retry.'):wasSignedIn?text('登入已過期，目前使用訪客紀錄。請重新登入讀取帳號進度。','Your session expired. Guest progress is active. Sign in again to load account progress.'):'';checkGuestReadable();await boot();if(message)open();return;}
+ if(!await acquireWriter())return;
  localStorage.setItem(marker,'1');
+ c.auth.onAuthStateChange((event,next)=>{if((next?.user?.id??null)!==session.user.id)lockAccount();});
  let cached;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null');}catch{}
- const {data,error}=await c.rpc('get_player_save');if(error)throw error;if(!Number.isSafeInteger(data?.revision)||!valid(data.records))throw new Error('response');
+ const {data,error}=await accountRpc('get_player_save');if(error)throw error;if(!Number.isSafeInteger(data?.revision)||!valid(data.records))throw new Error('response');
  records=data.records;revision=data.revision;
  if(cached&&(cached.pending||cached.request)&&valid(cached.records)&&Number.isSafeInteger(cached.revision)){
  records=cached.records;revision=cached.revision;pending=true;request=cached.request;
  if(request&&(!Number.isSafeInteger(request.expected_revision)||!valid(request.new_records)))throw new Error('cache');
  await flush();
  }
- const named=await c.rpc('get_player_nickname');if(!named.error&&(named.data?.nickname===null||typeof named.data?.nickname==='string')){registeredName=named.data.nickname||'';nameReady=true;}else{message=text('暱稱功能暫時無法使用，請稍後重新載入。','Nicknames are temporarily unavailable. Reload later.');}
+ const named=await accountRpc('get_player_nickname');if(!named.error&&(named.data?.nickname===null||typeof named.data?.nickname==='string')){registeredName=named.data.nickname||'';nameReady=true;}else{message=text('暱稱功能暫時無法使用，請稍後重新載入。','Nicknames are temporarily unavailable. Reload later.');}
  await chooseGuestInheritance();
- persist();initialized=true;await boot();
- c.auth.onAuthStateChange((event,next)=>{if(!initialized)return;if((next?.user?.id??null)!==session.user.id){blocked=true;message=text('登入狀態已改變。請重新載入，避免使用錯誤帳號的進度。','Sign-in status changed. Reload to use the correct account progress.');errorKind='auth';$('accountStartup').hidden=false;render();}});
- }catch{errorKind='startup';message=text('無法安全讀取帳號進度。遊戲尚未啟動，訪客紀錄沒有被覆蓋。請重新連線，或登出後玩訪客模式。','Account progress could not be loaded safely. The game has not started and guest progress is unchanged. Reconnect or sign out to play as a guest.');render();}}
+ if(authLocked)return;persist();initialized=true;await boot();
+
+ }catch(error){if(guestReadFailed||!session&&['SecurityError','QuotaExceededError'].includes(error?.name)){guestStorageFailure(error,true);return;}if(writerUnavailable)return;if(authLocked){lockAccount();return;}errorKind='startup';message=text('無法安全讀取帳號進度。遊戲尚未啟動，訪客紀錄沒有被覆蓋。請重新連線，或登出後玩訪客模式。','Account progress could not be loaded safely. The game has not started and guest progress is unchanged. Reconnect or sign out to play as a guest.');render();}}
 start();
 })();
 

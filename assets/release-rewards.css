@@ -1,0 +1,10 @@
+#changelogEntries .release-reward-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:.6em .8em;margin:.8em 0 .25em;padding:.65em;border:2px solid #948257;background:#fff0bd;color:#293b35;text-align:left}
+#changelogEntries .release-reward-row p{margin:0;overflow-wrap:anywhere}
+#changelogEntries .release-reward-row button{font:inherit;font-size:.95em;white-space:nowrap;margin:0;padding:.4em .65em;min-height:2.4em}
+#changelogEntries .release-reward-status{grid-column:1/-1;font-size:.85em;line-height:1.4;color:#78492c}
+#changelogEntries .release-reward-status:empty{display:none}
+#releaseRewardNotice{width:min(760px,90vw);max-height:90dvh;box-sizing:border-box}
+#releaseRewardNotice h2{margin:0 0 1em;padding:.5em;background:#264e43;color:#fff0bd;font-size:1.1em}
+#releaseRewardNotice p{margin:1em 0 1.5em;line-height:1.5;overflow-wrap:anywhere}
+#releaseRewardNotice .release-reward-actions{display:flex;justify-content:flex-end;gap:.65em;flex-wrap:nowrap}
+#releaseRewardNotice .release-reward-actions button{font:inherit;min-height:2.4em;margin:0;padding:.4em .8em;white-space:nowrap}

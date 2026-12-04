@@ -1657,6 +1657,14 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 #regionChoices button{font-size:18px;padding:6px;grid-template-rows:112px 24px 18px;gap:4px;box-sizing:border-box}
 #regionChoices .region-map{height:112px;aspect-ratio:auto}#regionChoices small{font-size:13px}
 </style>
+<link rel="stylesheet" href="./assets/party-switch.css?v=20261202-prelaunch-3">
+<link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
+<link rel="preload" as="image" href="./assets/party-switch/background.png">
+<link rel="preload" as="image" href="./assets/party-switch/main.png">
+<link rel="preload" as="image" href="./assets/party-switch/slot.png">
+<link rel="preload" as="image" href="./assets/party-switch/slot-selected.png">
+<link rel="preload" as="image" href="./assets/party-switch/cancel.png">
+<link rel="preload" as="image" href="./assets/party-switch/cancel-selected.png">
 <main>
 <div id="championBlackout" hidden aria-hidden="true"></div>
 <dialog id="stageResupply" aria-labelledby="stageResupplyTitle">
@@ -1870,6 +1878,7 @@ const abilityNames={"1":"惡臭","2":"降雨","3":"加速","4":"戰鬥盔甲","5
 const abilityDescriptions=["","每次攻擊有 5% 機率增加 1 次可拉霸機會。","每次拉霸將 5 個未連線圖案變成水。","增加 1 次可拉霸機會。","單次傷害超過最大 HP 的 50% 時，該次傷害減半。","滿血時受到的傷害減少 75%。","每次拉霸將 1 個非水圖案變成水，持續至本關結束。","免疫麻痺。","地面系連線時對手無法反擊。","受到物理傷害時有 50% 機率使對手麻痺。","電系傷害改為回復自身 HP。","水系傷害改為回復自身 HP。","免疫混亂。","免疫天氣效果。","招式必定命中。","免疫睡眠。","受傷後變成命中招式的屬性。","免疫中毒與劇毒。","火系傷害改為攻擊與特攻各提升 1 階。","免疫攻擊招式機率附帶的異常狀態。","免疫混亂。","對手的減益轉移到其後續上場的寶可夢。","對手每次反擊後攻擊降低 1 階。","對手無法主動更換。","受到物理傷害時使對手損失 10% 最大 HP。","只會受到效果絕佳的招式傷害。","免疫地面系傷害。","受到物理傷害時，有 50% 機率使對手中毒、麻痺或灼傷。","每次拉霸後將自身的中毒、麻痺或灼傷傳給對手。","免疫能力下降。","換下場時治癒異常狀態。","電系傷害改為攻擊與特攻各提升 1 階。","造成傷害時有 25% 機率額外造成 50% 傷害。","雨天多 2 次可拉霸機會。","晴天多 2 次可拉霸機會。","將命中率下降返還給對手。","上場時複製對手的特性。","物理傷害變為 2 倍。","受到物理傷害時有 50% 機率使對手中毒。","免疫威嚇。","免疫冰凍。","免疫灼傷。","對手無法主動更換。","免疫特殊傷害。","每條水系連線回復 5% 最大 HP。","每次拉霸將 5 個未連線圖案變成地面。","對手反擊後損失 10% 最大 HP。","受到的火系和冰系傷害減半。","睡眠時免疫額外傷害。","受到物理傷害時有 50% 機率使對手灼傷。","免疫無法更換的效果。","招式必定命中。","免疫攻擊下降。","每次拉霸有 10% 機率偷走對手的道具。","一次拉霸計為兩次。","上場時攻擊提高 2 階，命中降低 2 階。","受到物理傷害時有 50% 機率使對手混亂。","使用電系招式後，特攻提高 1 階。","使用電系招式後，攻擊提高 1 階。","依天氣變成水、火或冰屬性。","道具不會被偷走。","陷入異常狀態時有 50% 機率立即痊癒。","受到異常狀態時攻擊提高 3 階。","受到異常狀態時防禦提高 3 階。","每次拉霸使對手損失 5% 最大 HP。","低於 50% HP 時，拉霸後將 最多 3 個未連線圖案變成草。","低於 50% HP 時，拉霸後將 最多 3 個未連線圖案變成火。","低於 50% HP 時，拉霸後將 最多 3 個未連線圖案變成水。","低於 50% HP 時，拉霸後將 8 個未連線圖案變成蟲。","造成物理傷害時有 10% 機率使對手混亂。","每次拉霸將 5 個未連線圖案變成火。","對手無法主動更換。","免疫睡眠。","免疫能力下降。","物理傷害變為 2 倍。","單次傷害超過最大 HP 的 50% 時，該次傷害減半。","消除場上的天氣效果。","免疫混亂。"];
 const speciesAbilities={"1":{"common":[65],"hidden":34},"2":{"common":[65],"hidden":34},"3":{"common":[65],"hidden":34},"4":{"common":[66],"hidden":null},"5":{"common":[66],"hidden":null},"6":{"common":[66],"hidden":null},"7":{"common":[67],"hidden":44},"8":{"common":[67],"hidden":44},"9":{"common":[67],"hidden":44},"10":{"common":[19],"hidden":50},"11":{"common":[61],"hidden":null},"12":{"common":[14],"hidden":null},"13":{"common":[19],"hidden":50},"14":{"common":[61],"hidden":null},"15":{"common":[68],"hidden":null},"16":{"common":[51],"hidden":null},"17":{"common":[51],"hidden":null},"18":{"common":[51],"hidden":null},"19":{"common":[50,62],"hidden":55},"20":{"common":[50,62],"hidden":55},"21":{"common":[51],"hidden":null},"22":{"common":[51],"hidden":null},"23":{"common":[22,61],"hidden":null},"24":{"common":[22,61],"hidden":null},"25":{"common":[9],"hidden":31},"26":{"common":[9],"hidden":31},"27":{"common":[8],"hidden":null},"28":{"common":[8],"hidden":null},"29":{"common":[38],"hidden":55},"30":{"common":[38],"hidden":55},"31":{"common":[38],"hidden":null},"32":{"common":[38],"hidden":55},"33":{"common":[38],"hidden":55},"34":{"common":[38],"hidden":null},"35":{"common":[56],"hidden":null},"36":{"common":[56],"hidden":null},"37":{"common":[18],"hidden":70},"38":{"common":[18],"hidden":70},"39":{"common":[56],"hidden":null},"40":{"common":[56],"hidden":null},"41":{"common":[39],"hidden":null},"42":{"common":[39],"hidden":null},"43":{"common":[34],"hidden":50},"44":{"common":[34],"hidden":1},"45":{"common":[34],"hidden":27},"46":{"common":[27],"hidden":6},"47":{"common":[27],"hidden":6},"48":{"common":[14],"hidden":50},"49":{"common":[19],"hidden":null},"50":{"common":[8,71],"hidden":null},"51":{"common":[8,71],"hidden":null},"52":{"common":[53],"hidden":null},"53":{"common":[7],"hidden":null},"54":{"common":[6,13],"hidden":33},"55":{"common":[6,13],"hidden":33},"56":{"common":[72],"hidden":null},"57":{"common":[72],"hidden":null},"58":{"common":[22,18],"hidden":null},"59":{"common":[22,18],"hidden":null},"60":{"common":[11,6],"hidden":33},"61":{"common":[11,6],"hidden":33},"62":{"common":[11,6],"hidden":33},"63":{"common":[28,39],"hidden":null},"64":{"common":[28,39],"hidden":null},"65":{"common":[28,39],"hidden":null},"66":{"common":[62],"hidden":null},"67":{"common":[62],"hidden":null},"68":{"common":[62],"hidden":null},"69":{"common":[34],"hidden":null},"70":{"common":[34],"hidden":null},"71":{"common":[34],"hidden":null},"72":{"common":[29,64],"hidden":44},"73":{"common":[29,64],"hidden":44},"74":{"common":[69,5],"hidden":8},"75":{"common":[69,5],"hidden":8},"76":{"common":[69,5],"hidden":8},"77":{"common":[50,18],"hidden":49},"78":{"common":[50,18],"hidden":49},"79":{"common":[12,20],"hidden":null},"80":{"common":[12,20],"hidden":null},"81":{"common":[42,5],"hidden":null},"82":{"common":[42,5],"hidden":null},"83":{"common":[51,39],"hidden":null},"84":{"common":[50,48],"hidden":null},"85":{"common":[50,48],"hidden":null},"86":{"common":[47],"hidden":null},"87":{"common":[47],"hidden":null},"88":{"common":[1,60],"hidden":null},"89":{"common":[1,60],"hidden":null},"90":{"common":[75],"hidden":null},"91":{"common":[75],"hidden":null},"92":{"common":[26],"hidden":null},"93":{"common":[26],"hidden":null},"94":{"common":[26],"hidden":null},"95":{"common":[69,5],"hidden":null},"96":{"common":[15],"hidden":39},"97":{"common":[15],"hidden":39},"98":{"common":[52,75],"hidden":null},"99":{"common":[52,75],"hidden":null},"100":{"common":[43,9],"hidden":null},"101":{"common":[43,9],"hidden":null},"102":{"common":[34],"hidden":null},"103":{"common":[34],"hidden":null},"104":{"common":[69,31],"hidden":4},"105":{"common":[69,31],"hidden":4},"106":{"common":[7],"hidden":null},"107":{"common":[51],"hidden":39},"108":{"common":[20,12],"hidden":13},"109":{"common":[26],"hidden":1},"110":{"common":[26],"hidden":1},"111":{"common":[31,69],"hidden":null},"112":{"common":[31,69],"hidden":null},"113":{"common":[30,32],"hidden":null},"114":{"common":[34],"hidden":null},"115":{"common":[48],"hidden":39},"116":{"common":[33],"hidden":6},"117":{"common":[38],"hidden":6},"118":{"common":[33,41],"hidden":31},"119":{"common":[33,41],"hidden":31},"120":{"common":[35,30],"hidden":null},"121":{"common":[35,30],"hidden":null},"122":{"common":[43],"hidden":null},"123":{"common":[68],"hidden":null},"124":{"common":[12],"hidden":null},"125":{"common":[9],"hidden":72},"126":{"common":[49],"hidden":72},"127":{"common":[52],"hidden":null},"128":{"common":[22],"hidden":null},"129":{"common":[33],"hidden":null},"130":{"common":[22],"hidden":null},"131":{"common":[11,75],"hidden":null},"132":{"common":[7],"hidden":null},"133":{"common":[50],"hidden":null},"134":{"common":[11],"hidden":null},"135":{"common":[10],"hidden":null},"136":{"common":[18],"hidden":62},"137":{"common":[36],"hidden":null},"138":{"common":[33,75],"hidden":null},"139":{"common":[33,75],"hidden":null},"140":{"common":[33,4],"hidden":null},"141":{"common":[33,4],"hidden":null},"142":{"common":[69,46],"hidden":null},"143":{"common":[17,47],"hidden":null},"144":{"common":[46],"hidden":null},"145":{"common":[46],"hidden":9},"146":{"common":[46],"hidden":49},"147":{"common":[61],"hidden":63},"148":{"common":[61],"hidden":63},"149":{"common":[39],"hidden":null},"150":{"common":[46],"hidden":null},"151":{"common":[28],"hidden":null},"152":{"common":[65],"hidden":null},"153":{"common":[65],"hidden":null},"154":{"common":[65],"hidden":null},"155":{"common":[66],"hidden":18},"156":{"common":[66],"hidden":18},"157":{"common":[66],"hidden":18},"158":{"common":[67],"hidden":null},"159":{"common":[67],"hidden":null},"160":{"common":[67],"hidden":null},"161":{"common":[50,51],"hidden":null},"162":{"common":[50,51],"hidden":null},"163":{"common":[15,51],"hidden":null},"164":{"common":[15,51],"hidden":null},"165":{"common":[68,48],"hidden":null},"166":{"common":[68,48],"hidden":null},"167":{"common":[68,15],"hidden":null},"168":{"common":[68,15],"hidden":null},"169":{"common":[39],"hidden":null},"170":{"common":[10,35],"hidden":11},"171":{"common":[10,35],"hidden":11},"172":{"common":[9],"hidden":31},"173":{"common":[56],"hidden":null},"174":{"common":[56],"hidden":null},"175":{"common":[55,32],"hidden":null},"176":{"common":[55,32],"hidden":null},"177":{"common":[28,48],"hidden":null},"178":{"common":[28,48],"hidden":null},"179":{"common":[9],"hidden":57},"180":{"common":[9],"hidden":57},"181":{"common":[9],"hidden":57},"182":{"common":[34],"hidden":null},"183":{"common":[47,37],"hidden":null},"184":{"common":[47,37],"hidden":null},"185":{"common":[5,69],"hidden":null},"186":{"common":[11,6],"hidden":2},"187":{"common":[34],"hidden":null},"188":{"common":[34],"hidden":null},"189":{"common":[34],"hidden":null},"190":{"common":[50,53],"hidden":null},"191":{"common":[34],"hidden":48},"192":{"common":[34],"hidden":48},"193":{"common":[3,14],"hidden":null},"194":{"common":[6,11],"hidden":null},"195":{"common":[6,11],"hidden":null},"196":{"common":[28],"hidden":null},"197":{"common":[28],"hidden":39},"198":{"common":[15],"hidden":null},"199":{"common":[12,20],"hidden":null},"200":{"common":[26],"hidden":null},"201":{"common":[26],"hidden":null},"202":{"common":[23],"hidden":null},"203":{"common":[39,48],"hidden":null},"204":{"common":[5],"hidden":null},"205":{"common":[5],"hidden":null},"206":{"common":[32,50],"hidden":null},"207":{"common":[52,8],"hidden":17},"208":{"common":[69,5],"hidden":null},"209":{"common":[22,50],"hidden":null},"210":{"common":[22],"hidden":null},"211":{"common":[38,33],"hidden":22},"212":{"common":[68],"hidden":null},"213":{"common":[5],"hidden":null},"214":{"common":[68,62],"hidden":null},"215":{"common":[39,51],"hidden":null},"216":{"common":[53],"hidden":null},"217":{"common":[62],"hidden":null},"218":{"common":[40,49],"hidden":null},"219":{"common":[40,49],"hidden":null},"220":{"common":[12],"hidden":47},"221":{"common":[12],"hidden":47},"222":{"common":[55,30],"hidden":null},"223":{"common":[55],"hidden":null},"224":{"common":[21],"hidden":null},"225":{"common":[72,55],"hidden":15},"226":{"common":[33,11],"hidden":41},"227":{"common":[51,5],"hidden":null},"228":{"common":[48,18],"hidden":null},"229":{"common":[48,18],"hidden":null},"230":{"common":[33],"hidden":6},"231":{"common":[53],"hidden":8},"232":{"common":[5],"hidden":8},"233":{"common":[36],"hidden":null},"234":{"common":[22],"hidden":null},"235":{"common":[20],"hidden":null},"236":{"common":[62],"hidden":72},"237":{"common":[22],"hidden":null},"238":{"common":[12],"hidden":null},"239":{"common":[9],"hidden":72},"240":{"common":[49],"hidden":72},"241":{"common":[47],"hidden":null},"242":{"common":[30,32],"hidden":null},"243":{"common":[46],"hidden":39},"244":{"common":[46],"hidden":39},"245":{"common":[46],"hidden":39},"246":{"common":[62],"hidden":8},"247":{"common":[61],"hidden":null},"248":{"common":[45],"hidden":null},"249":{"common":[46],"hidden":null},"250":{"common":[46],"hidden":null},"251":{"common":[30],"hidden":null},"252":{"common":[65],"hidden":null},"253":{"common":[65],"hidden":null},"254":{"common":[65],"hidden":null},"255":{"common":[66],"hidden":3},"256":{"common":[66],"hidden":3},"257":{"common":[66],"hidden":3},"258":{"common":[67],"hidden":6},"259":{"common":[67],"hidden":6},"260":{"common":[67],"hidden":6},"261":{"common":[50],"hidden":null},"262":{"common":[22],"hidden":null},"263":{"common":[53],"hidden":null},"264":{"common":[53],"hidden":null},"265":{"common":[19],"hidden":50},"266":{"common":[61],"hidden":null},"267":{"common":[68],"hidden":null},"268":{"common":[61],"hidden":null},"269":{"common":[19],"hidden":14},"270":{"common":[33,44],"hidden":20},"271":{"common":[33,44],"hidden":20},"272":{"common":[33,44],"hidden":20},"273":{"common":[34,48],"hidden":null},"274":{"common":[34,48],"hidden":null},"275":{"common":[34,48],"hidden":null},"276":{"common":[62],"hidden":null},"277":{"common":[62],"hidden":null},"278":{"common":[51],"hidden":44},"279":{"common":[51],"hidden":44},"280":{"common":[28,36],"hidden":null},"281":{"common":[28,36],"hidden":null},"282":{"common":[28,36],"hidden":null},"283":{"common":[33],"hidden":44},"284":{"common":[22],"hidden":null},"285":{"common":[27],"hidden":null},"286":{"common":[27],"hidden":null},"287":{"common":[54],"hidden":null},"288":{"common":[72],"hidden":null},"289":{"common":[54],"hidden":null},"290":{"common":[14],"hidden":50},"291":{"common":[3],"hidden":null},"292":{"common":[25],"hidden":null},"293":{"common":[43],"hidden":null},"294":{"common":[43],"hidden":null},"295":{"common":[43],"hidden":null},"296":{"common":[47,62],"hidden":null},"297":{"common":[47,62],"hidden":null},"298":{"common":[47,37],"hidden":null},"299":{"common":[5,42],"hidden":null},"300":{"common":[56],"hidden":null},"301":{"common":[56],"hidden":null},"302":{"common":[51],"hidden":null},"303":{"common":[52,22],"hidden":null},"304":{"common":[5,69],"hidden":null},"305":{"common":[5,69],"hidden":null},"306":{"common":[5,69],"hidden":null},"307":{"common":[74],"hidden":null},"308":{"common":[74],"hidden":null},"309":{"common":[9,31],"hidden":58},"310":{"common":[9,31],"hidden":58},"311":{"common":[57],"hidden":31},"312":{"common":[58],"hidden":10},"313":{"common":[35,68],"hidden":null},"314":{"common":[12],"hidden":null},"315":{"common":[30,38],"hidden":null},"316":{"common":[64,60],"hidden":null},"317":{"common":[64,60],"hidden":null},"318":{"common":[24],"hidden":3},"319":{"common":[24],"hidden":3},"320":{"common":[41,12],"hidden":46},"321":{"common":[41,12],"hidden":46},"322":{"common":[12],"hidden":20},"323":{"common":[40],"hidden":null},"324":{"common":[73],"hidden":75},"325":{"common":[47,20],"hidden":null},"326":{"common":[47,20],"hidden":null},"327":{"common":[20],"hidden":null},"328":{"common":[52,71],"hidden":null},"329":{"common":[26],"hidden":null},"330":{"common":[26],"hidden":null},"331":{"common":[8],"hidden":11},"332":{"common":[8],"hidden":11},"333":{"common":[30],"hidden":13},"334":{"common":[30],"hidden":13},"335":{"common":[17],"hidden":null},"336":{"common":[61],"hidden":null},"337":{"common":[26],"hidden":null},"338":{"common":[26],"hidden":null},"339":{"common":[12],"hidden":null},"340":{"common":[12],"hidden":null},"341":{"common":[52,75],"hidden":null},"342":{"common":[52,75],"hidden":null},"343":{"common":[26],"hidden":null},"344":{"common":[26],"hidden":null},"345":{"common":[21],"hidden":null},"346":{"common":[21],"hidden":null},"347":{"common":[4],"hidden":33},"348":{"common":[4],"hidden":33},"349":{"common":[33],"hidden":null},"350":{"common":[63],"hidden":56},"351":{"common":[59],"hidden":null},"352":{"common":[16],"hidden":null},"353":{"common":[15],"hidden":null},"354":{"common":[15],"hidden":null},"355":{"common":[26],"hidden":null},"356":{"common":[46],"hidden":null},"357":{"common":[34],"hidden":null},"358":{"common":[26],"hidden":null},"359":{"common":[46],"hidden":null},"360":{"common":[23],"hidden":null},"361":{"common":[39],"hidden":null},"362":{"common":[39],"hidden":null},"363":{"common":[47],"hidden":12},"364":{"common":[47],"hidden":12},"365":{"common":[47],"hidden":12},"366":{"common":[75],"hidden":null},"367":{"common":[33],"hidden":41},"368":{"common":[33],"hidden":null},"369":{"common":[33,69],"hidden":5},"370":{"common":[33],"hidden":null},"371":{"common":[69],"hidden":null},"372":{"common":[69],"hidden":null},"373":{"common":[22],"hidden":null},"374":{"common":[29],"hidden":null},"375":{"common":[29],"hidden":null},"376":{"common":[29],"hidden":null},"377":{"common":[29],"hidden":5},"378":{"common":[29],"hidden":null},"379":{"common":[29],"hidden":null},"380":{"common":[26],"hidden":null},"381":{"common":[26],"hidden":null},"382":{"common":[2],"hidden":null},"383":{"common":[70],"hidden":null},"384":{"common":[76],"hidden":null},"385":{"common":[32],"hidden":null},"386":{"common":[46],"hidden":null}};
 const natures={"1":{"name":"勤奮","down":1,"up":1},"2":{"name":"大膽","down":1,"up":2},"3":{"name":"內斂","down":1,"up":3},"4":{"name":"溫和","down":1,"up":4},"5":{"name":"膽小","down":1,"up":5},"6":{"name":"怕寂寞","down":2,"up":1},"7":{"name":"坦率","down":2,"up":2},"8":{"name":"慢吞吞","down":2,"up":3},"9":{"name":"溫順","down":2,"up":4},"10":{"name":"急躁","down":2,"up":5},"11":{"name":"固執","down":3,"up":1},"12":{"name":"淘氣","down":3,"up":2},"13":{"name":"害羞","down":3,"up":3},"14":{"name":"慎重","down":3,"up":4},"15":{"name":"馬虎","down":4,"up":3},"16":{"name":"爽朗","down":3,"up":5},"17":{"name":"頑皮","down":4,"up":1},"18":{"name":"樂天","down":4,"up":2},"19":{"name":"浮躁","down":4,"up":4},"20":{"name":"天真","down":4,"up":5},"21":{"name":"勇敢","down":5,"up":1},"22":{"name":"悠閒","down":5,"up":2},"23":{"name":"冷靜","down":5,"up":3},"24":{"name":"自大","down":5,"up":4},"25":{"name":"認真","down":5,"up":5}};
+globalThis.registerGalarCatalog?.();
 Object.assign(abilityNames,sinnohData.abilityNames);
 for(const mon of sinnohData.mons) speciesAbilities[mon.id]=mon.abilities;
 Object.assign(abilityNames,unovaData.abilityNames);
@@ -2585,7 +2594,7 @@ function battleMon(entry,level=startingLevel,traits={},luck=0){
   if(id===718) applyZygardeForm(fighter,0);
   return fighter;
 }
-const regions=['關都地區','城都地區','豐緣地區','神奧地區','合眾地區','卡洛斯地區','阿羅拉地區','迦勒爾地區'];
+const regions=['關都地區','城都地區','豐緣地區','神奧地區','合眾地區','卡洛斯地區','阿羅拉地區','伽勒爾地區'];
 // Read-only display records. Never add these to species or any gameplay pool.
 const futureDexSpecies=[{"id":722,"name":"木木梟","type":["草","飛行"],"previewOnly":true},{"id":723,"name":"投羽梟","type":["草","飛行"],"previewOnly":true},{"id":724,"name":"狙射樹梟","type":["草","幽靈"],"previewOnly":true},{"id":725,"name":"火斑喵","type":["火"],"previewOnly":true},{"id":726,"name":"炎熱喵","type":["火"],"previewOnly":true},{"id":727,"name":"熾焰咆哮虎","type":["火","惡"],"previewOnly":true},{"id":728,"name":"球球海獅","type":["水"],"previewOnly":true},{"id":729,"name":"花漾海獅","type":["水"],"previewOnly":true},{"id":730,"name":"西獅海壬","type":["水","妖精"],"previewOnly":true},{"id":731,"name":"小篤兒","type":["普通","飛行"],"previewOnly":true},{"id":732,"name":"喇叭啄鳥","type":["普通","飛行"],"previewOnly":true},{"id":733,"name":"銃嘴大鳥","type":["普通","飛行"],"previewOnly":true},{"id":734,"name":"貓鼬少","type":["普通"],"previewOnly":true},{"id":735,"name":"貓鼬探長","type":["普通"],"previewOnly":true},{"id":736,"name":"強顎雞母蟲","type":["蟲"],"previewOnly":true},{"id":737,"name":"蟲電寶","type":["蟲","電"],"previewOnly":true},{"id":738,"name":"鍬農炮蟲","type":["蟲","電"],"previewOnly":true},{"id":739,"name":"好勝蟹","type":["格鬥"],"previewOnly":true},{"id":740,"name":"好勝毛蟹","type":["格鬥","冰"],"previewOnly":true},{"id":741,"name":"花舞鳥","type":["火","飛行"],"previewOnly":true},{"id":742,"name":"萌虻","type":["蟲","妖精"],"previewOnly":true},{"id":743,"name":"蝶結萌虻","type":["蟲","妖精"],"previewOnly":true},{"id":744,"name":"岩狗狗","type":["岩石"],"previewOnly":true},{"id":745,"name":"鬃岩狼人","type":["岩石"],"previewOnly":true},{"id":746,"name":"弱丁魚","type":["水"],"previewOnly":true},{"id":747,"name":"好壞星","type":["毒","水"],"previewOnly":true},{"id":748,"name":"超壞星","type":["毒","水"],"previewOnly":true},{"id":749,"name":"泥驢仔","type":["地面"],"previewOnly":true},{"id":750,"name":"重泥挽馬","type":["地面"],"previewOnly":true},{"id":751,"name":"滴蛛","type":["水","蟲"],"previewOnly":true},{"id":752,"name":"滴蛛霸","type":["水","蟲"],"previewOnly":true},{"id":753,"name":"偽螳草","type":["草"],"previewOnly":true},{"id":754,"name":"蘭螳花","type":["草"],"previewOnly":true},{"id":755,"name":"睡睡菇","type":["草","妖精"],"previewOnly":true},{"id":756,"name":"燈罩夜菇","type":["草","妖精"],"previewOnly":true},{"id":757,"name":"夜盜火蜥","type":["毒","火"],"previewOnly":true},{"id":758,"name":"焰后蜥","type":["毒","火"],"previewOnly":true},{"id":759,"name":"童偶熊","type":["普通","格鬥"],"previewOnly":true},{"id":760,"name":"穿著熊","type":["普通","格鬥"],"previewOnly":true},{"id":761,"name":"甜竹竹","type":["草"],"previewOnly":true},{"id":762,"name":"甜舞妮","type":["草"],"previewOnly":true},{"id":763,"name":"甜冷美后","type":["草"],"previewOnly":true},{"id":764,"name":"花療環環","type":["妖精"],"previewOnly":true},{"id":765,"name":"智揮猩","type":["普通","超能力"],"previewOnly":true},{"id":766,"name":"投擲猴","type":["格鬥"],"previewOnly":true},{"id":767,"name":"膽小蟲","type":["蟲","水"],"previewOnly":true},{"id":768,"name":"具甲武者","type":["蟲","水"],"previewOnly":true},{"id":769,"name":"沙丘娃","type":["幽靈","地面"],"previewOnly":true},{"id":770,"name":"噬沙堡爺","type":["幽靈","地面"],"previewOnly":true},{"id":771,"name":"拳海參","type":["水"],"previewOnly":true},{"id":772,"name":"屬性：空","type":["普通"],"previewOnly":true},{"id":773,"name":"銀伴戰獸","type":["普通"],"previewOnly":true},{"id":774,"name":"小隕星","type":["岩石","飛行"],"previewOnly":true},{"id":775,"name":"樹枕尾熊","type":["普通"],"previewOnly":true},{"id":776,"name":"爆焰龜獸","type":["火","龍"],"previewOnly":true},{"id":777,"name":"托戈德瑪爾","type":["電","鋼"],"previewOnly":true},{"id":778,"name":"謎擬Ｑ","type":["幽靈","妖精"],"previewOnly":true},{"id":779,"name":"磨牙彩皮魚","type":["水","超能力"],"previewOnly":true},{"id":780,"name":"老翁龍","type":["普通","龍"],"previewOnly":true},{"id":781,"name":"破破舵輪","type":["幽靈","草"],"previewOnly":true},{"id":782,"name":"心鱗寶","type":["龍"],"previewOnly":true},{"id":783,"name":"鱗甲龍","type":["龍","格鬥"],"previewOnly":true},{"id":784,"name":"杖尾鱗甲龍","type":["龍","格鬥"],"previewOnly":true},{"id":785,"name":"卡璞・鳴鳴","type":["電","妖精"],"previewOnly":true},{"id":786,"name":"卡璞・蝶蝶","type":["超能力","妖精"],"previewOnly":true},{"id":787,"name":"卡璞・哞哞","type":["草","妖精"],"previewOnly":true},{"id":788,"name":"卡璞・鰭鰭","type":["水","妖精"],"previewOnly":true},{"id":789,"name":"科斯莫古","type":["超能力"],"previewOnly":true},{"id":790,"name":"科斯莫姆","type":["超能力"],"previewOnly":true},{"id":791,"name":"索爾迦雷歐","type":["超能力","鋼"],"previewOnly":true},{"id":792,"name":"露奈雅拉","type":["超能力","幽靈"],"previewOnly":true},{"id":793,"name":"虛吾伊德","type":["岩石","毒"],"previewOnly":true},{"id":794,"name":"爆肌蚊","type":["蟲","格鬥"],"previewOnly":true},{"id":795,"name":"費洛美螂","type":["蟲","格鬥"],"previewOnly":true},{"id":796,"name":"電束木","type":["電"],"previewOnly":true},{"id":797,"name":"鐵火輝夜","type":["鋼","飛行"],"previewOnly":true},{"id":798,"name":"紙御劍","type":["草","鋼"],"previewOnly":true},{"id":799,"name":"惡食大王","type":["惡","龍"],"previewOnly":true},{"id":800,"name":"奈克洛茲瑪","type":["超能力"],"previewOnly":true},{"id":801,"name":"瑪機雅娜","type":["鋼","妖精"],"previewOnly":true},{"id":802,"name":"瑪夏多","type":["格鬥","幽靈"],"previewOnly":true},{"id":803,"name":"毒貝比","type":["毒"],"previewOnly":true},{"id":804,"name":"四顎針龍","type":["毒","龍"],"previewOnly":true},{"id":805,"name":"壘磊石","type":["岩石","鋼"],"previewOnly":true},{"id":806,"name":"砰頭小丑","type":["火","幽靈"],"previewOnly":true},{"id":807,"name":"捷拉奧拉","type":["電"],"previewOnly":true},{"id":808,"name":"美錄坦","type":["鋼"],"previewOnly":true},{"id":809,"name":"美錄梅塔","type":["鋼"],"previewOnly":true},{"id":810,"name":"敲音猴","type":["草"],"previewOnly":true},{"id":811,"name":"啪咚猴","type":["草"],"previewOnly":true},{"id":812,"name":"轟擂金剛猩","type":["草"],"previewOnly":true},{"id":813,"name":"炎兔兒","type":["火"],"previewOnly":true},{"id":814,"name":"騰蹴小將","type":["火"],"previewOnly":true},{"id":815,"name":"閃焰王牌","type":["火"],"previewOnly":true},{"id":816,"name":"淚眼蜥","type":["水"],"previewOnly":true},{"id":817,"name":"變澀蜥","type":["水"],"previewOnly":true},{"id":818,"name":"千面避役","type":["水"],"previewOnly":true},{"id":819,"name":"貪心栗鼠","type":["普通"],"previewOnly":true},{"id":820,"name":"藏飽栗鼠","type":["普通"],"previewOnly":true},{"id":821,"name":"稚山雀","type":["飛行"],"previewOnly":true},{"id":822,"name":"藍鴉","type":["飛行"],"previewOnly":true},{"id":823,"name":"鋼鎧鴉","type":["飛行","鋼"],"previewOnly":true},{"id":824,"name":"索偵蟲","type":["蟲"],"previewOnly":true},{"id":825,"name":"天罩蟲","type":["蟲","超能力"],"previewOnly":true},{"id":826,"name":"以歐路普","type":["蟲","超能力"],"previewOnly":true},{"id":827,"name":"偷兒狐","type":["惡"],"previewOnly":true},{"id":828,"name":"狐大盜","type":["惡"],"previewOnly":true},{"id":829,"name":"幼棉棉","type":["草"],"previewOnly":true},{"id":830,"name":"白蓬蓬","type":["草"],"previewOnly":true},{"id":831,"name":"毛辮羊","type":["普通"],"previewOnly":true},{"id":832,"name":"毛毛角羊","type":["普通"],"previewOnly":true},{"id":833,"name":"咬咬龜","type":["水"],"previewOnly":true},{"id":834,"name":"暴噬龜","type":["水","岩石"],"previewOnly":true},{"id":835,"name":"來電汪","type":["電"],"previewOnly":true},{"id":836,"name":"逐電犬","type":["電"],"previewOnly":true},{"id":837,"name":"小炭仔","type":["岩石"],"previewOnly":true},{"id":838,"name":"大炭車","type":["岩石","火"],"previewOnly":true},{"id":839,"name":"巨炭山","type":["岩石","火"],"previewOnly":true},{"id":840,"name":"啃果蟲","type":["草","龍"],"previewOnly":true},{"id":841,"name":"蘋裹龍","type":["草","龍"],"previewOnly":true},{"id":842,"name":"豐蜜龍","type":["草","龍"],"previewOnly":true},{"id":843,"name":"沙包蛇","type":["地面"],"previewOnly":true},{"id":844,"name":"沙螺蟒","type":["地面"],"previewOnly":true},{"id":845,"name":"古月鳥","type":["飛行","水"],"previewOnly":true},{"id":846,"name":"刺梭魚","type":["水"],"previewOnly":true},{"id":847,"name":"戽斗尖梭","type":["水"],"previewOnly":true},{"id":848,"name":"毒電嬰","type":["電","毒"],"previewOnly":true},{"id":849,"name":"顫弦蠑螈","type":["電","毒"],"previewOnly":true},{"id":850,"name":"燒火蚣","type":["火","蟲"],"previewOnly":true},{"id":851,"name":"焚焰蚣","type":["火","蟲"],"previewOnly":true},{"id":852,"name":"拳拳蛸","type":["格鬥"],"previewOnly":true},{"id":853,"name":"八爪武師","type":["格鬥"],"previewOnly":true},{"id":854,"name":"來悲茶","type":["幽靈"],"previewOnly":true},{"id":855,"name":"怖思壺","type":["幽靈"],"previewOnly":true},{"id":856,"name":"迷布莉姆","type":["超能力"],"previewOnly":true},{"id":857,"name":"提布莉姆","type":["超能力"],"previewOnly":true},{"id":858,"name":"布莉姆溫","type":["超能力","妖精"],"previewOnly":true},{"id":859,"name":"搗蛋小妖","type":["惡","妖精"],"previewOnly":true},{"id":860,"name":"詐唬魔","type":["惡","妖精"],"previewOnly":true},{"id":861,"name":"長毛巨魔","type":["惡","妖精"],"previewOnly":true},{"id":862,"name":"堵攔熊","type":["惡","普通"],"previewOnly":true},{"id":863,"name":"喵頭目","type":["鋼"],"previewOnly":true},{"id":864,"name":"魔靈珊瑚","type":["幽靈"],"previewOnly":true},{"id":865,"name":"蔥遊兵","type":["格鬥"],"previewOnly":true},{"id":866,"name":"踏冰人偶","type":["冰","超能力"],"previewOnly":true},{"id":867,"name":"死神板","type":["地面","幽靈"],"previewOnly":true},{"id":868,"name":"小仙奶","type":["妖精"],"previewOnly":true},{"id":869,"name":"霜奶仙","type":["妖精"],"previewOnly":true},{"id":870,"name":"列陣兵","type":["格鬥"],"previewOnly":true},{"id":871,"name":"啪嚓海膽","type":["電"],"previewOnly":true},{"id":872,"name":"雪吞蟲","type":["冰","蟲"],"previewOnly":true},{"id":873,"name":"雪絨蛾","type":["冰","蟲"],"previewOnly":true},{"id":874,"name":"巨石丁","type":["岩石"],"previewOnly":true},{"id":875,"name":"冰砌鵝","type":["冰"],"previewOnly":true},{"id":876,"name":"愛管侍","type":["超能力","普通"],"previewOnly":true},{"id":877,"name":"莫魯貝可","type":["電","惡"],"previewOnly":true},{"id":878,"name":"銅象","type":["鋼"],"previewOnly":true},{"id":879,"name":"大王銅象","type":["鋼"],"previewOnly":true},{"id":880,"name":"雷鳥龍","type":["電","龍"],"previewOnly":true},{"id":881,"name":"雷鳥海獸","type":["電","冰"],"previewOnly":true},{"id":882,"name":"鰓魚龍","type":["水","龍"],"previewOnly":true},{"id":883,"name":"鰓魚海獸","type":["水","冰"],"previewOnly":true},{"id":884,"name":"鋁鋼龍","type":["鋼","龍"],"previewOnly":true},{"id":885,"name":"多龍梅西亞","type":["龍","幽靈"],"previewOnly":true},{"id":886,"name":"多龍奇","type":["龍","幽靈"],"previewOnly":true},{"id":887,"name":"多龍巴魯托","type":["龍","幽靈"],"previewOnly":true},{"id":888,"name":"蒼響","type":["妖精"],"previewOnly":true},{"id":889,"name":"藏瑪然特","type":["格鬥"],"previewOnly":true},{"id":890,"name":"無極汰那","type":["毒","龍"],"previewOnly":true},{"id":891,"name":"熊徒弟","type":["格鬥"],"previewOnly":true},{"id":892,"name":"武道熊師","type":["格鬥","惡"],"previewOnly":true},{"id":893,"name":"薩戮德","type":["惡","草"],"previewOnly":true},{"id":894,"name":"雷吉艾勒奇","type":["電"],"previewOnly":true},{"id":895,"name":"雷吉鐸拉戈","type":["龍"],"previewOnly":true},{"id":896,"name":"雪暴馬","type":["冰"],"previewOnly":true},{"id":897,"name":"靈幽馬","type":["幽靈"],"previewOnly":true},{"id":898,"name":"蕾冠王","type":["超能力","草"],"previewOnly":true}];
 
@@ -3000,6 +3009,7 @@ function specialOpponent(id,level,abilitySlot,luck,evolve=true){
     mon=battleMon(evolved,level,{natureId:mon.natureId,personality:mon.personality},luck);
     learned=trainerLearnedMoves(evolved,level);
   }
+  if(globalThis.galarEvolutionRules)learned=[...new Set([...learned,...galarEvolutionRules.formLearnedMoves(mon,level)])].filter(name=>galarEvolutionRules.allowedMove(mon,Number(skillDetails[name]?.id)));
   const candidates=learned.filter(name=>skillDetails[name]&&moveRules[name]?.shapes!=='P')
     .map(name=>({name,skill:skillDetails[name],score:specialMoveScore(mon,skillDetails[name])}));
   const chosen=[];
@@ -4751,6 +4761,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   if(source.taunted&&!skill.power) return moveFailure(s,source.name+'受到挑釁，無法使用'+name+'。');
   if(source.recharge){source.recharge=false;return moveFailure(s,source.name+'正在恢復體力。');}
   if(depth===0&&await checkActionStatus(s,source,target,side)) return false;
+  if(activeAbility(source)===10236&&source.type.join()!==skill.type){source.galarOriginalType??=source.type.slice();source.type=[skill.type];abilityNotice(s,source,10236);}
   const previousGuard=source.counterProtectionUse;
   if(isCounterProtectionMove(name)&&previousGuard?.stage===s.stage&&(s.spins??0)>=previousGuard.spin&&(s.spins??0)-previousGuard.spin<=1){
     source.lastMove=name;source.actionSerial=(source.actionSerial??0)+1;
@@ -4792,8 +4803,9 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   $('notice').textContent=action+'！'+sequence;
   if(side==='enemy'&&s===state&&source===s.enemy) setMoveHighlights(s,'enemy',source,[name]);
   const releasing=s.actionFlags?.releasingDeferred;
-  const charges=['RAZOR_WIND','SOLAR_BEAM','SEMI_INVULNERABLE','FUTURE_SIGHT'].includes(skill.effect);
-  if(charges&&!releasing&&!(skill.effect==='SOLAR_BEAM'&&battleWeatherKind(s,source)==='sun')){
+  const charges=['RAZOR_WIND','SOLAR_BEAM','SEMI_INVULNERABLE','FUTURE_SIGHT','GALAR_CHARGE'].includes(skill.effect);
+  if(skill.effect==='GALAR_CHARGE'&&!releasing&&!source.deferredMove)changeStage(source,3,1);
+  if(charges&&!releasing&&!(skill.effect==='SOLAR_BEAM'&&battleWeatherKind(s,source)==='sun')&&!(Number(skill.id)===905&&['rain','heavy-rain'].includes(battleWeatherKind(s,source)))){
     if(source.deferredMove) return false;
     const previous=source.semiReturnUse;
     if(skill.effect==='SEMI_INVULNERABLE'&&previous?.stage===s.stage&&s.spins>=previous.spin&&s.spins-previous.spin<=1)return moveFailure(s,displayMove(name)+musicLabel('失敗了！',' failed!'));
@@ -4893,13 +4905,13 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
     let criticalHit=false;
     const allies=(side==='player'?s.team:s.foes).filter(mon=>mon.left&&!mon.status&&!mon.burned);
     const count=Number(skill.id)===818||Number(skill.id)===594&&source.alolaFormKey==='2658-ash'?3:custom==='tripleKick'?3:custom==='beatUp'?allies.length:
-      ['petal','twoHits'].includes(custom)||['DOUBLE_HIT','TWINEEDLE'].includes(skill.effect)?2:
+      Number(skill.id)===813?3:['petal','twoHits'].includes(custom)||['DOUBLE_HIT','TWINEEDLE'].includes(skill.effect)?2:
       custom==='manyHits'||skill.effect==='MULTI_HIT'?(attackAbility===92?5:pick([2,2,2,3,3,3,4,5])):1;
     for(let hit=0;hit<count&&target.left&&!s.alolaAbortSpin;hit++){
-      if(hit&&custom==='tripleKick'&&Math.random()*100>=skill.accuracy*accuracyFactor) break;
+      if(hit&&(custom==='tripleKick'||Number(skill.id)===813)&&Math.random()*100>=skill.accuracy*accuracyFactor) break;
       if(hit) await animateAttack(side,other,skill);
       criticalHit=false;
-      const strike={...skill,power:custom==='tripleKick'?10*(hit+1):skill.power,onCritical:()=>{criticalHit=true;}};
+      const strike={...skill,power:Number(skill.id)===813?20*(hit+1):custom==='tripleKick'?10*(hit+1):skill.power,onCritical:()=>{criticalHit=true;source.galarCritStage=s.stage;}};
       let raw=custom==='psywave'?Math.max(1,Math.floor(source.level*(.5+Math.random()))):
         damageForMove(s,custom==='beatUp'?allies[hit]:source,target,strike,side);
       const physical=moveDamageCategory(skill)==='物理';
@@ -4933,6 +4945,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
       if(defenseAbility===5&&target.left===target.hp) amount*=.25;
       if([4,75].includes(defenseAbility)&&amount>target.hp*.5) amount*=.5;
       if(globalThis.alolaRules)amount=alolaRules.damage(s,source,target,skill,side,amount);
+      if(globalThis.galarRules)amount=galarRules.damage(s,source,target,skill,side,amount);
       if(skill.effect==='OHKO') amount=target.left*potency;
       if(amount>0)notifyDamageAbilities(s,source,target,skill,{fixed,physical,criticalHit,effectiveness,attackAbility,defenseAbility,grace,amount,raw});
       const rawDamage=target.counterGuard||amount<=0?0:Math.max(1,Math.floor(amount));
@@ -5837,6 +5850,7 @@ async function resolveSpinCore(s,board,settledTracks=null){
     return;
   }
   if(globalThis.alolaRules)board=await alolaRules.beforeBoard(s,board,settledTracks);
+  if(globalThis.galarRules)board=await galarRules.beforeBoard(s,board,settledTracks);
   const fromAbility=abilityBoard(s,board);if(fromAbility.some((type,index)=>board[index]!==type))abilityNotice(s,s.team[s.active]);
   let modified=kalosAbilityBoard(s,fromAbility);if(modified.some((type,index)=>fromAbility[index]!==type))abilityNotice(s,s.team[s.active]);
   if(globalThis.progressionItems)modified=progressionItems.guaranteeBoard(s,modified);
@@ -5878,7 +5892,11 @@ async function resolveSpinCore(s,board,settledTracks=null){
   const p=s.team[s.active];
   let matched=matchingLines(board,false,activeAbility(p)===100,activeAbility(p)===230);
   matched=globalThis.alolaRules?.lines(s,board,matched,p)??matched;
+  matched=globalThis.galarRules?.lines(s,board,matched,p)??matched;
   if(globalThis.alolaRules)await alolaRules.afterLines(s,p,matched);
+  if(globalThis.galarRules)await galarRules.afterLines(s,p,matched);
+  if(!s.enemy.left){await winBattle(s,p);return;}
+  if(!p.left){await replaceFainted(s);return;}
   if([100,230].includes(activeAbility(p))&&matched.some(line=>!matchingLines(board,false,false,false).some(base=>base.cells.join()===line.cells.join()&&base.type===line.type)))abilityNotice(s,p);
   if(activeAbility(p)===140&&Math.random()<.5){
     const pool=enemyUsableMoves(s);
@@ -5945,6 +5963,7 @@ async function resolveSpinCore(s,board,settledTracks=null){
   }
   if(!attacks.length&&!itemCount(s,'wide-lens')) s.log.unshift('這次沒有觸發招式。');
   if(p.rampage) attacks=[{name:p.rampage.name,supports:matched,minimum:0,half:false}];
+  if(globalThis.galarRules)attacks=galarRules.attacks(s,p,attacks,matched);
   attacks.sort((a,b)=>movePriority(b.name)-movePriority(a.name));
   const afterYou=attacks.findIndex(attack=>moveRules[attack.name]?.effect==='retaliateFirst');
   if(afterYou>0) attacks.unshift(...attacks.splice(afterYou,1));
@@ -5982,6 +6001,7 @@ async function resolveSpinCore(s,board,settledTracks=null){
   delete s.enemy.tempDefense;delete s.enemy.counterGuard;
   if(!p.left){await replaceFainted(s);return;}
   globalThis.alolaRules?.afterPlayerAction?.(s,p);
+  globalThis.galarRules?.afterPlayerAction?.(s,p);
   const beforeCounter=s.weather?.kind;
   const warning=s.enemyWarning;
   const enemyLensMoves=!s.alolaAbortSpin&&!warning&&!s.actionFlags.retaliation&&enemyItemCount(s,'wide-lens')?enemyUsableMoves(s).filter(name=>!s.actionFlags.enemyAttacksOnly||skillDetails[name].power):[];
@@ -6859,7 +6879,7 @@ function render(refreshBoard=true){
   updateHp('playerHp',p);
   updateHp('enemyHp',state.enemy);
   updateMarkup($('playerParty'),party(state.team,state.active));
-  updateMarkup($('enemyHeld'),enemyItemCards(state,true));
+  // Opponent inventory is available through the dedicated button.
   updateMarkup($('enemyParty'),party(state.foes??[state.enemy],state.foeIndex??0));
   for(const [id,mon] of [['player',p],['enemy',state.enemy]]){
     const display=$(id).querySelector('.portrait');
@@ -7339,7 +7359,7 @@ $('spin').onclick=async()=>{
     })];
     return track.animate?.(frames,{duration:duration/(fastForward?Math.max(2.5,battleSpeed):battleSpeed),fill:'forwards'});
   });
-  setTimeout(()=>{globalThis.alolaRules?.prepareReelHandoff?.(state,tracks);for(const mon of [state.team[state.active],state.enemy])for(const move of mon.moves)globalThis.pokerogueArt?.preload(skillDetails[move]?.id);},0);
+  setTimeout(()=>{globalThis.alolaRules?.prepareReelHandoff?.(state,tracks);globalThis.galarRules?.prepareReelHandoff?.(state,tracks);for(const mon of [state.team[state.active],state.enemy])for(const move of mon.moves)globalThis.pokerogueArt?.preload(skillDetails[move]?.id);},0);
   await Promise.allSettled(animations.map(animation=>animation?.finished));
   tracks.forEach((track,column)=>{
     track.style.transform='translate3d(0,0,0)';
@@ -7561,7 +7581,7 @@ function loadProfile(){
         for(const key of ['natures','abilities'])entry[key]=[...new Set([...(entry[key]??[]),...(oldChanseyTraits[key]??[])])];
       }
       if(saved.teamPreferences?.[113]&&!saved.teamPreferences[440])saved.teamPreferences[440]={...saved.teamPreferences[113]};
-      return {...(saved.starterSelectionComplete===true?{starterSelectionComplete:true}:{}),viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>species[egg.id-1]&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
+      return {...(saved.starterSelectionComplete===true?{starterSelectionComplete:true}:{}),viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>egg&&speciesById(egg.id)&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
     }
   }catch{}
   return {viewedRelease:'',favorites:[],playerName:'',starter:null,caught:[],unlocked:[],seen:[],shinyUnlocked:[],traitUnlocks:{},teamPreferences:{},eggs:[],tickets:0};
@@ -7615,6 +7635,7 @@ const kantoMusic={
 let musicScreen='menu';
 let musicCue;
 let musicFailed=false;
+let musicWaitingForGesture=false;
 let musicPlayer;
 let defaultMusicPlayer;
 const preparedBattleMusic=new Map();
@@ -7760,20 +7781,35 @@ function syncKantoMusic(intro=false,retry=false){
   if(!prepared) musicPlayer.src=source;
   else if(retry||musicPlayer.error) musicPlayer.load();
   else if(musicPlayer.currentTime>0) musicPlayer.currentTime=0;
+  refreshMusicToggle();
   if(!settings.musicPaused) playKantoMusic();
 }
 function showMusicStatus(message){
   musicStatus.textContent=message;
   $('musicStyleStatus').textContent=message;
 }
+function refreshMusicToggle(){
+  const enabled=!settings.musicPaused;
+  musicToggle.textContent=enabled&&musicFailed?musicLabel('重試音樂','Retry music'):
+    musicLabel(enabled?'音樂：開':'音樂：關',enabled?'Music: On':'Music: Off');
+  musicToggle.setAttribute('aria-pressed',String(enabled));
+  musicToggle.title=enabled&&musicFailed?musicCue:musicLabel(enabled?'關閉背景音樂':'開啟背景音樂',enabled?'Turn background music off':'Turn background music on');
+  if(musicWaitingForGesture){
+    if(enabled)showMusicStatus(musicLabel('音樂已開啟，點一下畫面後播放。','Music is on. Tap the screen to start playback.'));
+    else{musicWaitingForGesture=false;showMusicStatus('');}
+  }
+}
 function playKantoMusic(){
-  const player=musicPlayer,source=player.src;
+  const player=musicPlayer;if(!player||settings.musicPaused)return;
+  const source=player.src;
   player.play().catch(error=>{
-    if(musicPlayer!==player||player.src!==source||error.name==='AbortError'||error.name==='NotAllowedError') return;
-    musicFailed=true;
-    musicToggle.textContent=musicLabel('重試音樂','Retry music');
-    musicToggle.title=musicCue;
+    if(musicPlayer!==player||player.src!==source||settings.musicPaused||error.name==='AbortError') return;
+    if(error.name==='NotAllowedError'){
+      musicWaitingForGesture=true;refreshMusicToggle();return;
+    }
+    musicWaitingForGesture=false;musicFailed=true;
     showMusicStatus(musicLabel('無法播放所選音樂','Selected music is unavailable')+' · '+musicCue);
+    refreshMusicToggle();
   });
 }
 const musicToggle=$('musicToggle');
@@ -8052,10 +8088,9 @@ function createMusicPlayer(){
   const player=new Audio();
   player.addEventListener('playing',()=>{
     if(player!==musicPlayer) return;
-    musicStartupGesture.abort();
-    musicToggle.textContent=musicLabel('暫停音樂','Pause music');
-    musicFailed=false;
-    showMusicStatus('');
+    if(settings.musicPaused){player.pause();return;}
+    musicWaitingForGesture=false;musicFailed=false;
+    showMusicStatus('');refreshMusicToggle();
   });
   return player;
 }
@@ -8072,16 +8107,20 @@ for(const eventName of ['click','keydown']){
   document.addEventListener(eventName,resumeMusicOnFirstInteraction,{capture:true,signal:musicStartupGesture.signal});
 }
 musicToggle.onclick=()=>{
-  if(!musicPlayer){startKantoMusic();return;}
-  if(musicPlayer.paused){
-    settings.musicPaused=false;
-    saveSettings();
-    if(musicFailed||musicPlayer.error) musicPlayer.load();
+  // The saved preference owns this switch. Native audio.paused can also mean
+  // autoplay was blocked or the track is still loading; neither means "off".
+  if(!settings.musicPaused&&musicFailed){
+    if(!musicPlayer)startKantoMusic();
+    musicPlayer?.load();playKantoMusic();return;
+  }
+  settings.musicPaused=!settings.musicPaused;
+  saveSettings();
+  if(settings.musicPaused){
+    musicPlayer?.pause();musicWaitingForGesture=false;showMusicStatus('');refreshMusicToggle();
+  }else if(!musicPlayer)startKantoMusic();
+  else{
+    if(musicFailed||musicPlayer.error)musicPlayer.load();
     playKantoMusic();
-  }else{
-    settings.musicPaused=true;
-    musicPlayer.pause();
-    saveSettings();
   }
 };
 
@@ -8121,7 +8160,7 @@ function refreshHotkeyTitles(){
 function drawHotkeyRows(){
   $('hotkeyRows').innerHTML=Object.entries(hotkeyActions).map(([action,label])=>
     '<div class="hotkey-row"><span>'+label+'</span><button type="button" data-hotkey="'+action+'">'+keyLabel(hotkeyFor(action))+'</button></div>'
-  ).join('')+'<p>對戰 ↑ 道具、→ 收服、← 拉霸、↓ 設定。選單用方向鍵移動、空白鍵確認。獎勵也可按畫面上的數字選擇。</p>';
+  ).join('')+'<p>'+musicLabel('對戰 ↑ 圖鑑、→ 收服、← 拉霸、↓ 設定。選單用方向鍵移動、空白鍵確認。獎勵也可按畫面上的數字選擇。','Battle: ↑ Pokédex, → Catch, ← Spin, ↓ Settings. Use arrow keys to navigate menus and Space to confirm. Rewards can also be selected with the displayed number keys.')+'</p>';
 }
 function showHotkeys(){
   editingHotkey=null;
@@ -8428,8 +8467,7 @@ function applySettings(){
   $('exitBattle').title=musicLabel('設定','Settings');
   refreshHotkeyTitles();
   $('exitBattle').setAttribute('aria-label',$('exitBattle').title);
-  musicToggle.textContent=musicStatus.textContent?musicLabel('重試音樂','Retry music'):
-    musicPlayer&&!musicPlayer.paused?musicLabel('暫停音樂','Pause music'):musicLabel('播放音樂','Play music');
+  refreshMusicToggle();
   if(musicPlayer){
     musicPlayer.volume=currentMusicVolume();
     musicPlayer.muted=settings.musicVolume===0;
@@ -8448,6 +8486,14 @@ for(const field of musicStyleFields){
 }
 $('settingsOpen').onclick=()=>$('settingsDialog').showModal();
 const releaseNotes=[
+  {version:'0.9.0',date:'2026-12-04',changes:[
+    ['新增伽勒爾地區寶可夢/技能/特性','Added Galar Pokémon, moves, and abilities'],
+    ['開放伽勒爾地區挑戰關卡','Opened Galar challenge stages'],
+    ['介面UI逐步更新優化','Continued updating and improving the interface'],
+    ['無法存檔與音樂撥放BUG修復','Fixed save failures and music playback bugs'],
+    ['遊玩過程獎勵機制增加','Expanded rewards during runs'],
+    ['圖鑑顯示介面調整','Updated the Pokédex display interface']
+  ]},
   {version:'0.8.0',date:'2026-11-30',changes:[
     ['收錄阿羅拉地區寶可夢/技能/特性','Added Alola Pokémon, moves, and abilities'],
     ['開放阿羅拉地區挑戰關卡','Opened Alola challenge stages'],
@@ -8497,7 +8543,7 @@ $('changelogOpen').onclick=()=>{
     '<details data-release="'+version+'"'+(version===releaseNotes[0].version&&profile.viewedRelease!==version?' class="release-unread"':'')+'><summary><span>'+musicLabel('版本 '+version+' 更新內容','Version '+version+' update')+'</span><time datetime="'+date+'">'+date.replaceAll('-','.')+'</time></summary>'+
     '<ul>'+changes.map(change=>'<li>'+musicLabel(...change)+'</li>').join('')+'</ul></details>'
   ).join('');
-  for(const entry of $('changelogEntries').querySelectorAll('details'))entry.addEventListener('toggle',()=>{if(entry.open&&entry.dataset.release===releaseNotes[0].version){profile.viewedRelease=entry.dataset.release;saveProfile();entry.classList.remove('release-unread');refreshReleaseBadge();}});
+  for(const entry of $('changelogEntries').querySelectorAll('details'))entry.addEventListener('toggle',()=>{if(entry.open&&entry.dataset.release===releaseNotes[0].version){if(profile.viewedRelease!==entry.dataset.release){profile.viewedRelease=entry.dataset.release;saveProfile();}entry.classList.remove('release-unread');refreshReleaseBadge();}});
   $('changelogDialog').showModal();
 };
 function refreshReleaseBadge(){ $('changelogOpen').classList.toggle('release-unread',profile.viewedRelease!==releaseNotes[0].version); }
@@ -8628,8 +8674,9 @@ function displayMove(name){
 }
 const gachaLegendary=[...legendaryIds,...johtoLegendaryIds,...hoennLegendaryIds,...sinnohData.legends,...unovaData.legends,...kalosData.legends];
 const legendarySpeciesIds=new Set(gachaLegendary);
+const featuredLegendaryId=717;
 const gachaMachines={
-  legendary:{name:['固拉多扭蛋機','Groudon Machine'],note:['傳說寶可夢蛋中有 25% 是固拉多。','25% of Legendary Eggs contain Groudon.']},
+  legendary:{name:['伊裴爾塔爾扭蛋機','Yveltal Machine'],note:['傳說寶可夢蛋中有 25% 是伊裴爾塔爾。','25% of Legendary Eggs contain Yveltal.']},
   shiny:{name:['色違扭蛋機','Shiny Machine'],note:['所有蛋的色違機率提升至 5%。','All Eggs have a 5% Shiny chance.']},
   hidden:{name:['隱藏特性扭蛋機','Hidden Ability Machine'],note:['有隱藏特性的神獸，抽到該特性的機率為 25%。','Eligible Legendary Eggs have a 25% Hidden Ability chance.']}
 };
@@ -8638,7 +8685,7 @@ const pseudoLegendaryFamilies=[147,246,371,374,443,633,704];
 const rareEggPool=[...mythicalEggSpecies,...pseudoLegendaryFamilies];
 const rareEggSpecies=new Set(rareEggPool);
 const legendaryEggPool=gachaLegendary.filter(id=>!rareEggSpecies.has(id));
-const nonFeaturedLegends=legendaryEggPool.filter(id=>id!==383);
+const nonFeaturedLegends=legendaryEggPool.filter(id=>id!==featuredLegendaryId);
 const eggCategories=[
   {id:'regular',label:['一般寶可夢蛋','Regular Pokémon Egg'],target:50},
   {id:'rare',label:['珍稀寶可夢蛋','Rare Pokémon Egg'],target:75},
@@ -8654,7 +8701,7 @@ function drawGachaEgg(machine,guaranteed=false,forcedCategory=null){
   const roll=guaranteed?0:forcedCategory===0?.5:forcedCategory===1?.03+Math.random()*.09:forcedCategory===2?0:Math.random();
   let id;
   if(roll<.03){
-    id=machine==='legendary'?(Math.random()<.25?383:pick(nonFeaturedLegends)):pick(legendaryEggPool);
+    id=machine==='legendary'?(Math.random()<.25?featuredLegendaryId:pick(nonFeaturedLegends)):pick(legendaryEggPool);
   }else if(roll<.12){
     // The first 70% of the 9% Rare interval selects a pseudo-legendary.
     id=pick(roll<.093?pseudoLegendaryFamilies:mythicalEggSpecies);
@@ -8873,7 +8920,7 @@ async function showHatchAnimations(eggs){
 }
 let shopBusy=false;
 function machineDisplay(id){
-  if(id==='legendary') return sprite({id:383});
+  if(id==='legendary') return sprite({id:featuredLegendaryId});
   if(id==='shiny') return sprite({id:25,shiny:true});
   return shopArt.legendary;
 }
@@ -9121,7 +9168,7 @@ function renderSetup(){
   if(help.dataset.language!==settings.language){
     help.dataset.language=settings.language;
     help.innerHTML='<p id="tutorialSetupHelp" hidden>'+musicLabel('已準備小火龍與傑尼龜。按「開始教學」，接著選擇輪盤圖案。','Charmander and Squirtle are ready. Select Start Tutorial, then choose your reel symbols.')+'</p>'+
-      '<nav class="dex-regions" aria-label="地區圖鑑">'+regions.map((region,i)=>'<button type="button" data-dex-region="'+i+'"><span>'+musicLabel(region,englishRegions[i])+'</span>'+(i>=7?'<small class="region-locked-label">'+musicLabel('尚未開放','Coming later')+'</small>':'')+'</button>').join('')+'</nav>';
+      '<nav class="dex-regions" aria-label="地區圖鑑">'+regions.map((region,i)=>'<button type="button" data-dex-region="'+i+'"><span>'+musicLabel(region,englishRegions[i])+'</span>'+(!globalThis.paldeaPreviewRules?.regionOpen(i)?'<small class="region-locked-label">'+musicLabel('尚未開放','Coming later')+'</small>':'')+'</button>').join('')+'</nav>';
   }
   $('tutorialSetupHelp').hidden=mode!=='trial';
   help.querySelectorAll('[data-dex-region]').forEach(button=>button.setAttribute('aria-pressed',!ownedDexOnly&&Number(button.dataset.dexRegion)===dexRegion));
@@ -9137,8 +9184,8 @@ function renderSetup(){
       const seen=new Set(profile.seen);
       const caught=caughtFamilyIds();
       const lower=dexRegionEnds[dexRegion-1]??0,upper=dexRegionEnds[dexRegion];
-      const regional=(dexRegion>=7&&!ownedDexOnly?futureDexSpecies:species).filter(mon=>![800,2658].includes(mon.id)&&(ownedDexOnly?unlocked.has(mon.id)&&baseSpeciesId(mon.id)===mon.id:dexRegion===6?Boolean(mon.alola)&&mon.id!==2658:mon.id>lower&&mon.id<=upper)&&matchesDexTypes(mon,teamDexTypes)&&(!setupFavoritesOnly||profile.favorites.includes(mon.id)));
-      teamCards.innerHTML=regional.length?regional.map(mon=>card(mon,'member',selectedTeam.includes(mon.id),!promotionDraft&&(baseSpeciesId(mon.id)!==mon.id||!unlocked.has(mon.id)),seen.has(mon.id),caught.has(baseSpeciesId(mon.id)))).join(''):'<p class="empty-region">'+musicLabel('沒有符合條件的寶可夢。','No matching Pokémon.')+'</p>';
+      const regional=(globalThis.paldeaPreviewRules?.dexEntries(dexRegion,ownedDexOnly)??(dexRegion>=7&&!ownedDexOnly?futureDexSpecies:species)).filter(mon=>![800,2658].includes(mon.id)&&(ownedDexOnly?unlocked.has(mon.id)&&baseSpeciesId(mon.id)===mon.id:globalThis.paldeaPreviewRules?globalThis.paldeaPreviewRules.inRegion(mon,dexRegion):dexRegion===6?Boolean(mon.alola)&&mon.id!==2658:mon.id>lower&&mon.id<=upper)&&matchesDexTypes(mon,teamDexTypes)&&(!setupFavoritesOnly||profile.favorites.includes(mon.id)));
+      teamCards.innerHTML=regional.length?regional.sort((a,b)=>a.id-b.id).map(mon=>card(mon,'member',selectedTeam.includes(mon.id),!promotionDraft&&(baseSpeciesId(mon.id)!==mon.id||!unlocked.has(mon.id)),seen.has(mon.id),caught.has(baseSpeciesId(mon.id)))).join(''):'<p class="empty-region">'+musicLabel('沒有符合條件的寶可夢。','No matching Pokémon.')+'</p>';
       teamCards.dataset.unlocked=key;
       teamCards.scrollTop=scroll;
       observeDexArtwork(teamCards);
@@ -9156,7 +9203,7 @@ function renderSetup(){
   const memberOptions=mode==='formal'?'<nav class="team-slot-options" aria-label="'+(focused?speciesById(focused).name+'設定':'隊員設定，請先點選隊員')+'">'+
     teamMemberOptions.map(([key,label,en])=>'<button type="button" data-team-option="'+key+'" '+(focused?'':'disabled')+'>'+musicLabel(label,en)+'</button>').join('')+
     '<button type="button" data-owned-filter="yes" aria-pressed="'+ownedDexOnly+'">'+musicLabel('已擁有','Owned')+'</button>'+
-    '<button type="button" data-owned-filter="no" aria-pressed="'+!ownedDexOnly+'">'+musicLabel('未擁有','Full Pokédex')+'</button><button type="button" data-favorite-filter aria-pressed="'+setupFavoritesOnly+'">★ '+musicLabel('我的最愛','Favorites')+'</button></nav>':'';
+    '<button type="button" data-owned-filter="no" aria-pressed="'+!ownedDexOnly+'">'+musicLabel('未擁有','Unowned')+'</button><button type="button" data-favorite-filter aria-pressed="'+setupFavoritesOnly+'">★ '+musicLabel('我的最愛','Favorites')+'</button></nav>':'';
   updateMarkup($('teamSelection'),'<span class="team-count">'+musicLabel('隊伍 ','Team ')+selectedTeam.length+' / 6</span>'+memberOptions+'<span class="selected-sprites">'+Array.from({length:6},(_,i)=>{
     const mon=speciesById(selectedTeam[i]);
     if(!mon) return '<span class="selection-slot" title="空位"></span>';
@@ -9508,7 +9555,7 @@ function renderCollection(){
   $('collectionBack').textContent=musicLabel('返回主畫面','Back to menu');
   const caught=caughtFamilyIds();
   const seen=new Set(profile.seen);
-  const entries=(collectionOwned?species:[...species,...futureDexSpecies]).filter(mon=>caught.has(baseSpeciesId(mon.id))===collectionOwned&&matchesDexTypes(mon,collectionDexTypes)&&(!collectionFavoritesOnly||profile.favorites.includes(mon.id)));
+  const entries=(globalThis.paldeaPreviewRules?.collectionEntries(collectionOwned)??(collectionOwned?species:[...species,...futureDexSpecies])).filter(mon=>caught.has(baseSpeciesId(mon.id))===collectionOwned&&matchesDexTypes(mon,collectionDexTypes)&&(!collectionFavoritesOnly||profile.favorites.includes(mon.id)));
   $('collectionCount').textContent=musicLabel('寶可夢','Pokémon')+' · '+entries.length;
   $('collectionFilters').innerHTML=[true,false].map(owned=>'<button type="button" data-collection-owned="'+owned+
     '" aria-pressed="'+(owned===collectionOwned)+'">'+(owned?musicLabel('已擁有','Owned'):musicLabel('未擁有','Unowned'))+'</button>').join('')+
@@ -10675,7 +10722,7 @@ function eligibleSignatureDiscs(run){return Object.entries(technicalMachines).fi
 function rewardOptions(s){
   const typesInTeam=new Set(s.team.flatMap(mon=>mon.type));
   const moveTypes=new Set(s.team.flatMap(mon=>mon.moves.map(move=>skillDetails[move]?.type)));
-  const all=Object.keys(rewards).filter(id=>id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
+  const all=Object.keys(rewards).filter(id=>!globalThis.galarEvolutionRules?.exclusiveOffer(s,id)&&id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
     (!s.tutorial||!isNewReward(id))&&playerCanHoldItem(s,id)&&
     (id!=='super-shard'||s.stage>60)&& (id!=='gold-crown'||s.stage>=80)&& (id!=='hp-up'||s.stage>=20)&&
     (!immediateReward(id)||canApplyItem(s,id))&&
@@ -11185,7 +11232,7 @@ function battleNavigation(event){
   const dialog=[...document.querySelectorAll('dialog[open]')].findLast(node=>node.matches(':modal'));
   const advance=$('trainerIntroAdvance');
   if(!dialog&&!advance.hidden&&space){event.preventDefault();advance.click();return true;}
-  const navigable=['rewardDialog','useItemDialog','partyPicker','battlePause','combatStats','skill','saveDialog','trainerIntro','evolutionDialog','tutorialComplete','learn','surrenderDialog','catchDialog','reelInfoDialog','hotkeyDialog','stageResupply'];
+  const navigable=['opponentItemsDialog','rewardDialog','useItemDialog','partyPicker','battlePause','combatStats','skill','saveDialog','trainerIntro','evolutionDialog','tutorialComplete','learn','surrenderDialog','catchDialog','reelInfoDialog','hotkeyDialog','stageResupply'];
   if(dialog&&!navigable.includes(dialog.id)) return false;
   if(!dialog&&!lowerMode){
     if(space&&!rolling&&!$('nextBattle').hidden){event.preventDefault();$('nextBattle').click();return true;}
@@ -11346,7 +11393,9 @@ async function throwCaptureBall(id){
   rolling=true;
   try{
     setLowerPanel(null);
-    if(ballStock(state,id)!==Infinity) state.balls[id]--;
+    const fetched=globalThis.galarRules&&activeAbility(state.team[state.active])===10237&&id!=='master';
+    if(ballStock(state,id)!==Infinity&&!fetched) state.balls[id]--;
+    if(fetched)abilityNotice(state,state.team[state.active],10237);
     const {caught,shakes}=rollCapture(state.enemy,id,state.tutorial&&state.stage===2);
     render(false);
     $('notice').textContent='投出了'+ballCatalog[id].name+'…';
@@ -12052,18 +12101,45 @@ for(const skill of Object.values(skillDetails))if(skill.effect==='SEMI_INVULNERA
 }
 for(const [name,rule]of Object.entries(moveRules))if(isCounterProtectionMove(name)){const description=(rule.description??moveEffectText(name))+musicLabel(' 防護類招式不可在同次或連續兩次拉霸中成功施放。',' Protection moves cannot succeed twice in the same or consecutive spins.');rule.description=description;skillDetails[name].description=description;}
 globalThis.installAlola?.();
+globalThis.installGalarData?.();
+globalThis.installGalar?.();
+globalThis.installGalarMoves?.();
+globalThis.installGalarEvolution?.();
+globalThis.installGalarWorld?.();
+globalThis.installGalarTrainers?.();
+globalThis.installPaldeaPreview?.();
 globalThis.installProgressionItems?.();
+globalThis.installBattleInterface?.();
+globalThis.installPartySwitch?.();
+globalThis.installSetupShinyDefaults?.();
+globalThis.installReleaseRewards?.();
 initializeNewPlayerProfile();
 state=fresh();
 render();
 showDex();
 
 </script>
+<script src="./assets/galar-data.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/galar/manifest.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-animations.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/galar-move-animations.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-engine.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/galar-moves.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-world.js?v=20261204-090"></script>
+<script src="./assets/galar-evolution.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-trainer-data.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-trainers.js?v=20261202-galar-1"></script>
+<script src="./assets/paldea-preview-data.js?v=20261202-galar-1"></script>
+<script src="./assets/paldea-preview.js?v=20261202-galar-1"></script>
 <script src="./assets/alola-effects.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/alola-animations.js?v=20261129-1"></script>
-<script src="./assets/alola-engine.js?v=20261201-items-1"></script>
+<script src="./assets/alola-engine.js?v=20261204-090"></script>
 <script src="./assets/progression-items.js?v=20261201-candy-notice-2"></script>
 <script src="./assets/reliable-media.js?v=20261127-media-1"></script>
 <script src="./assets/ability-notices.js?v=20261130-flow-fix-2"></script>
-<script defer src="./assets/player-account.js?v=20261129-alola-cache-1"></script>
+<script src="./assets/battle-interface.js?v=20261202-items-button-2"></script>
+<script src="./assets/party-switch.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/setup-shiny-defaults.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/release-rewards.js?v=20261204-reward-1"></script>
+<script defer src="./assets/player-account.js?v=20261204-reward-1"></script>
 </html>

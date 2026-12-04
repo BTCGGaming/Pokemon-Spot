@@ -1,0 +1,49 @@
+/* Approved landscape party picker. Other uses of #partyPicker keep their layout. */
+#partyPicker.pr-party{position:fixed;inset:auto;left:var(--party-left);top:var(--party-top);width:var(--party-width);height:var(--party-height);max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;outline:max(1px,.12cqw) solid #a6b0a6;box-shadow:0 .35cqw 1.1cqw #10152299,0 0 0 .12cqw #313948;overflow:hidden;background:#111921 url("./party-switch/background.png") center/100% 100%;image-rendering:pixelated;box-sizing:border-box;isolation:isolate}
+#partyPicker.pr-party[open]{display:block}
+#partyPicker.pr-party::backdrop{background:#101827bb}
+#partyPicker.pr-party #partyPickerChoices{position:relative;container-type:inline-size;display:block;width:100%;height:100%;margin:0;padding:0;overflow:hidden;color:#fff8dc}
+#partyPicker.pr-party #partyPickerChoices *{box-sizing:border-box}
+#partyPicker.pr-party .pr-slot{position:absolute;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;color:#fff8dc;text-align:left;text-shadow:.18cqw .18cqw #152334;font-size:2.5cqw;font-weight:400;line-height:1.05;min-width:0;min-height:0;transform:none;scale:1;translate:none;touch-action:manipulation}
+#partyPicker.pr-party .pr-main{left:2.8125%;top:17.5%;width:34.375%;height:27.222222%;background:url("./party-switch/main.png") center/100% 100% no-repeat}
+#partyPicker.pr-party .pr-bench{left:44.6875%;top:var(--top);width:54.6875%;height:13.333333%;background:url("./party-switch/slot.png") center/100% 100% no-repeat}
+#partyPicker.pr-party .pr-main[data-fainted]{background-image:url("./party-switch/main-faint.png")}
+#partyPicker.pr-party .pr-bench[data-fainted]{background-image:url("./party-switch/slot-faint.png")}
+#partyPicker.pr-party .pr-bench:is(:hover,:focus-visible,[aria-pressed="true"]):not(:disabled){background-image:url("./party-switch/slot-selected.png")}
+#partyPicker.pr-party .pr-bench:focus-visible{outline:.2cqw solid #fff2a0;outline-offset:.15cqw}
+#partyPicker.pr-party .pr-slot:disabled{opacity:1;cursor:default}
+#partyPicker.pr-party .pr-slot:disabled:not(.pr-main):not([data-fainted]){filter:saturate(.35) brightness(.8)}
+#partyPicker.pr-party .pr-slot[data-fainted] .pr-portrait{filter:grayscale(1);opacity:.65}
+#partyPicker.pr-party .pr-portrait{position:absolute;object-fit:contain;image-rendering:pixelated;pointer-events:none;border:0;background:none;box-shadow:none}
+#partyPicker.pr-party .pr-main .pr-portrait{left:-.8%;top:5%;width:29%;height:55%}
+#partyPicker.pr-party .pr-bench .pr-portrait{left:-9%;top:-16.7%;width:18.2857%;height:133.3%}
+#partyPicker.pr-party .pr-name{position:absolute;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:inherit;font-weight:400;line-height:1.1;color:inherit}
+#partyPicker.pr-party .pr-main .pr-name{left:27%;top:17.5%;width:68%}
+#partyPicker.pr-party .pr-bench .pr-name{left:12%;top:8.333%;width:28%}
+#partyPicker.pr-party .pr-level{position:absolute;font-size:2.35cqw;line-height:1;white-space:nowrap}
+#partyPicker.pr-party .pr-main .pr-level{left:29.1%;top:44.9%}
+#partyPicker.pr-party .pr-bench .pr-level{left:12%;top:58.333%}
+#partyPicker.pr-party .pr-hp-bar{position:absolute;background:url("./party-switch/hp-bar.png") center/100% 100% no-repeat}
+#partyPicker.pr-party .pr-main .pr-hp-bar{left:7.2727%;top:63.265%;width:90.909%;height:14.286%}
+#partyPicker.pr-party .pr-bench .pr-hp-bar{left:41.143%;top:25%;width:57.143%;height:29.167%}
+#partyPicker.pr-party .pr-hp-label{position:absolute;left:0;top:-10%;font-size:2.05cqw;line-height:1;color:#f1db74;text-shadow:.15cqw .15cqw #2a2f23}
+#partyPicker.pr-party .pr-hp-fill{position:absolute;left:16%;top:28.571%;height:28.571%;background:#31d49a}
+#partyPicker.pr-party .pr-hp-number{position:absolute;font-size:2.5cqw;line-height:1;white-space:nowrap}
+#partyPicker.pr-party .pr-main .pr-hp-number{right:5.455%;top:79.592%}
+#partyPicker.pr-party .pr-bench .pr-hp-number{right:3.429%;top:58.333%}
+#partyPicker.pr-party .pr-condition{position:absolute;display:flex;align-items:center;gap:.2cqw;font-size:1.25cqw;line-height:1;max-height:27%;pointer-events:none}
+#partyPicker.pr-party .pr-main .pr-condition{left:64%;top:44%;max-width:32%}
+#partyPicker.pr-party .pr-bench .pr-condition{left:29%;top:61%;max-width:12%}
+#partyPicker.pr-party .pr-condition .rogue-status{font-size:inherit}
+#partyPicker.pr-party .pr-condition .custom-status{margin:0;padding:.1cqw .2cqw;background:#684f84;color:#fff6d9;font-size:inherit;white-space:nowrap;text-shadow:none}
+#partyPicker.pr-party .pr-message{position:absolute;left:.3125%;bottom:.5556%;width:81.875%;height:16.6667%;margin:0;padding:1.25% 2.5%;border:.625cqw solid #858c91;box-shadow:inset 0 0 0 .3125cqw #f8f9e5,0 0 0 .3125cqw #282334;background:#f5f3dc;color:#253a35;font-size:2.5cqw;font-weight:400;line-height:1.15;text-shadow:.15cqw .15cqw #c5cdb1;display:flex;align-items:center;overflow-wrap:anywhere}
+#partyPicker.pr-party .pr-message.pr-required{width:99.375%}
+#partyPicker.pr-party .pr-cancel{position:absolute;left:82.8125%;top:86.6667%;width:16.25%;height:8.8889%;margin:0;padding:0 0 0 2%;border:0;border-radius:0;box-shadow:none;background:url("./party-switch/cancel.png") center/100% 100% no-repeat;color:#f6eed1;text-shadow:.2cqw .2cqw #161c2a;font-size:2.5cqw;font-weight:400;line-height:1;min-height:0;transform:none;scale:1;translate:none}
+#partyPicker.pr-party .pr-cancel:is(:hover,:focus-visible){background-image:url("./party-switch/cancel-selected.png")}
+#partyPicker.pr-party .pr-cancel[hidden]{display:none}
+#partyPicker.pr-party .pr-actions{position:absolute;right:.3125%;bottom:.5556%;width:24%;margin:0;padding:.75%;z-index:3;background:#f5f3dc;color:#263632;border:.625cqw solid #858c91;box-shadow:inset 0 0 0 .3125cqw #f8f9e5,0 0 0 .3125cqw #282334}
+#partyPicker.pr-party .pr-actions[hidden]{display:none}
+#partyPicker.pr-party .pr-actions button{display:block;position:relative;width:100%;text-align:left;margin:0;padding:3% 5% 3% 14%;font-size:2.5cqw;font-weight:400;line-height:1.1;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;white-space:nowrap;min-height:0;transform:none;scale:1;translate:none}
+#partyPicker.pr-party .pr-actions button:is(:hover,:focus-visible){background:#dddcc5}
+#partyPicker.pr-party .pr-actions button::before{content:'▶';position:absolute;left:1%;font-size:1.6cqw;top:25%;opacity:0}
+#partyPicker.pr-party .pr-actions button:is(:hover,:focus-visible)::before{opacity:1}

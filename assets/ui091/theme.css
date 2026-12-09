@@ -1,0 +1,3 @@
+@font-face{font-family:Cubic091;src:url(../fonts/cubic-11.ttf) format("truetype");font-display:swap}
+body.ui091{font-family:Cubic091,monospace}
+:root{--ui091-bg:#1c1c21;--ui091-panel:#292930;--ui091-control:#36363f;--ui091-border:#777783;--ui091-text:#f4f3f2;--ui091-strong:#a2e1b3;--ui091-weak:#f1a0a5}

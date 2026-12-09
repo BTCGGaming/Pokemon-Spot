@@ -5,6 +5,7 @@ if(globalThis.releaseRewards)return;
 const version='0.9.0',walletLock='poke-slot-wallet-v1';
 const text=(zh,en)=>musicLabel(zh,en);
 let busy=false,lastError='';
+const confirmedReceipts=new Set();
 const sync=()=>slotAccount.getSyncState?.()??null;
 const receipt=wallet=>wallet.releaseRewards?.[version]??null;
 function currentWallet(){
@@ -15,9 +16,15 @@ function currentWallet(){
  return wallet;
 }
 function confirmed(entry,state){
- if(!entry||!state||state.blocked||state.unsavedKeys?.includes(walletKey))return false;
- if(state.mode==='guest')return true;
- return !state.pending&&(entry.mode!=='account'||Number.isSafeInteger(entry.requiredRevision)&&state.revision>=entry.requiredRevision);
+ if(!entry||!state)return false;
+ const key=JSON.stringify([state.mode,state.accountId??null,entry.claimId??null,entry.claimedAt??null]);
+ // An unrelated pending settings/profile save cannot make an already-confirmed
+ // reward appear unclaimed. A new receipt still waits for its own revision.
+ if(confirmedReceipts.has(key))return true;
+ const savedAccountReceipt=state.mode==='account'&&entry.mode==='account'&&Number.isSafeInteger(entry.requiredRevision)&&state.revision>=entry.requiredRevision;
+ const done=savedAccountReceipt||!state.blocked&&!state.unsavedKeys?.includes(walletKey)&&(state.mode==='guest'||!state.pending&&(entry.mode!=='account'||Number.isSafeInteger(entry.requiredRevision)&&state.revision>=entry.requiredRevision));
+ if(done)confirmedReceipts.add(key);
+ return done;
 }
 function rows(){return [...$('changelogEntries').querySelectorAll('[data-release-reward]')];}
 function refresh(){
@@ -30,6 +37,7 @@ function refresh(){
   button.textContent=busy?text('領取中…','Claiming…'):done?text('已領取獎勵','Reward claimed'):entry?text('領取紀錄儲存中…','Saving claim…'):text('領取獎勵','Claim reward');
   status.textContent=done?'':lastError||(entry?text('此裝置已記錄領取，完成儲存／帳號同步後即可確認。請勿重複領取。','This device has recorded the claim. Finish saving or account sync to confirm it.'): '');
  }
+ if(typeof refreshReleaseBadge==='function')refreshReleaseBadge();
 }
 function storeWallet(wallet){
  const value=JSON.stringify(wallet);
@@ -105,4 +113,5 @@ $('changelogDialog').addEventListener('cancel',event=>{if(busy)event.preventDefa
 addEventListener('slot-account-state',refresh);
 addEventListener('storage',event=>{if(event.key===walletKey)refresh();});
 globalThis.releaseRewards={version,refresh,isClaimed:()=>Boolean(receipt(readWallet())),isConfirmed:()=>confirmed(receipt(readWallet()),sync()),isBusy:()=>busy};
+refresh();
 };

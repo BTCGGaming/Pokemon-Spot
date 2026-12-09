@@ -166,8 +166,10 @@
   for(const [key,value]of Object.entries(shortPhrases))if(!dictionary[key.trim()])dictionary[key.trim()]=value.trim();
   const shortPattern=new RegExp(Object.keys(shortPhrases).sort((a,b)=>b.length-a.length).map(escape).join("|"),"g");
   const allRules=[...logRules,...replacements];
+  Object.assign(dictionary,{'確認強化':'Confirm Upgrade','地區圖鑑':'Regional Pokédex'});
   const translationCache=new Map();
   function translate(text){
+    const paired=gameLocales.english(text);if(paired!==undefined)return paired;
     if(!cjk.test(text))return translateUncached(text);
     if(translationCache.has(text))return translationCache.get(text);
     const result=translateUncached(text);
@@ -175,7 +177,7 @@
     translationCache.set(text,result);return result;
   }
   function translateUncached(text){
-    text=text.replace(/專屬招式光碟/g,'Signature Move Disc').replace(/招式教學機/g,'Move Tutor');
+    text=text.replace(/各階效果/g,'Effects by tier:').replace(/專屬招式光碟/g,'Signature Move Disc').replace(/招式教學機/g,'Move Tutor');
     if(!cjk.test(text))return text.replace(/。/g,'.').replace(/，/g,', ').replace(/！/g,'!').replace(/？/g,'?');
     const lead=text.match(/^\s*/)[0],tail=text.match(/\s*$/)[0],trim=text.trim();
     if(dictionary[trim])return lead+dictionary[trim]+tail;
@@ -195,35 +197,35 @@
   const texts=new WeakMap(),attributes=new WeakMap();
   let pending=new Set(),frame=0;
   function updateText(node){
-    if(!node.parentElement||node.parentElement.closest('script,style,textarea,[contenteditable=true]'))return;
+    if(!node.parentElement||node.parentElement.closest('script,style,textarea,[contenteditable=true],[translate=no]'))return;
     const old=texts.get(node),current=node.nodeValue;
-    const source=old&&current===old.rendered?old.source:current;
-    let result=settings.language==='en'?translate(source):source;
+    const source=old&&current===old.rendered?old.source:gameLocales.source(current);
+    let result=settings.language==='en'?translate(source):settings.language==='zh-Hans'?gameLocales.simplify(source):source;
     if(settings.language==='en'&&catalog.pokemonMap?.[source]&&catalog.moveMap?.[source])result=node.parentElement.closest('[data-move],[data-summary-move],[data-learnset-move],.learn-entry,#skill')?catalog.moveMap[source]:catalog.pokemonMap[source];
     texts.set(node,{source,rendered:result});
     if(current!==result)node.nodeValue=result;
   }
   function updateAttributes(element){
-    if(!element.matches?.('[title],[aria-label],[placeholder],[alt]'))return;
+    if(element.closest?.('[translate=no]')||!element.matches?.('[title],[aria-label],[placeholder],[alt]'))return;
     const saved=attributes.get(element)??{};
     for(const name of ['title','aria-label','placeholder','alt']){
       const current=element.getAttribute(name);if(current==null)continue;
       const old=saved[name],source=old&&current===old.rendered?old.source:current;
-      const result=settings.language==='en'?translate(source):source;
+      const result=settings.language==='en'?translate(source):settings.language==='zh-Hans'?gameLocales.simplify(source):source;
       saved[name]={source,rendered:result};if(current!==result)element.setAttribute(name,result);
     }
     attributes.set(element,saved);
   }
   function walk(root){
     if(root.nodeType===Node.TEXT_NODE){updateText(root);return;}
-    if(root.nodeType!==Node.ELEMENT_NODE||root.matches('script,style,textarea'))return;
+    if(root.nodeType!==Node.ELEMENT_NODE||root.matches('script,style,textarea,[translate=no]'))return;
     updateAttributes(root);
-    const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(node){return node.nodeType===Node.ELEMENT_NODE&&node.matches('script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode(node){return node.nodeType===Node.ELEMENT_NODE&&node.matches('script,style,textarea,[translate=no]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
     while(walker.nextNode()){const node=walker.currentNode;if(node.nodeType===Node.TEXT_NODE)updateText(node);else updateAttributes(node);}
   }
   function flush(){
     frame=0;const roots=pending;pending=new Set();
-    if(settings.language!=='en')return;
+    if(settings.language==='zh-Hant')return;
     for(const root of roots){
       if(!root.isConnected)continue;
       let covered=false;for(let parent=root.parentNode;parent;parent=parent.parentNode)if(roots.has(parent)){covered=true;break;}
@@ -233,7 +235,7 @@
   function schedule(node){pending.add(node);if(!frame)frame=requestAnimationFrame(flush);}
   globalThis.gameEnglishText=translate;
   let lastLanguage;
-  globalThis.refreshGameLanguage=()=>{if(lastLanguage===settings.language)return;const first=lastLanguage===undefined;lastLanguage=settings.language;document.documentElement.lang=settings.language;if(!first||settings.language==='en')walk(document.body);};
-  new MutationObserver(records=>{if(settings.language!=='en')return;for(const record of records){if(record.type==='childList'){for(const node of record.addedNodes)schedule(node);}else if(record.type!=='characterData'||texts.get(record.target)?.rendered!==record.target.nodeValue)schedule(record.target);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
+  globalThis.refreshGameLanguage=(force=false)=>{if(!force&&lastLanguage===settings.language)return;const first=lastLanguage===undefined;lastLanguage=settings.language;document.documentElement.lang=settings.language;if(!first||settings.language!=='zh-Hant')walk(document.body);};
+  new MutationObserver(records=>{if(settings.language==='zh-Hant')return;for(const record of records){if(record.type==='childList'){for(const node of record.addedNodes)schedule(node);}else if(record.type!=='characterData'||texts.get(record.target)?.rendered!==record.target.nodeValue)schedule(record.target);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
   refreshGameLanguage();
 })();

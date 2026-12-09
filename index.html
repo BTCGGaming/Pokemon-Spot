@@ -1,8 +1,17 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en" data-ui-startup="pending">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>寶可夢拉霸 POKEMON SLOT</title>
+<title>POKEMON SLOT</title>
+<style id="ui091StartupStyle">
+/* Applied before the original menu can paint; account dialogs remain available. */
+html[data-ui-startup="pending"] #menu{visibility:hidden!important;pointer-events:none!important}
+#ui091Startup{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;gap:1rem;text-align:center;background:#1c1c21;color:#f4f3f2;padding:1rem;font:16px monospace}
+#ui091Startup strong{font:inherit;font-size:1.25em;letter-spacing:.12em}
+#ui091Startup p{margin:0}
+#ui091Startup button{justify-self:center;border:2px solid #777783;border-radius:0;padding:.5em 1em;background:#36363f;color:#f4f3f2;font:inherit;cursor:pointer}
+html[data-ui-startup="ready"] #ui091Startup{display:none}
+</style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/mobile/icon-192.png">
 <link rel="preload" as="image" href="./assets/type-icons-atlas.png">
@@ -1658,13 +1667,21 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 #regionChoices .region-map{height:112px;aspect-ratio:auto}#regionChoices small{font-size:13px}
 </style>
 <link rel="stylesheet" href="./assets/party-switch.css?v=20261202-prelaunch-3">
+<link rel="stylesheet" href="./assets/game-locales.css?v=20261206-language-1">
 <link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
+<link rel="stylesheet" href="./assets/ui091/theme.css?v=20261209-ui091-1">
+<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261209-ui091-fixes-3">
+<link rel="stylesheet" href="./assets/ui091-pages.css?v=20261209-ui091-1">
+<link rel="stylesheet" href="./assets/ui091-battle.css?v=20261209-ui091-fixes-3">
+<link rel="stylesheet" href="./assets/ui091-interface-fixes.css?v=20261209-ui091-fixes-3">
 <link rel="preload" as="image" href="./assets/party-switch/background.png">
 <link rel="preload" as="image" href="./assets/party-switch/main.png">
 <link rel="preload" as="image" href="./assets/party-switch/slot.png">
 <link rel="preload" as="image" href="./assets/party-switch/slot-selected.png">
 <link rel="preload" as="image" href="./assets/party-switch/cancel.png">
 <link rel="preload" as="image" href="./assets/party-switch/cancel-selected.png">
+<div id="ui091Startup" role="status" aria-live="polite"><strong>POKEMON SLOT</strong><p>Loading game…</p><button type="button" onclick="location.reload()">Reload</button></div>
+<noscript><style>#ui091Startup{display:none}</style><p style="position:fixed;inset:0;z-index:1000;margin:0;display:grid;place-content:center;background:#1c1c21;color:#fff;padding:1rem;text-align:center">Please enable JavaScript to play POKEMON SLOT.</p></noscript>
 <main>
 <div id="championBlackout" hidden aria-hidden="true"></div>
 <dialog id="stageResupply" aria-labelledby="stageResupplyTitle">
@@ -1744,8 +1761,8 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
     <label for="pauseMuteClick" id="pauseMuteLabel">關閉點擊音效</label>
     <input id="pauseMuteClick" type="checkbox">
     <button id="pauseHotkeys" type="button">快捷鍵</button><button id="pauseDeveloper" type="button" hidden tabindex="-1">開發工具</button><button class="mobile-fullscreen-control" type="button">全螢幕橫向</button>
-    <label for="pauseLanguage">Language</label>
-    <select id="pauseLanguage"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+    <label for="pauseLanguage">LANGUAGE</label>
+    <select id="pauseLanguage"><option value="zh-Hant">Traditional Chinese</option><option value="zh-Hans">Simplified Chinese</option><option value="en" selected>English</option></select>
   </div>
   <footer><button type="button" id="pauseSurrender">投降</button><button type="button" id="pauseHome">主畫面</button><form method="dialog"><button id="pauseClose" autofocus>繼續對戰</button></form></footer>
 </dialog>
@@ -1802,7 +1819,7 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
     <div class="settings-row"><label for="menuMusicStyle" id="menuMusicStyleLabel">主畫面音樂</label><select id="menuMusicStyle"><option value="kanto">火紅／葉綠</option><option value="johto">金／銀／水晶</option><option value="hoenn">綠寶石</option></select></div>
 <div class="settings-row"><label for="wildMusicStyle" id="wildMusicStyleLabel">對戰音樂</label><select id="wildMusicStyle"><option value="kanto">火紅／葉綠</option><option value="johto">金／銀／水晶</option><option value="hoenn">綠寶石</option></select></div><small id="wildMusicHelp">只影響野生戰鬥。</small>
     <div class="settings-row"><label for="playerStyle" id="playerStyleLabel">角色選擇</label><select id="playerStyle"><option>RED</option></select></div>
-    <div class="settings-row"><label for="gameLanguage" id="gameLanguageLabel">Language</label><select id="gameLanguage"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select></div>
+    <div class="settings-row"><label for="gameLanguage" id="gameLanguageLabel">LANGUAGE</label><select id="gameLanguage"><option value="zh-Hant">Traditional Chinese</option><option value="zh-Hans">Simplified Chinese</option><option value="en" selected>English</option></select></div>
   </div>
   <p id="musicStyleStatus" role="status"></p><button id="settingsHotkeys" type="button">快捷鍵</button> <button id="settingsDeveloper" type="button">開發工具</button><form class="settings-actions" method="dialog"><button id="settingsClose" autofocus>關閉</button></form>
 </dialog><dialog id="upgradeDialog" aria-labelledby="upgradeTitle"><h2 id="upgradeTitle"></h2><p id="upgradeInfo"></p><form method="dialog"><button value="cancel" autofocus>取消</button> <button id="buyUpgrade" value="buy">確認強化</button></form></dialog><dialog id="evolutionDialog" aria-labelledby="evolutionTitle"><div class="evolution-scene"><img id="evolutionBefore" alt=""><img id="evolutionAfter" alt="" hidden></div><p id="evolutionTitle" role="status"></p><form method="dialog"><button id="evolutionContinue" hidden>繼續</button></form></dialog><dialog id="trainerIntro" aria-labelledby="trainerIntroTitle"><div class="trainer-card"><img id="trainerIntroSprite" alt=""><div><h2 id="trainerIntroTitle"></h2><p id="trainerIntroText"></p><p id="tutorialRivalHelp" class="tutorial-dialog-next" hidden>特定關卡會出現不同的強勁對手 來挑戰看看吧!</p><div id="trainerIntroItem"></div><form method="dialog"><button autofocus>繼續</button></form></div></div></dialog><dialog id="rewardDialog" aria-labelledby="rewardTitle"><h2 id="rewardTitle">選擇一項過關獎勵</h2><form id="rewardChoices" method="dialog"></form></dialog><dialog id="useItemDialog" aria-labelledby="useItemTitle"><h2 id="useItemTitle"></h2><form id="useItemChoices" method="dialog"></form></dialog><dialog id="combatStats" aria-labelledby="combatStatTitle"><div id="combatStatBody" data-page="info">
@@ -6516,7 +6533,7 @@ function fighterStatus(p){
   return shown.map(key=>{
     const label=musicLabel(statusNames[key]??'混亂',({burn:'Burn',freeze:'Frozen',frostbite:'Frozen',paralysis:'Paralysis',poison:'Poison',sleep:'Sleep',toxic:'Badly poisoned',confusion:'Confusion'})[key]);
     if(key==='confusion')return '<span class="custom-status" role="img" aria-label="'+label+'" title="'+label+'">'+musicLabel('混亂','CONF')+'</span>';
-    return '<span class="rogue-status" role="img" aria-label="'+label+'" title="'+label+'" style="background-image:url(assets/pokerogue/images/status-ui/statuses'+(settings.language==='en'?'':'_zh-Hant')+'.png);background-position:0 '+(frames[key]*100/7)+'%"></span>';
+    return '<span class="rogue-status" role="img" aria-label="'+label+'" title="'+label+'" style="background-image:url(assets/pokerogue/images/status-ui/statuses'+(settings.language==='zh-Hans'?'_zh-Hans.svg':settings.language==='en'?'.png':'_zh-Hant.png')+');background-position:0 '+(frames[key]*100/7)+'%"></span>';
   }).join('');
 }
 function panel(p,isPlayer){
@@ -8140,7 +8157,7 @@ const settings={
   musicPaused:savedSettings?.musicPaused===true,
   clickVolume:savedVolume(savedSettings?.clickVolume),
   effectsVolume:savedVolume(savedSettings?.effectsVolume),  battleSpeed:[1,2,3].includes(Number(savedSettings?.battleSpeed))?Number(savedSettings.battleSpeed):1,
-  language:savedSettings?.language==='en'?'en':'zh-Hant',
+  language:gameLocales.normalize(savedSettings?.language),
   muteClick:savedSettings?.muteClick===true,
   hotkeys:{...savedSettings?.hotkeys},
   menuMusicStyle:musicStyleValue(savedSettings?.menuMusicStyle??savedSettings?.musicStyle),
@@ -8405,7 +8422,7 @@ document.addEventListener('keydown',event=>{
 const settingsLabels={
   settingsDeveloper:['開發工具','Developer Tools'],pauseDeveloper:['開發工具','Developer Tools'],
   settingsOpen:['⚙ 設定','⚙ Settings'],changelogOpen:['更新日誌','Changelog'],settingsTitle:['設定','Settings'],
-  gameLanguageLabel:['Language','Language'],
+  gameLanguageLabel:['LANGUAGE','LANGUAGE'],
   pauseTitle:['遊戲設定','Game Settings'],pauseClose:['繼續對戰','Resume'],
   pauseSpeedLabel:['戰鬥速度','Battle speed'],pauseMuteLabel:['關閉點擊音效','Mute click sounds'],
   pauseSurrender:['投降','Surrender'],pauseHome:['主畫面','Main menu'],
@@ -8414,7 +8431,7 @@ const settingsLabels={
   formalMode:['開始冒險','Start Adventure'],continueMode:['繼續遊戲','Continue'],
   shopMode:['商店','Shop'],collectionMode:['圖鑑','Pokédex'],upgradeMode:['增強','Upgrades'],menuMusicStyleLabel:['主畫面音樂','Main menu music'],wildMusicStyleLabel:['對戰音樂','Battle music'],wildMusicHelp:['只影響野生戰鬥。','Applies to wild battles only.'],playerStyleLabel:['角色選擇','Character']
 };
-function musicLabel(zh,en){return settings.language==='en'?en:zh;}
+function musicLabel(zh,en){return gameLocales.localize(zh,en,settings.language);}
 const audioControls=[
   {key:'musicVolume',inputs:['musicVolume','pauseVolume'],label:['主音量（背景音樂）','Main Volume (Music)']},
   {key:'clickVolume',inputs:['clickVolume','pauseClickVolume'],label:['按鍵音量','Button Volume']},
@@ -8446,6 +8463,7 @@ function applySettings(){
   updateMobileFullscreenButtons();
   $('gameLanguage').value=settings.language;
   $('pauseLanguage').value=settings.language;
+  globalThis.gameLocales?.syncControls?.();
   $('pauseMuteClick').checked=settings.muteClick;
   for(const field of musicStyleFields){
     const select=$(field);
@@ -8486,6 +8504,9 @@ for(const field of musicStyleFields){
 }
 $('settingsOpen').onclick=()=>$('settingsDialog').showModal();
 const releaseNotes=[
+  {version:'0.9.1',date:'2026-12-09',changes:[
+    ['優化遊戲UI及介面','Improved the game UI and interface']
+  ]},
   {version:'0.9.0',date:'2026-12-04',changes:[
     ['新增伽勒爾地區寶可夢/技能/特性','Added Galar Pokémon, moves, and abilities'],
     ['開放伽勒爾地區挑戰關卡','Opened Galar challenge stages'],
@@ -8540,18 +8561,28 @@ $('changelogOpen').onclick=()=>{
   $('changelogTitle').textContent=musicLabel('更新日誌','Changelog');
   $('changelogClose').textContent=musicLabel('關閉','Close');
   $('changelogEntries').innerHTML=releaseNotes.map(({version,date,changes})=>
-    '<details data-release="'+version+'"'+(version===releaseNotes[0].version&&profile.viewedRelease!==version?' class="release-unread"':'')+'><summary><span>'+musicLabel('版本 '+version+' 更新內容','Version '+version+' update')+'</span><time datetime="'+date+'">'+date.replaceAll('-','.')+'</time></summary>'+
+    '<details data-release="'+version+'"'+(releaseEntryUnread(version)?' class="release-unread"':'')+'><summary><span>'+musicLabel('版本 '+version+' 更新內容','Version '+version+' update')+'</span><time datetime="'+date+'">'+date.replaceAll('-','.')+'</time></summary>'+
     '<ul>'+changes.map(change=>'<li>'+musicLabel(...change)+'</li>').join('')+'</ul></details>'
   ).join('');
   for(const entry of $('changelogEntries').querySelectorAll('details'))entry.addEventListener('toggle',()=>{if(entry.open&&entry.dataset.release===releaseNotes[0].version){if(profile.viewedRelease!==entry.dataset.release){profile.viewedRelease=entry.dataset.release;saveProfile();}entry.classList.remove('release-unread');refreshReleaseBadge();}});
   $('changelogDialog').showModal();
 };
-function refreshReleaseBadge(){ $('changelogOpen').classList.toggle('release-unread',profile.viewedRelease!==releaseNotes[0].version); }
+function releaseRewardNeedsReminder(){
+  // Keep this identical to the reward button's confirmed/"Reward claimed" state.
+  try{return !globalThis.releaseRewards?.isConfirmed();}catch{return true;}
+}
+function releaseEntryUnread(version){
+  return version===releaseNotes[0].version&&profile.viewedRelease!==version||version==='0.9.0'&&releaseRewardNeedsReminder();
+}
+function refreshReleaseBadge(){
+  $('changelogOpen').classList.toggle('release-unread',profile.viewedRelease!==releaseNotes[0].version||releaseRewardNeedsReminder());
+  for(const entry of $('changelogEntries').querySelectorAll('[data-release]'))entry.classList.toggle('release-unread',releaseEntryUnread(entry.dataset.release));
+}
 refreshReleaseBadge();
 for(const {key,inputs} of audioControls){
   for(const id of inputs) $(id).oninput=event=>{settings[key]=Number(event.target.value);saveSettings();};
 }
-$('gameLanguage').onchange=event=>{settings.language=event.target.value;saveSettings();};
+$('gameLanguage').onchange=event=>gameLocales.setLanguage(event.target.value);
 $('pauseLanguage').onchange=$('gameLanguage').onchange;
 $('pauseMuteClick').onchange=event=>{settings.muteClick=event.target.checked;saveSettings();};
 $('pauseSpeed').onchange=event=>setBattleSpeed(event.target.value);
@@ -8678,7 +8709,7 @@ const featuredLegendaryId=717;
 const gachaMachines={
   legendary:{name:['伊裴爾塔爾扭蛋機','Yveltal Machine'],note:['傳說寶可夢蛋中有 25% 是伊裴爾塔爾。','25% of Legendary Eggs contain Yveltal.']},
   shiny:{name:['色違扭蛋機','Shiny Machine'],note:['所有蛋的色違機率提升至 5%。','All Eggs have a 5% Shiny chance.']},
-  hidden:{name:['隱藏特性扭蛋機','Hidden Ability Machine'],note:['有隱藏特性的神獸，抽到該特性的機率為 25%。','Eligible Legendary Eggs have a 25% Hidden Ability chance.']}
+  hidden:{name:['隱藏特性扭蛋機','Hidden Ability Machine'],note:['所有蛋皆提高隱藏特性出現率：有隱藏特性時，其抽選機率為 25%。','All Eggs receive the boosted 25% Hidden Ability roll when eligible.']}
 };
 const mythicalEggSpecies=[151,251,385,386,489,490,491,492,493,494,647,648,649,719,720,721];
 const pseudoLegendaryFamilies=[147,246,371,374,443,633,704];
@@ -8712,7 +8743,7 @@ function drawGachaEgg(machine,guaranteed=false,forcedCategory=null){
   const shiny=Math.random()<(machine==='shiny'?.05:.01);
   const natureId=1+randomIndex(25);
   const {common,hidden}=speciesAbilities[id];
-  const hiddenRoll=Math.random()<(machine==='hidden'&&legendarySpeciesIds.has(id)?.25:.1);
+  const hiddenRoll=Math.random()<(machine==='hidden'?.25:.1);
   const signature=signatureAbilities.get(id);
   const abilityId=signature&&Math.random()<.5?signature:hidden&&hiddenRoll?hidden:pick(common);
   return {id,shiny,natureId,abilityId,progress:0};
@@ -12113,10 +12144,18 @@ globalThis.installBattleInterface?.();
 globalThis.installPartySwitch?.();
 globalThis.installSetupShinyDefaults?.();
 globalThis.installReleaseRewards?.();
+globalThis.installGameLocales?.();
 initializeNewPlayerProfile();
 state=fresh();
 render();
 showDex();
+document.body.classList.add('ui091');
+globalThis.installUi091MenuTeam?.();
+globalThis.installUi091Pages?.();
+globalThis.installUi091Battle?.();
+globalThis.installUi091InterfaceFixes?.();
+globalThis.ui091Ready=Boolean(globalThis.ui091MenuTeam&&globalThis.ui091Pages&&globalThis.ui091Battle&&globalThis.ui091InterfaceFixes);
+refreshReleaseBadge();
 
 </script>
 <script src="./assets/galar-data.js?v=20261202-prelaunch-3"></script>
@@ -12140,6 +12179,12 @@ showDex();
 <script src="./assets/battle-interface.js?v=20261202-items-button-2"></script>
 <script src="./assets/party-switch.js?v=20261202-prelaunch-3"></script>
 <script src="./assets/setup-shiny-defaults.js?v=20261202-prelaunch-3"></script>
-<script src="./assets/release-rewards.js?v=20261204-reward-1"></script>
-<script defer src="./assets/player-account.js?v=20261204-reward-1"></script>
+<script src="./assets/release-rewards.js?v=20261209-ui091-1"></script>
+<script src="./assets/vendor/opencc-full-1.4.2.js"></script>
+<script src="./assets/game-locales.js?v=20261206-language-1"></script>
+<script src="./assets/ui091-menu-team.js?v=20261209-ui091-fixes-3"></script>
+<script src="./assets/ui091-pages.js?v=20261209-ui091-1"></script>
+<script src="./assets/ui091-battle.js?v=20261209-ui091-1"></script>
+<script src="./assets/ui091-interface-fixes.js?v=20261209-ui091-fixes-3"></script>
+<script defer src="./assets/player-account.js?v=20261209-startup-2"></script>
 </html>

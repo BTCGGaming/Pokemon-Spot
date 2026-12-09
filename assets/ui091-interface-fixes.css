@@ -63,6 +63,9 @@
 #wheelPicker.ui091-interface #wheelPickerSelection span{display:inline-flex;align-items:center;gap:calc(var(--ui091-u)*.4);padding:calc(var(--ui091-u)*.25) calc(var(--ui091-u)*.65);background:#36363f;color:#f4f3f2;border:1px solid #777783}
 #wheelPicker.ui091-interface #wheelPickerSelection .type-icon{width:calc(var(--ui091-u)*1.6);height:calc(var(--ui091-u)*1.6)}
 #wheelPicker.ui091-interface footer{display:flex;justify-content:space-between;gap:calc(var(--ui091-u)*1);margin:0}
+#wheelPicker.ui091-interface footer #wheelPickerConfirm{background:#111;color:#fff;border-color:#aaa;box-shadow:inset 1px 1px #454545,inset -1px -1px #000}
+#wheelPicker.ui091-interface footer #wheelPickerConfirm:disabled{background:#111;color:#fff;opacity:1;border-color:#5d5d66;box-shadow:none;cursor:not-allowed}
+#wheelPicker.ui091-interface footer #wheelPickerConfirm:not(:disabled):hover{background:#222;color:#fff;border-color:#fff}
 #wheelPicker.ui091-interface #wheelTutorialHelp{grid-row:3;margin:0;padding:calc(var(--ui091-u)*.4);color:#f4f3f2;background:#30303b;font-size:calc(var(--ui091-u)*1)}
 #wheelPicker.ui091-interface:has(#wheelTutorialHelp:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
 #opponentItemsDialog.ui091-interface{width:calc(var(--ui091-u)*84);height:calc(var(--ui091-u)*44);margin:auto;padding:calc(var(--ui091-u)*.8)}

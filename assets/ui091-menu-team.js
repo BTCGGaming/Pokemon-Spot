@@ -6,7 +6,7 @@ globalThis.installUi091MenuTeam=function(){
  const text=(zh,en)=>musicLabel(zh,en),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=(key,cls='')=>'<img class="'+cls+'" src="'+art+'normalized-'+key+'.svg" alt="">';
  const canStart=mon=>Boolean(mon&&!mon.previewOnly&&mon.id!==800&&mon.id!==2658&&profile.unlocked.includes(mon.id)&&baseSpeciesId(mon.id)===mon.id);
- let movePage=0,chosenMove=0,evolutionPage=0,lastDetailId=null,lastEvolutionRoot=null,menuReady=false,catalogFirstChild=null;
+ let movePage=0,chosenMove=0,evolutionPage=0,lastDetailId=null,lastEvolutionRoot=null,menuReady=false,catalogFirstChild=null,menuRotateHint=false;
  function allowedAbility(id,value){const pool=speciesAbilities[id];return Number.isInteger(value)&&value>0&&isSpeciesAbilityChoice(id,value)&&[...pool.common,pool.hidden,...unlockedSpeciesAbilities(id),signatureAbilities.get(id)].includes(value);}
  function resolveSetupAbility(id,traits={}){
   const pool=speciesAbilities[id],signature=signatureAbilities.get(id),unlocked=unlockedSpeciesAbilities(id),baseline=pool.common[0],pref=profile.teamPreferences[id]??{};
@@ -42,6 +42,15 @@ globalThis.installUi091MenuTeam=function(){
   const label=button.textContent;
   button.innerHTML=icon(settings.musicPaused?'speaker-off':'speaker','ui091-tool-icon')+'<span>'+esc(label)+'</span>';
  }
+ function syncMobileMenu(){
+  const menu=$('menu'),fullscreen=menu.querySelector('.mobile-fullscreen-control');
+  // Retain the original fullscreen action while giving it a real canvas box.
+  // A display:contents parent cannot position the old floating control safely.
+  if(fullscreen){fullscreen.classList.add('ui091-menu-fullscreen');if(fullscreen.parentElement!==menu)menu.append(fullscreen);}
+  const portrait=matchMedia('(pointer:coarse)').matches&&innerWidth<innerHeight&&!menu.hidden;
+  if(portrait){showMobileFullscreenHelp(true);menuRotateHint=true;}
+  else if(menuRotateHint){if($('mobileFullscreenStatus'))$('mobileFullscreenStatus').hidden=true;menuRotateHint=false;}
+ }
  function updateMenu(){
   const menu=$('menu');if(!menuReady)return;
   for(const[id,key,zh,en]of [['trialMode','exp-share','新手教學','Tutorial'],['formalMode','poke-ball','開始遊戲','Start Game'],['continueMode','map','繼續遊戲','Continue'],['shopMode','voucher','商店','Shop'],['upgradeMode','rare-candy','強化','Upgrades'],['collectionMode','pokedex','圖鑑','Pokédex']])menuButton($(id),key,text(zh,en));
@@ -57,6 +66,7 @@ globalThis.installUi091MenuTeam=function(){
   for(const id of ['changelogOpen','accountOpen','musicToggle','settingsOpen'])if($(id))tools.append($(id));
   if(language&&language.parentElement!==menu)menu.append(language);
   paintMusicToggle();
+  syncMobileMenu();
  }
  function ensureMenu(){
   if(!menuReady){
@@ -171,7 +181,7 @@ globalThis.installUi091MenuTeam=function(){
  const priorMember=renderTeamMember;renderTeamMember=function(){const result=priorMember.apply(this,arguments);detailContent();return result;};
  const priorRender=render;render=function(){const result=priorRender.apply(this,arguments);updateMenu();return result;};
  const priorPreview=previewAbilityOption;previewAbilityOption=function(e){priorPreview(e);requestAnimationFrame(fitDescription);};$('teamMemberDetails').onpointerover=previewAbilityOption;$('teamMemberDetails').onfocusin=previewAbilityOption;
- addEventListener('resize',fitDetail);visualViewport?.addEventListener('resize',fitDetail);
+ addEventListener('resize',()=>{fitDetail();syncMobileMenu();});visualViewport?.addEventListener('resize',fitDetail);
  addEventListener('slot-language-changed',()=>{updateMenu();if(!$('setup').hidden)renderSetup();if($('teamMemberDialog').open)renderTeamMember();});
  addEventListener('slot-account-state',ensureMenu);
  // player-account adds its real Google/language buttons just after game boot.

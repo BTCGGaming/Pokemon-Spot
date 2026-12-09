@@ -1670,7 +1670,7 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <link rel="stylesheet" href="./assets/game-locales.css?v=20261206-language-1">
 <link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
 <link rel="stylesheet" href="./assets/ui091/theme.css?v=20261209-ui091-1">
-<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261209-ui091-fixes-3">
+<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261209-english-mobile-4">
 <link rel="stylesheet" href="./assets/ui091-pages.css?v=20261209-ui091-1">
 <link rel="stylesheet" href="./assets/ui091-battle.css?v=20261209-ui091-fixes-3">
 <link rel="stylesheet" href="./assets/ui091-interface-fixes.css?v=20261209-ui091-fixes-3">
@@ -3312,7 +3312,7 @@ function chooseForgottenMove(p,name){
     if(!button) return;
     const index=Number(button.dataset.forget),old=p.moves[index];
     form.querySelectorAll('[data-forget]').forEach(row=>row.setAttribute('aria-pressed',String(row===button)));
-    form.querySelector('.battle-choice-note').textContent='遺忘「'+displayMove(old)+'」 → 學習「'+displayMove(name)+'」';
+    form.querySelector('.battle-choice-note').textContent=musicLabel('遺忘「'+displayMove(old)+'」 → 學習「'+displayMove(name)+'」','Forget “'+displayMove(old)+'” → Learn “'+displayMove(name)+'”');
     const confirm=form.querySelector('[data-commit]');
     confirm.value=index;
     confirm.disabled=false;
@@ -11479,11 +11479,11 @@ function autoSave(run){
 }
 let savePage='';
 let pendingOverwriteSlot=null;
-const saveTitles={exit:'確定要回主畫面嗎？',ask:'要進行本局存檔嗎？',write:'要存到哪一個欄位？',load:'繼續遊戲'};
+const saveTitles={exit:['確定要回主畫面嗎？','Return to the main menu?'],ask:['要進行本局存檔嗎？','Save this run?'],write:['要存到哪一個欄位？','Choose a save slot'],load:['繼續遊戲','Continue Game']};
 function showSavePage(page){
   if(page!=='overwrite') pendingOverwriteSlot=null;
   savePage=page;
-  $('saveTitle').textContent=page==='overwrite'?musicLabel('確定覆蓋存檔 '+pendingOverwriteSlot+'？','Overwrite save '+pendingOverwriteSlot+'?'):saveTitles[page];
+  $('saveTitle').textContent=page==='overwrite'?musicLabel('確定覆蓋存檔 '+pendingOverwriteSlot+'？','Overwrite save '+pendingOverwriteSlot+'?'):musicLabel(...saveTitles[page]);
   $('saveStatus').textContent='';
   const dialog=$('saveDialog');
   if(page==='overwrite'){
@@ -11492,15 +11492,15 @@ function showSavePage(page){
     $('saveBody').innerHTML='<p>'+musicLabel('覆蓋後會取代原本的進度'+(stage?'（第 '+stage+' 關）':'')+'。','This replaces the existing progress'+(stage?' (Stage '+stage+')':'')+'.')+'</p>'+
       '<div class="save-answers"><button data-answer="no">'+musicLabel('取消','Cancel')+'</button><button data-answer="yes">'+musicLabel('確認覆蓋','Overwrite')+'</button></div>';
   }else if(page==='exit'||page==='ask'){
-    $('saveBody').innerHTML='<div class="save-answers"><button data-answer="no">否</button><button data-answer="yes">是</button></div>';
+    $('saveBody').innerHTML='<div class="save-answers"><button data-answer="no">'+musicLabel('否','No')+'</button><button data-answer="yes">'+musicLabel('是','Yes')+'</button></div>';
   }else{
     const slots=page==='load'?allSlots:manualSlots;
     $('saveBody').innerHTML='<div class="save-slots">'+slots.map(slot=>{
       const save=readRun(slot);
-      const title=slot==='auto'?'AUTO':'存檔 '+slot;
-      const summary=save?modeLabel(save.mode,save.run)+' · 第 '+save.run.stage+' 關'+(save.run.won?'（已過關）':''):'空白';
-      const team=save?save.run.team.map(p=>speciesById(p.id)?.name??'未知').join('、'):'';
-      return '<button data-save-slot="'+slot+'" '+(page==='load'&&!save?'disabled':'')+'><strong>'+title+'</strong><span>'+summary+'</span>'+(team?'<small>隊伍 '+team+'</small>':'')+'</button>';
+      const title=slot==='auto'?'AUTO':musicLabel('存檔 '+slot,'Save '+slot);
+      const summary=save?modeLabel(save.mode,save.run)+' · '+musicLabel('第 '+save.run.stage+' 關','Stage '+save.run.stage)+(save.run.won?musicLabel('（已過關）',' (Cleared)'):''):musicLabel('空白','Empty');
+      const team=save?save.run.team.map(p=>speciesById(p.id)?displayPokemon(speciesById(p.id)):musicLabel('未知','Unknown')).join(', '):'';
+      return '<button data-save-slot="'+slot+'" '+(page==='load'&&!save?'disabled':'')+'><strong>'+title+'</strong><span>'+summary+'</span>'+(team?'<small>'+musicLabel('隊伍 ','Team ')+team+'</small>':'')+'</button>';
     }).join('')+'</div>';
   }
   if(!dialog.open) dialog.showModal();
@@ -12182,9 +12182,9 @@ refreshReleaseBadge();
 <script src="./assets/release-rewards.js?v=20261209-ui091-1"></script>
 <script src="./assets/vendor/opencc-full-1.4.2.js"></script>
 <script src="./assets/game-locales.js?v=20261206-language-1"></script>
-<script src="./assets/ui091-menu-team.js?v=20261209-ui091-fixes-3"></script>
+<script src="./assets/ui091-menu-team.js?v=20261209-english-mobile-4"></script>
 <script src="./assets/ui091-pages.js?v=20261209-ui091-1"></script>
 <script src="./assets/ui091-battle.js?v=20261209-ui091-1"></script>
 <script src="./assets/ui091-interface-fixes.js?v=20261209-ui091-fixes-3"></script>
-<script defer src="./assets/player-account.js?v=20261209-startup-2"></script>
+<script defer src="./assets/player-account.js?v=20261209-english-mobile-4"></script>
 </html>

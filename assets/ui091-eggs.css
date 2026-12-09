@@ -1,0 +1,57 @@
+/* UI 0.9.1 commerce dialogs and native egg presentation. */
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog){--eggu:min(1vw,1.7777778svh);position:fixed;inset:0;margin:auto;box-sizing:border-box;min-width:0;max-width:none;max-height:none;border:calc(var(--eggu)*.22) solid #a0a0ad;border-radius:0;padding:calc(var(--eggu)*.8);background:#24242c;color:#f4f3f2;box-shadow:inset 0 0 0 calc(var(--eggu)*.14) #444450,calc(var(--eggu)*.25) calc(var(--eggu)*.3) #101014;font-family:Cubic091,monospace;font-size:calc(var(--eggu)*1.1);line-height:1.35;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog) *{box-sizing:border-box;min-width:0}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog)::backdrop{background:#07070bc9}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog) h2{margin:0;padding:calc(var(--eggu)*.5) calc(var(--eggu)*.7);font:inherit;font-size:calc(var(--eggu)*1.65);line-height:1.2;font-weight:normal;background:#33333e;border:1px solid #6e6e7c;color:#f4f3f2;box-shadow:none;text-shadow:none}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog) button{min-height:0;margin:0;border:1px solid #81818e;border-radius:0;padding:calc(var(--eggu)*.5) calc(var(--eggu)*.9);font:inherit;font-size:calc(var(--eggu)*1.1);line-height:1.2;background:#36363f;color:#f4f3f2;box-shadow:inset 1px 1px #50505b,inset -1px -1px #22222a;text-shadow:none;white-space:nowrap}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog) button:focus-visible{outline:2px solid #ededf3!important;outline-offset:2px}
+:is(#ticketPurchaseDialog,#eggShow,#upgradeDialog) button:disabled{opacity:.55}
+:is(#ticketPurchaseConfirm,#eggShowNext,#buyUpgrade){background:#111!important;color:#fff!important;border-color:#aaa!important}
+#ticketPurchaseDialog{width:calc(var(--eggu)*46);height:calc(var(--eggu)*22)}
+#ticketPurchaseDialog[open]{display:grid;grid-template-rows:calc(var(--eggu)*2.8) minmax(0,1fr);gap:calc(var(--eggu)*.8)}
+#ticketPurchaseForm{display:grid;grid-template-columns:calc(var(--eggu)*11) minmax(0,1fr) calc(var(--eggu)*6.2);grid-template-rows:minmax(0,1fr) minmax(0,1fr) calc(var(--eggu)*3);gap:calc(var(--eggu)*.7);margin:0;min-height:0;align-items:stretch}
+#ticketPurchaseForm::before{content:'';grid-column:1;grid-row:1/span 3;align-self:stretch;background:#2c2c35 url('./ui091-menu-team/normalized-voucher.svg') center/calc(var(--eggu)*6.6) calc(var(--eggu)*6.6) no-repeat;border:1px solid #666673;box-shadow:inset 1px 1px #383842;image-rendering:pixelated}
+#ticketPurchaseForm>label{grid-column:2/span 2;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--eggu)*.8);margin:0;padding:calc(var(--eggu)*.7);border:1px solid #62626f;background:#2d2d37;color:#f4f3f2;font-size:calc(var(--eggu)*1.2)}
+#ticketPurchaseCount{width:calc(var(--eggu)*6);height:calc(var(--eggu)*3);min-height:0;padding:calc(var(--eggu)*.4);border:1px solid #777783;border-radius:0;background:#1a1a22;color:#fff;font:inherit;font-size:calc(var(--eggu)*1.35);text-align:center;user-select:text}
+#ticketPurchaseTotal{grid-column:2/span 2;grid-row:2;display:flex;align-items:center;justify-content:flex-end;margin:0;padding:calc(var(--eggu)*.7);background:#30303b;border:1px solid #62626f;color:#fff;font-size:calc(var(--eggu)*1.45);white-space:nowrap}
+#ticketPurchaseConfirm{grid-column:2;grid-row:3;justify-self:end;height:100%;min-width:calc(var(--eggu)*8)}
+#ticketPurchaseCancel{grid-column:3;grid-row:3;height:100%;width:100%}
+#eggShow{width:calc(var(--eggu)*74.5);height:calc(var(--eggu)*44);overflow:clip}
+#eggShow[open]{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--eggu)*23);grid-template-rows:calc(var(--eggu)*2.8) minmax(0,1fr) calc(var(--eggu)*3.1);gap:calc(var(--eggu)*.8)}
+#eggShowTitle{grid-column:1/-1;grid-row:1}
+#eggShowScene{grid-column:1;grid-row:2;align-self:center;width:100%;height:auto;max-height:100%;aspect-ratio:240/160;border:1px solid #686875;box-shadow:inset 0 0 0 1px #14141c;background-color:#1b2028;background-size:100% 100%}
+#eggShowMessage{grid-column:2;grid-row:2;align-content:center;display:grid;gap:calc(var(--eggu)*.6);min-height:0;margin:0;padding:calc(var(--eggu)*1);border:1px solid #62626f;background:#2b2b34;color:#f4f3f2;font-size:calc(var(--eggu)*1.2);line-height:1.5;overflow-wrap:anywhere}
+#eggShowMessage .hatch-traits{display:grid;gap:calc(var(--eggu)*.7);margin:calc(var(--eggu)*.8) 0 0}
+#eggShow .hatch-traits>span{display:block;padding:calc(var(--eggu)*.65);background:#33333e;border:1px solid #666673;color:#f4f3f2;font-size:calc(var(--eggu)*1.1);line-height:1.35;overflow-wrap:anywhere}
+#eggShow .hatch-traits b{display:block;font-weight:normal;color:#c7c7d2;font-size:calc(var(--eggu)*.9);margin-bottom:calc(var(--eggu)*.2)}
+#eggShow>form{grid-column:1/-1;grid-row:3;display:flex;align-items:stretch;justify-content:flex-end;gap:calc(var(--eggu)*.7);margin:0;min-height:0}
+#eggShowAll{margin-right:auto!important;min-width:calc(var(--eggu)*9)}
+#eggShowNext{min-width:calc(var(--eggu)*9)}
+#eggShow:has(#eggShowScene[data-mode=draw]):not(:has(#eggShowResults:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+#eggShow:has(#eggShowScene[data-mode=draw]):not(:has(#eggShowResults:not([hidden]))) #eggShowScene{grid-column:1;justify-self:center;width:auto;height:100%;max-width:100%;aspect-ratio:240/160}
+#eggShow:has(#eggShowScene[data-mode=draw]):not(:has(#eggShowResults:not([hidden]))) #eggShowMessage:empty{display:none}
+#eggShow:has(#eggShowResults:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--eggu)*2.8) calc(var(--eggu)*2.4) minmax(0,1fr) calc(var(--eggu)*3.1)}
+#eggShow:has(#eggShowResults:not([hidden])) #eggShowMessage{grid-column:1;grid-row:2;display:block;border:0;background:transparent;padding:0 calc(var(--eggu)*.2);font-size:calc(var(--eggu)*1.15);line-height:1.3;align-self:center}
+#eggShow:has(#eggShowResults:not([hidden]))>form{grid-column:1;grid-row:4}
+#eggShowResults{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(calc(var(--eggu)*7.6),1fr);gap:calc(var(--eggu)*.6);min-height:0;max-height:none;height:100%;margin:0;padding:calc(var(--eggu)*.1);overflow:auto;scrollbar-width:thin;scrollbar-color:#777783 #1c1c22}
+#eggShowResults[hidden],#eggShowScene[hidden],#eggShowAll[hidden]{display:none!important}
+#eggShowResults .egg-card{display:grid;grid-template-columns:calc(var(--eggu)*5.2) minmax(0,1fr);align-items:center;gap:calc(var(--eggu)*.5);min-width:0;min-height:0;margin:0;padding:calc(var(--eggu)*.65);border:1px solid #777783;background:#30303a;color:#f4f3f2;box-shadow:inset 1px 1px #45454f;font-size:calc(var(--eggu)*1.05);line-height:1.3;overflow:hidden}
+#eggShowResults .egg-card>img{position:static;width:calc(var(--eggu)*5);height:calc(var(--eggu)*5);max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}
+#eggShowResults .egg-card-detail{display:grid;align-content:center;gap:calc(var(--eggu)*.4);min-width:0;color:#f4f3f2}
+#eggShowResults .egg-card-label{display:flex;flex-direction:column;gap:calc(var(--eggu)*.3);align-items:flex-start;color:#f4f3f2}
+#eggShowResults .egg-card-number{color:#bdbdca;font-size:calc(var(--eggu)*.85)}
+#eggShowResults .egg-card strong,#eggShowResults .egg-card b{color:#f4f3f2;font-size:calc(var(--eggu)*1.1);font-weight:normal;overflow-wrap:anywhere}
+#eggShowResults .egg-card[data-rarity=rare]{border-color:#9383b7}
+#eggShowResults .egg-card[data-rarity=legendary]{border-color:#b5a170}
+#eggShow:has(#eggShowScene[data-mode=hatch]) #eggShowResults{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(calc(var(--eggu)*10.8),1fr)}
+#eggShowResults .hatch-traits{display:grid;gap:calc(var(--eggu)*.2);margin:0}
+#eggShowResults .hatch-traits>span{border:0;background:none;padding:0;font-size:calc(var(--eggu)*.9);line-height:1.25;color:#e5e5ed}
+#eggShowResults .hatch-traits b{display:inline;margin:0;color:#bdbdca;font-size:inherit}
+#upgradeDialog{width:calc(var(--eggu)*44);height:calc(var(--eggu)*22)}
+#upgradeDialog[open]{display:grid;grid-template-rows:calc(var(--eggu)*2.8) minmax(0,1fr) calc(var(--eggu)*3.1);gap:calc(var(--eggu)*.8)}
+#upgradeInfo{margin:0;display:grid;align-content:center;gap:calc(var(--eggu)*.5);padding:calc(var(--eggu)*1);background:#2c2c35;color:#f4f3f2;border:1px solid #62626f;font-size:calc(var(--eggu)*1.15);line-height:1.5}
+#upgradeDialog>form{display:flex;gap:calc(var(--eggu)*.7);align-items:stretch;justify-content:flex-end;margin:0}
+#upgradeDialog>form>button{min-width:calc(var(--eggu)*7)}
+
+/* Keep reduced-motion hatching reveals visible after the flash animation is disabled. */
+@media(prefers-reduced-motion:reduce){#eggShowScene[data-phase="flash"]::after{opacity:0}}

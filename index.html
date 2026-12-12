@@ -1365,6 +1365,8 @@ button.egg-card:not(:disabled):hover{background:#fff8c9;border-color:#675937}
 @media(max-height:480px){#stageResupplyTeam img{height:42px}}
 #rewardDialog{width:min(94vw,1050px);max-height:93dvh;text-align:center;background:transparent;color:white;border:0;box-shadow:none;overflow:auto;padding:.6em;overscroll-behavior:contain}
 #rewardDialog::backdrop{background:rgba(0,0,0,.75);animation:reward-dim .55s ease-out both}
+#battleLuck{font-size:.98cqw;line-height:1.08;font-weight:bold;background:#24242c;border:.11cqw solid #777783;padding:.14cqw .4cqw;white-space:nowrap}
+#rewardLuck{display:inline-block;margin-inline-start:.9em;background:#24242c;border:1px solid #777783;padding:.13em .48em;font-size:.84em;white-space:nowrap}
 #rewardTitle,#rewardPreview{color:white;text-shadow:0 2px 2px #000,0 0 6px #000}
 #rewardChoices{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:clamp(6px,1.2vw,18px);margin:.75em 0 .35em}
 #rewardChoices .tutorial-dialog-next{flex:0 0 100%;text-align:center}
@@ -1671,7 +1673,7 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <link rel="stylesheet" href="./assets/game-locales.css?v=20261206-language-1">
 <link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
 <link rel="stylesheet" href="./assets/ui091/theme.css?v=20261209-ui091-1">
-<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261209-touch-team-5">
+<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261213-luck-1">
 <link rel="stylesheet" href="./assets/individual-values.css?v=20261212-092-1">
 <link rel="stylesheet" href="./assets/capture-iv-notice.css?v=20261212-092-1">
 <link rel="stylesheet" href="./assets/ui091-pages.css?v=20261209-ui091-1">
@@ -1708,7 +1710,7 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <div id="championCredits" hidden aria-hidden="true"><img alt=""></div>
 <section id="menu" class="screen" style="position:relative">
   <div class="menu-scenery" aria-hidden="true"><img src="data:image/png;base64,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" alt=""></div><button id="changelogOpen" type="button">更新日誌</button><div class="menu-controls"><button id="musicToggle" type="button">播放音樂</button><button id="settingsOpen" type="button">⚙ 設定</button><button class="mobile-fullscreen-control" type="button">全螢幕橫向</button><span id="musicStatus" role="status"></span></div><h1 class="menu-logo" aria-label="POKEMON SLOT"><img src="./assets/pokemon-slot-logo.png" alt="POKEMON SLOT" width="2160" height="720" fetchpriority="high" decoding="async"></h1><p class="menu-subtitle">寶可夢拉霸</p><nav><button id="trialMode">新手教學</button><button id="formalMode">開始冒險</button><button id="continueMode">繼續遊戲</button><button id="shopMode">商店</button><button id="collectionMode">圖鑑</button><button id="upgradeMode">增強</button></nav></section>
-<section id="setup" class="screen" hidden><h1 id="setupTitle"></h1><div id="starterSetup" hidden><p>選擇你的第一隻寶可夢</p><div id="starterCards" class="mon-cards"></div></div><div id="partySetup"><div id="partyHelp"></div><div id="teamCards" class="mon-cards" aria-label="圖鑑隊員清單"></div><div class="setup-footer"><div class="energy-panel"><div class="energy-header"><strong id="setupFilterTitle">寶可夢屬性篩選</strong><span id="setupFilterNote" class="preview-filter-note"></span><button id="setupFilterClear" class="preview-clear" type="button">全部屬性</button><select id="typeCount" hidden aria-hidden="true"><option>2</option></select><span id="energyRule" hidden></span><span id="setupStatus" hidden></span></div><div id="typeChoices"></div></div><div class="party-confirm"><div id="teamSelection"></div><div class="departure-controls"><span id="setupLuck" aria-live="polite" hidden></span><button id="setupReorder" type="button">更改順序</button><button id="setupRemove" type="button">移出隊伍</button><button id="startBattle">確定開始</button></div></div></div></div><button class="home">返回主畫面</button></section>
+<section id="setup" class="screen" hidden><h1 id="setupTitle"></h1><div id="starterSetup" hidden><p>選擇你的第一隻寶可夢</p><div id="starterCards" class="mon-cards"></div></div><div id="partySetup"><div id="partyHelp"></div><div id="teamCards" class="mon-cards" aria-label="圖鑑隊員清單"></div><div class="setup-footer"><div class="energy-panel"><div class="energy-header"><strong id="setupFilterTitle">寶可夢屬性篩選</strong><span id="setupFilterNote" class="preview-filter-note"></span><button id="setupFilterClear" class="preview-clear" type="button">全部屬性</button><select id="typeCount" hidden aria-hidden="true"><option>2</option></select><span id="energyRule" hidden></span><span id="setupStatus" hidden></span></div><div id="typeChoices"></div></div><div class="party-confirm"><div id="teamSelection"></div><div class="departure-controls"><button id="setupReorder" type="button">更改順序</button><button id="setupRemove" type="button">移出隊伍</button><button id="startBattle">確定開始</button></div></div></div></div><button class="home">返回主畫面</button></section>
 <section id="shop" class="screen shop-layout" hidden>
 <header class="shop-header"><h1 id="shopTitle">扭蛋商店</h1><p id="shopGold"></p><img id="shopTicketArt" alt=""><p id="shopTickets"></p></header>
 <nav class="shop-tabs"><button id="shopMachineTab" type="button">扭蛋機</button><button id="shopEggTab" type="button">蛋庫</button><button id="buyShopTickets" type="button">購買扭蛋券</button><button id="shopHome" class="home">返回主畫面</button></nav>
@@ -1742,7 +1744,7 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
   </dl></div><form method="dialog"><button id="settlementMemberClose">關閉</button></form>
 </dialog>
 <div id="battleScreen" hidden>
-<div class="desktop nds" role="group" aria-label="寶可夢拉霸單打"><div id="arena" aria-hidden="true"></div><div id="enemyHeld" aria-label="對手持有道具"></div><div id="battleProgress"><div id="stageBadge" aria-label="關卡進度"></div><select id="battleSpeed" aria-label="遊戲速度"><option value="1">1X</option><option value="2">2X</option><option value="3">3X</option></select></div>
+<div class="desktop nds" role="group" aria-label="寶可夢拉霸單打"><div id="arena" aria-hidden="true"></div><div id="enemyHeld" aria-label="對手持有道具"></div><div id="battleProgress"><div id="stageBadge" aria-label="關卡進度"></div><span id="battleLuck" hidden></span><select id="battleSpeed" aria-label="遊戲速度"><option value="1">1X</option><option value="2">2X</option><option value="3">3X</option></select></div>
 <section id="player" aria-label="我方"></section>
 <section id="enemy" aria-label="對手"></section><section id="playerMoves" class="moves-panel" aria-label="我方招式與異常狀態"></section><section id="enemyMoves" class="moves-panel" aria-label="對手招式與異常狀態"></section>
 <div id="playerHealthbox" class="healthbox"><strong id="playerBattleName"><span class="battle-name-text"></span><span class="battle-name-types" role="img"></span></strong><span id="playerLevel" class="level-one"></span><div class="fighter-status" aria-live="polite"></div><div id="playerHp" class="art-hp" role="meter"><span></span></div><span id="playerHpText" class="hp-text"></span><div id="playerExp" role="meter" aria-label="經驗值" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div></div>
@@ -1935,10 +1937,38 @@ Object.assign(abilityDescriptions,{
   122:'大晴天時攻擊與特攻各提高 1 階。',
   123:'在場時，每次拉霸前，以及輪盤停下後、招式發動前，各有 25% 機率使對手陷入睡眠。'
 });
+// Rank, color, and rarity weights in basis points (common through legendary).
+const luckTiers=[
+  ['E', '#b6b6be',[9000, 800,150, 50]],
+  ['E+','#b6b6be',[8850, 900,175, 75]],
+  ['D', '#ffffff',[8500,1200,200,100]],
+  ['D+','#ffffff',[8300,1300,275,125]],
+  ['C', '#74e994',[8100,1450,300,150]],
+  ['C+','#74e994',[7900,1550,375,175]],
+  ['B', '#70baff',[7800,1600,400,200]],
+  ['B+','#70baff',[7600,1700,475,225]],
+  ['A', '#d59aff',[7400,1850,500,250]],
+  ['A+','#d59aff',[7300,1900,525,275]],
+  ['S', '#ffac56',[7150,2000,550,300]],
+  ['S+','#ffac56',[7050,2050,575,325]],
+  ['X', '#ff6565',[7000,2000,600,400]]
+];
+function luckIndex(value){return Math.max(0,Math.min(luckTiers.length-1,Math.trunc(value)||0));}
 function luckValue(team,items={},permanent=0){
-  return Math.min(15,permanent+3*team.filter(mon=>mon.shiny).length+3*Math.min(3,items['strawberry-sweet']??0)+9*Number((items['love-sweet']??0)>0));
+  const sweets=Math.min(3,items['strawberry-sweet']??0)+Number((items['love-sweet']??0)>0);
+  return luckIndex(permanent+team.filter(mon=>mon.shiny).length+sweets);
 }
-function luckRank(luck){return 'DCBAS'[Math.min(4,Math.floor(luck/3))];}
+function luckRank(luck){return luckTiers[luckIndex(luck)][0];}
+function shinyEncounterChance(luck){return (1+luckIndex(luck))/1000;}
+function legendaryEncounterChance(luck,lures=0){return Math.min(1,(10+luckIndex(luck)+2*lures)/1000);}
+function displayLuck(element,luck){
+  const [rank,color]=luckTiers[luckIndex(luck)];
+  element.textContent=musicLabel('幸運','Luck')+' '+rank;
+  element.style.color=color;
+}
+function setupIsShiny(id,index){
+  return mode==='formal'&&profile.shinyUnlocked.includes(id)&&(globalThis.alolaRules?.setupShiny(index,id)??selectedShiny.has(id));
+}
 function hiddenAbilityChance(commonCount,luck){
   return .1/(commonCount+.1)+luck*(commonCount===1?.005:commonCount===2?.002:0);
 }
@@ -2986,7 +3016,7 @@ function formalEncounter(stage,prior,rivalStarter,adventure=legacyAdventure,luck
     }
   }
   if(trainer) return {id:trainer[4][0],kind:trainer[0],phase,phaseType:type,trainer};
-  if(stage===90||(stage<90&&Math.random()<.005*(1+itemCount(prior??{},'lure'))+.001*luck)){
+  if(stage===90||(stage<90&&Math.random()<legendaryEncounterChance(luck,itemCount(prior??{},'lure')))){
     const legends=legendaryPool(adventure).filter(id=>!attacks.length||openingOpponentAllowed(id,attacks));
     const preview=prior?.stage===89&&stage===90?prior.stage90Legendary:undefined;
     if(legends.length)return {id:legends.includes(preview)?preview:pick(legends),kind:'神獸',phase,phaseType:type};
@@ -3127,7 +3157,7 @@ function fresh(stage=1,team,oldReels,prior,tutorial=prior?.tutorial??false,start
   const entries=selectedTeam.length?selectedTeam:[4,7];
   const upgrades=mode==='formal'&&!tutorial?(prior?.upgrades??{...readWallet().upgrades}):{};
   const openingLevel=startingLevel+upgradeEffect({upgrades},'startLevel');
-  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,{...(mode==='formal'?(globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):{}),ivs:individualValues.best?.(id)??individualValues.baseline()}),shiny:mode==='formal'&&(globalThis.alolaRules?.setupShiny(index,id)??selectedShiny.has(id))&&profile.shinyUnlocked.includes(id)}));
+  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,{...(mode==='formal'?(globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):{}),ivs:individualValues.best?.(id)??individualValues.baseline()}),shiny:setupIsShiny(id,index)}));
   if(tutorial&&stage===3){
     const championLead=battleMon(6,100,{abilitySlot:66});
     championLead.moves=['火花','火焰旋渦','噴射火焰','大字爆炎'];
@@ -3155,7 +3185,7 @@ function fresh(stage=1,team,oldReels,prior,tutorial=prior?.tutorial??false,start
   if(tutorial&&stage===1) foes[0].moves=['叫聲','搖尾巴','撞擊','躍起'];
   if(tutorial&&stage===2) foes[0].left=Math.max(1,Math.floor(foes[0].hp/5));
 
-  if(!tutorial&&!foe.trainer&&Math.random()<.01+.002*luck) foes[0].shiny=true;
+  if(!tutorial&&!foe.trainer&&!foe.alolaTotem&&Math.random()<shinyEncounterChance(luck)) foes[0].shiny=true;
   const enemyItems=mode==='formal'&&foe.trainer?regionalTrainerInventory(stage,rivalStarter,adventure):null;
   if(foe.kind&&!enemyItems) for(const mon of foes) equipEnemy(mon);
   for(const mon of foes) applyEnemyBoosters(mon,stage,enemyItems);
@@ -6245,6 +6275,8 @@ async function replaceFainted(s){
 function renderBattleProgress(state){
   const target=counterTarget(state);
   const progress=Math.max(0,Math.min(state.counterSpins??0,target));
+  $('battleLuck').hidden=mode!=='formal'||!!state.tutorial;
+  if(!$('battleLuck').hidden)displayLuck($('battleLuck'),rewardLuck(state));
   $('stageBadge').textContent='關卡 '+state.stage+(mode==='formal'?'/100':'');
   $('actionProgress').textContent=progress+'/'+target+' 對手行動';
 }
@@ -8512,7 +8544,8 @@ for(const field of musicStyleFields){
 $('settingsOpen').onclick=()=>$('settingsDialog').showModal();
 const releaseNotes=[
   {version:'0.9.2',date:'2026-12-12',changes:[
-    ['新增寶可夢個體質系統','Added the Pokémon IV system']
+    ['新增寶可夢個體質系統','Added the Pokémon IV system'],
+    ['修改幸運值機制以及運用層面','Updated how Luck works and what it affects']
   ]},
   {version:'0.9.1',date:'2026-12-09',changes:[
     ['優化遊戲UI及介面','Improved the game UI and interface']
@@ -9245,11 +9278,10 @@ function renderSetup(){
     teamMemberOptions.map(([key,label,en])=>'<button type="button" data-team-option="'+key+'" '+(focused?'':'disabled')+'>'+musicLabel(label,en)+'</button>').join('')+
     '<button type="button" data-owned-filter="yes" aria-pressed="'+ownedDexOnly+'">'+musicLabel('已擁有','Owned')+'</button>'+
     '<button type="button" data-owned-filter="no" aria-pressed="'+!ownedDexOnly+'">'+musicLabel('未擁有','Unowned')+'</button><button type="button" data-favorite-filter aria-pressed="'+setupFavoritesOnly+'">★ '+musicLabel('我的最愛','Favorites')+'</button></nav>':'';
-  updateMarkup($('teamSelection'),'<span class="team-count">'+musicLabel('隊伍 ','Team ')+selectedTeam.length+' / 6</span>'+memberOptions+'<span class="selected-sprites">'+Array.from({length:6},(_,i)=>{
+  updateMarkup($('teamSelection'),'<span id="setupLuck" aria-live="polite" hidden></span><span class="team-count">'+musicLabel('隊伍 ','Team ')+selectedTeam.length+' / 6</span>'+memberOptions+'<span class="selected-sprites">'+Array.from({length:6},(_,i)=>{
     const mon=speciesById(selectedTeam[i]);
     if(!mon) return '<span class="selection-slot" title="空位"></span>';
-    const canShine=mode==='formal'&&profile.shinyUnlocked.includes(mon.id);
-    const shiny=canShine&&(globalThis.alolaRules?.setupShiny(i,mon.id)??selectedShiny.has(mon.id));
+    const shiny=setupIsShiny(mon.id,i);
     const art='<img src="'+sprite({...mon,shiny})+'" alt="'+mon.name+'">';
     if(mode==='trial') return '<span class="selection-slot" title="'+mon.name+'">'+art+'</span>';
     return '<button type="button" class="selection-slot shiny-option" data-configure="'+mon.id+'" data-individual-slot="'+i+'" aria-pressed="'+(globalThis.alolaRules?alolaRules.setupFocus(i):focused===mon.id)+'" aria-label="'+musicLabel('選擇 ','Select ')+mon.name+'">'+art+(shiny?'<span aria-hidden="true">★</span>':'')+'</button>';
@@ -9277,7 +9309,7 @@ function renderSetup(){
   $('setupRemove').textContent=musicLabel('移出隊伍','Remove');
   $('setupRemove').disabled=!hasSelection;
   for(const id of ['setupReorder','setupRemove']) $(id).hidden=mode!=='formal';
-  $('setupLuck').textContent=musicLabel('運氣','Luck')+' '+luckRank(luckValue(selectedTeam.map(id=>({shiny:selectedShiny.has(id)&&profile.shinyUnlocked.includes(id)})),{},upgradeEffect(readWallet(),'luck')));
+  if(mode==='formal')displayLuck($('setupLuck'),luckValue(selectedTeam.map((id,i)=>({shiny:setupIsShiny(id,i)})),{},upgradeEffect(readWallet(),'luck')));
   $('startBattle').disabled=!selectedTeam.length;
   $('startBattle').classList.toggle('tutorial-target',mode==='trial'&&!$('startBattle').disabled);
 }
@@ -10091,7 +10123,7 @@ const upgradesCatalog={
   specialDefense:{name:'特防強化',sprite:'zinc',values:[1,3,5,7,10],unit:''},
   gold:{name:'通關額外金幣',sprite:'amulet-coin',values:[1,2,5,10,15],unit:' 金幣',costs:[200,400,800,1600,3200]},
   healing:{name:'通關全隊回復',sprite:'potion',values:[3,8,15],unit:' HP'},
-  luck:{name:'幸運',sprite:'lucky-egg',values:[3,6,9],labels:['變得有點幸運','變得有點幸運','運氣真的不錯'],costs:[500,1000,2000]},
+  luck:{name:'幸運',sprite:'lucky-egg',values:[1,2,3],unit:'',costs:[500,1000,2000]},
   rewardChoices:{name:'可選擇道具',sprite:'lucky-egg',values:[1,2],unit:' 件',costs:[1000,2000]},
   delay:{name:'延後對手行動',sprite:'quick-claw',values:[1,2],unit:' 次拉霸'},
   startLevel:{name:'開局等級',sprite:'lucky-egg',values:[1,2],unit:' 級',costs:[1000,3000]},
@@ -10138,6 +10170,7 @@ function upgradeEffect(run,id){
   return tier?upgradesCatalog[id].values[tier-1]:0;
 }
 function upgradeText(value,def){
+  if(def===upgradesCatalog.luck)return musicLabel('+'+value+' 小階','+'+value+(value===1?' step':' steps'));
   return def.labels?(def.labels[def.values.indexOf(value)]??'基本配備'):'+'+value+def.unit;
 }
 function openUpgrades(message=''){
@@ -10487,8 +10520,8 @@ const itemCatalog=Object.fromEntries([
   ['silver-crown','銀色王冠',2,'指定一種屬性，將其所有輪盤圖案永久轉成同一種隨機的其他屬性。',true],
   ['gold-crown','金色王冠',3,'指定來源與目標屬性，將來源屬性的所有輪盤圖案永久轉換。',true],
   ['eject-button','逃脫按鍵',1,'隨機移除最多 10 個屬性圖案，合計至少保留 30 格。',true],
-  ['strawberry-sweet','草莓糖飾',1,'使你運氣變好一點。'],
-  ['love-sweet','愛心糖飾',2,'使你運氣變非常好。'],
+  ['strawberry-sweet','草莓糖飾',1,'每件使幸運提升 1 小階。'],
+  ['love-sweet','愛心糖飾',2,'使幸運提升 1 小階。'],
   ['memory-mushroom','記憶蘑菇',1,'讓一名隊員回憶一個本局曾遺忘的招式。',true],
   ...Object.keys(gemNames).map(type=>['reel-stone:'+type,type+'屬性石頭',0,'將 3 個 '+type+'屬性圖案增加進圖庫。',true]),
   ...Object.entries(technicalMachines).map(([id,tm])=>[id,id.slice(0,2).toUpperCase()+id.slice(3)+' '+tm.name,tm.tier,'教相容的寶可夢學會'+tm.name+'。'+(tm.power>1?'威力 '+tm.power+'。':''),true]),
@@ -10529,6 +10562,10 @@ const itemCatalog=Object.fromEntries([
   ...Object.entries(typeItems).map(([id,[name,type]])=>[id,name,2,'每件使我方 '+type+'系招式威力增加 '+typeItemPowerBonus+'%。'])
 ].map(([id,name,tier,description,usable=false])=>[id,{name,tier,description,usable,sprite:id,type:typeItems[id]?.[1]}]));
 itemCatalog.potion.quantity=2;
+Object.defineProperty(itemCatalog.lure,'description',{enumerable:true,configurable:true,get:()=>musicLabel(
+  '每件使神獸或幻獸的隨機遭遇率額外提升 0.2 個百分點，不影響幸運階級。',
+  'Each Lure adds 0.2 percentage points to the chance of a random Legendary or Mythical encounter. Luck stays the same.'
+)});
 for(const id of [...Object.keys(healingBerries),...Object.keys(statusBerries)]){itemCatalog[id].usable=true;itemCatalog[id].description+=' 也可從背包主動選擇隊員使用。';}
 function recoveryItem(id){return Boolean(potionRates[id]||['full-heal','revive','max-revive'].includes(id)||healingBerries[id]||statusBerries[id]);}
 function stoneEvolution(id,mon){return evolutionTargets(id,mon)[0];}
@@ -10727,20 +10764,18 @@ document.addEventListener('close',hideItemTip,true);
 document.addEventListener('scroll',hideItemTip,true);
 function rewardLuck(run){
   if(run.tutorial) return 0;
-  const base=luckValue(run.team,run.items,upgradeEffect(run,'luck'));
-  return base+2*Math.floor(run.stage/10);
+  return luckValue(run.team,run.items,upgradeEffect(run,'luck'));
 }
 function rewardRarityProbabilities(stage,luck){
-  const bands=stage<=30?[[83.5,15,1,.5],[77,20,2,1]]:stage<=60?[[77,20,2,1],[69,25,4,2]]:[[69,25,4,2],[64.25,23.75,8,4]];
-  // Hidden stage luck may exceed 15; keep scaling and bound impossible negative weights.
-  const factor=Math.max(0,luck)/15;
-  const values=bands[0].map((value,index)=>Math.max(0,value+(bands[1][index]-value)*factor));
-  const total=values.reduce((sum,value)=>sum+value,0);
-  return values.map(value=>value/total);
+  return luckTiers[luckIndex(luck)][2].map(points=>points/10000);
 }
 function rewardRarity(draw,luck,stage=1){
-  const probabilities=rewardRarityProbabilities(stage,luck);let cumulative=0;
-  for(let tier=0;tier<3;tier++){cumulative+=probabilities[tier];if(draw<cumulative)return tier;}
+  const weights=luckTiers[luckIndex(luck)][2];
+  let cumulative=0;
+  for(let tier=0;tier<3;tier++){
+    cumulative+=weights[tier];
+    if(draw<cumulative/10000)return tier;
+  }
   return 3;
 }
 let machineRewardWeightScale=1;
@@ -10806,6 +10841,12 @@ async function chooseReward(s){
     $('rewardChoices').insertAdjacentHTML('afterend','<p id="rewardPreview" aria-live="polite"></p><button type="button" id="rewardConfirm" hidden></button>');
   }
   $('rewardTitle').textContent=s.tutorial?musicLabel('③ 選道具 · 點一件領取，接著練習捕捉','③ Choose an item · Claim one, then practice catching Pokémon'):musicLabel('第 '+s.stage+' 關獎勵 · 從 '+options.length+' 件道具中選一件或領取金幣','Stage '+s.stage+' Reward · Choose an Item or Gold');
+  if(!s.tutorial){
+    const badge=document.createElement('span');
+    badge.id='rewardLuck';
+    displayLuck(badge,rewardLuck(s));
+    $('rewardTitle').append(badge);
+  }
   const choices=$('rewardChoices');
   const preview=$('rewardPreview');
   const confirm=$('rewardConfirm');
@@ -12181,14 +12222,14 @@ refreshReleaseBadge();
 <script src="./assets/galar-engine.js?v=20261202-prelaunch-3"></script>
 <script src="./assets/galar-moves.js?v=20261202-galar-1"></script>
 <script src="./assets/galar-world.js?v=20261204-090"></script>
-<script src="./assets/galar-evolution.js?v=20261202-galar-1"></script>
+<script src="./assets/galar-evolution.js?v=20261213-luck-1"></script>
 <script src="./assets/galar-trainer-data.js?v=20261202-galar-1"></script>
 <script src="./assets/galar-trainers.js?v=20261202-galar-1"></script>
 <script src="./assets/paldea-preview-data.js?v=20261202-galar-1"></script>
 <script src="./assets/paldea-preview.js?v=20261202-galar-1"></script>
 <script src="./assets/alola-effects.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/alola-animations.js?v=20261129-1"></script>
-<script src="./assets/alola-engine.js?v=20261212-092-1"></script>
+<script src="./assets/alola-engine.js?v=20261213-luck-1"></script>
 <script src="./assets/progression-items.js?v=20261201-candy-notice-2"></script>
 <script src="./assets/reliable-media.js?v=20261127-media-1"></script>
 <script src="./assets/ability-notices.js?v=20261130-flow-fix-2"></script>

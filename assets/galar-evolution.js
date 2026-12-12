@@ -12,7 +12,13 @@ const G=galarRules,data=galarData,defs={
 };
 for(const [id,entry]of Object.entries(defs)){const [zh,en,desc,eng,sprite,tier]=entry;specialEvolutionItems[id]=[zh,sprite??id.replaceAll('-','_'),desc??'使特定寶可夢進化。'];const item={sprite:id,tier:tier??2,usable:true};Object.defineProperties(item,{name:{enumerable:true,get:()=>musicLabel(zh,en)},description:{enumerable:true,get:()=>musicLabel(desc??'使特定寶可夢進化。',eng??'Evolves an eligible Pokémon.')}});itemCatalog[id]=rewards[id]=item;}
 const oldArt=itemArt;itemArt=id=>defs[id]?'<img src="./assets/galar/items/'+(defs[id][4]??id.replaceAll('-','_'))+'.png" alt="">':oldArt(id);
-for(const id of ['strawberry-sweet','love-sweet']){const item=itemCatalog[id],old=item.description;item.usable=true;Object.defineProperty(item,'description',{configurable:true,enumerable:true,get:()=>musicLabel(id==='strawberry-sweet'?'持有時提高幸運；也可消耗使小仙奶進化。':'持有時大幅提高幸運；也可消耗使小仙奶進化。',id==='strawberry-sweet'?'Raises Luck while held. Can also be consumed to evolve Milcery.':'Greatly raises Luck while held. Can also be consumed to evolve Milcery.')});}
+for(const id of ['strawberry-sweet','love-sweet']){
+  const item=itemCatalog[id];item.usable=true;
+  Object.defineProperty(item,'description',{configurable:true,enumerable:true,get:()=>musicLabel(
+    '每件使幸運提升 1 小階。也可消耗一件使小仙奶進化。',
+    'Each held Sweet raises Luck by 1 step. Consume one to evolve Milcery.'
+  )});
+}
 const oldTargets=evolutionTargets;evolutionTargets=function(id,mon){if(!mon||mon.megaKey||mon.gmaxKey)return [];
  if(id==='rusted-sword')return mon.id===888&&mon.galarForm!=='crowned'?[888]:[];
  if(id==='rusted-shield')return mon.id===889&&mon.galarForm!=='crowned'?[889]:[];

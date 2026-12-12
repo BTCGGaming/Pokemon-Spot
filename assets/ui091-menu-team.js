@@ -115,7 +115,7 @@ globalThis.installUi091MenuTeam=function(){
   const opts=$('teamSelection').querySelector('.team-slot-options');
   if(opts){
    opts.querySelector('[data-team-option="ability"]')?.remove();
-   let iv=opts.querySelector('[data-ui091-iv]');if(!iv){iv=document.createElement('button');iv.type='button';iv.dataset.ui091Iv='';iv.disabled=true;opts.prepend(iv);}iv.textContent=text('個體值','IVs');iv.title=text('個體值尚未開放','IVs are not available yet');
+   let iv=opts.querySelector('[data-team-option="iv"]')??opts.querySelector('[data-ui091-iv]');if(!iv){iv=document.createElement('button');iv.type='button';iv.dataset.ui091Iv='';iv.dataset.teamOption='iv';opts.prepend(iv);}iv.textContent=text('個體值','IVs');iv.title=text('進化鏈最佳個體值','Best family IVs');
    const order=[iv,opts.querySelector('[data-team-option="nature"]'),opts.querySelector('[data-team-option="moves"]'),opts.querySelector('[data-team-option="shiny"]'),opts.querySelector('[data-owned-filter="yes"]'),opts.querySelector('[data-owned-filter="no"]'),opts.querySelector('[data-favorite-filter]')];order.filter(Boolean).forEach(b=>opts.append(b));
   }
   $('teamSelection').querySelectorAll('[data-individual-slot]').forEach(b=>{if(b.querySelector('.ui091-slot-name'))return;const n=document.createElement('small');n.className='ui091-slot-name';n.textContent=displayPokemon(speciesById(+b.dataset.configure));b.append(n);});
@@ -130,8 +130,7 @@ globalThis.installUi091MenuTeam=function(){
   const body=document.createElement('div');body.className='ui091-detail-body';body.innerHTML='<aside class="ui091-profile"><div class="ui091-profile-portrait"><img id="ui091DetailPortrait" alt=""></div><div class="ui091-profile-types" id="ui091DetailTypes"></div><div class="ui091-evolutions" id="ui091DetailEvolutions"></div><p class="ui091-evolution-note" id="ui091EvolutionNote"></p></aside>';body.append($('teamMemberDetails'));
   const footer=document.createElement('footer');footer.className='ui091-detail-footer';footer.innerHTML='<p id="ui091DetailHelp"></p>';footer.append(dialog.querySelector('form'));
   dialog.prepend(heading);dialog.append(body,footer);
-  const iv=document.createElement('button');iv.type='button';iv.className='ui091-iv-tab';iv.disabled=true;iv.setAttribute('aria-disabled','true');iv.innerHTML=text('個體值','IVs')+'<small>'+text('未開放','Unavailable')+'</small>';$('teamMemberTabs').prepend(iv);
-  $('teamMemberTabs').addEventListener('click',e=>{if(e.target.closest('.ui091-iv-tab')){e.preventDefault();e.stopImmediatePropagation();}},true);
+  const iv=document.createElement('button');iv.type='button';iv.className='ui091-iv-tab';iv.dataset.memberTab='iv';iv.innerHTML=text('個體值','IVs');$('teamMemberTabs').prepend(iv);
   $('teamMemberDetails').addEventListener('click',e=>{
    const page=e.target.closest('[data-ui091-move-page]'),move=e.target.closest('[data-ui091-move]');
    if(page){e.preventDefault();e.stopImmediatePropagation();movePage+=Number(page.dataset.ui091MovePage);chosenMove=movePage*8;renderTeamMember();}
@@ -157,7 +156,9 @@ globalThis.installUi091MenuTeam=function(){
   $('ui091EvolutionNote').innerHTML=evolutionPages>1?'<button type="button" data-ui091-evolution-page="-1" aria-label="'+esc(text('上一組進化型態','Previous evolution forms'))+'" '+(!evolutionPage?'disabled':'')+'>‹</button><span>'+evolutionCaption+'<small> '+(evolutionPage+1)+' / '+evolutionPages+'</small></span><button type="button" data-ui091-evolution-page="1" aria-label="'+esc(text('下一組進化型態','Next evolution forms'))+'" '+(evolutionPage===evolutionPages-1?'disabled':'')+'>›</button>':evolutionCaption;
   $('ui091EvolutionBack')?.addEventListener('click',()=>{memberEvolutionPath=[];renderTeamMember();});
   let help='';
-  if(memberTab==='ability'){
+  if(memberTab==='iv'){
+   details.innerHTML=individualValues.panel(individualValues.best(id));help=text('開局隊伍使用這組進化鏈最佳值。','Your starting party uses these best family IVs.');
+  }else if(memberTab==='ability'){
    const pool=speciesAbilities[id],unlocked=unlockedSpeciesAbilities(id,musicScreen==='collectionScreen'?family:root),baseline=resolveSetupAbility(id,traits),signature=signatureAbilities.get(id),options=[...new Set([...pool.common,...(pool.hidden?[pool.hidden]:[]),...unlocked,...(signature?[signature]:[])])].filter(a=>a&&isSpeciesAbilityChoice(id,a));
    details.innerHTML='<section class="ui091-detail-page ui091-ability-page">'+pageTitle(text('特性選擇','Ability'),readonly?text('查看特性','View abilities'):text('選擇開局使用的特性','Choose a starting ability'))+'<div class="ui091-abilities">'+options.map(a=>{const locked=readonly||(!unlocked.includes(a)&&a!==baseline);return'<button type="button" class="ui091-ability" data-ability-option="'+a+'" aria-disabled="'+locked+'" aria-pressed="'+(a===baseline)+'"><span>'+esc(displayAbility(a))+'</span><small>'+esc(a===signature?text('專屬','Signature'):locked?text('未解鎖','Locked'):a===pool.hidden?text('隱藏','Hidden'):'')+'</small></button>';}).join('')+'</div><section id="abilityBagDesc" class="ui091-desc">'+abilityBagDescription(baseline,readonly,false)+'</section></section>';
    help=text('已選擇：','Selected: ')+displayAbility(baseline);
@@ -171,7 +172,7 @@ globalThis.installUi091MenuTeam=function(){
   }
   $('ui091DetailHelp').textContent=help;
   $('teamMemberToggle').hidden=readonly;$('teamMemberToggle').disabled=readonly||selectedTeam.length>=6;$('teamMemberToggle').textContent=text('加入隊伍','Add to team');
-  const iv=$('teamMemberTabs').querySelector('.ui091-iv-tab');iv.innerHTML=text('個體值','IVs')+'<small>'+text('未開放','Unavailable')+'</small>';
+  const iv=$('teamMemberTabs').querySelector('.ui091-iv-tab');iv.innerHTML=text('個體值','IVs');
   requestAnimationFrame(()=>{fitDetail();fitDescription();});
  }
  const priorMusicRefresh=refreshMusicToggle;refreshMusicToggle=function(){const result=priorMusicRefresh.apply(this,arguments);paintMusicToggle();return result;};

@@ -447,6 +447,7 @@ main{container-type:inline-size;min-width:0;margin:0;position:relative}
 :is(#setup,#collectionScreen) :is(#teamCards,#collectionCards) button.locked img{filter:brightness(0);opacity:.72}
 :is(#setup,#collectionScreen) :is(#teamCards,#collectionCards) button.seen{opacity:1;background:#c9c3cf;color:#554d60}
 :is(#setup,#collectionScreen) :is(#teamCards,#collectionCards) button.seen img{filter:grayscale(1);opacity:.86}
+:is(#setup,#collectionScreen) :is(#teamCards,#collectionCards) button.seen img[data-preview-seen]{filter:none;opacity:1}
 .setup-footer{display:grid;grid-template-columns:57% minmax(0,1fr);gap:1.35cqw;align-items:end;text-align:left}
 .energy-panel{border:2px solid #62566e;background:#eee6ed;padding:.35cqw .45cqw}
 .energy-header{display:flex;justify-content:space-between;align-items:center;gap:.45cqw;font-size:1.2cqw}.energy-header label,#setupStatus{flex:none;white-space:nowrap}#energyRule{flex:1;min-width:0;font-size:.92cqw;line-height:1.2}
@@ -1671,6 +1672,8 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
 <link rel="stylesheet" href="./assets/ui091/theme.css?v=20261209-ui091-1">
 <link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261209-touch-team-5">
+<link rel="stylesheet" href="./assets/individual-values.css?v=20261212-092-1">
+<link rel="stylesheet" href="./assets/capture-iv-notice.css?v=20261212-092-1">
 <link rel="stylesheet" href="./assets/ui091-pages.css?v=20261209-ui091-1">
 <link rel="stylesheet" href="./assets/ui091-battle.css?v=20261209-ui091-fixes-3">
 <link rel="stylesheet" href="./assets/ui091-interface-fixes.css?v=20261209-touch-team-5">
@@ -1985,11 +1988,11 @@ function natureStatPercent(natureId,index){
   return nature.up===index?110:nature.down===index?90:100;
 }
 const statNames=['HP','攻擊','防禦','特攻','特防','速度'];
-function statsAt(mon,level,{iv=[],ev=[],nature=[]}={}){
+function statsAt(mon,level,{iv=individualValues.offsets(mon.ivs),ev=[],nature=[]}={}){
   return mon.base.map((base,i)=>{
     if(mon.id===292&&i===0) return 1;
     const scaled=Math.floor((2*base+(iv[i]??0)+Math.floor((ev[i]??0)/4))*level/100);
-    return i===0?scaled+level+10:Math.floor((scaled+5)*(nature[i]??natureStatPercent(mon.natureId,i))/100);
+    return Math.max(1,i===0?scaled+level+10:Math.floor((scaled+5)*(nature[i]??natureStatPercent(mon.natureId,i))/100));
   });
 }
 function experienceAt(mon,n){
@@ -2602,14 +2605,15 @@ function battleMon(entry,level=startingLevel,traits={},luck=0){
   const personality=traits.personality??Math.floor(Math.random()*0x100000000);
   const unownIndex=(((personality&0x03000000)>>>18)|((personality&0x00030000)>>>12)|((personality&0x00000300)>>>6)|(personality&3))%28;
   const unownForm=id===201?('abcdefghijklmnopqrstuvwxyz'.split('').concat('exclamation_mark','question_mark')[unownIndex]):undefined;
-  const stats=statsAt({...mon,natureId},level);
+  const ivs=individualValues.valid(traits.ivs)?traits.ivs.slice():individualValues.restoring?individualValues.baseline():individualValues.roll();
+  const stats=statsAt({...mon,natureId,ivs},level);
   const moves=[];
   for(const [required,name] of learnsets[id]){
     if(required>level||moves.includes(name)) continue;
     moves.push(name);
     if(moves.length>4) moves.shift();
   }
-  const fighter={...mon,...roster.find(p=>p.id===id),natureId,abilityId:abilitySlot,personality,unownForm,gender:pokemonGender(id,personality),level,exp:experienceAt(mon,level),moves,stats,hp:stats[0],left:stats[0],stages:neutralStages()};
+  const fighter={...mon,...roster.find(p=>p.id===id),natureId,ivs,abilityId:abilitySlot,personality,unownForm,gender:pokemonGender(id,personality),level,exp:experienceAt(mon,level),moves,stats,hp:stats[0],left:stats[0],stages:neutralStages()};
   if(id===718) applyZygardeForm(fighter,0);
   return fighter;
 }
@@ -3025,7 +3029,7 @@ function specialOpponent(id,level,abilitySlot,luck,evolve=true){
   for(let branch=evolve?levelEvolution({...mon,moves:learned},level):null;branch;branch=levelEvolution({...mon,moves:learned},level)){
     const evolved=branch[0];
     if(!speciesById(evolved)) break;
-    mon=battleMon(evolved,level,{natureId:mon.natureId,personality:mon.personality},luck);
+    mon=battleMon(evolved,level,{natureId:mon.natureId,personality:mon.personality,ivs:mon.ivs},luck);
     learned=trainerLearnedMoves(evolved,level);
   }
   if(globalThis.galarEvolutionRules)learned=[...new Set([...learned,...galarEvolutionRules.formLearnedMoves(mon,level)])].filter(name=>galarEvolutionRules.allowedMove(mon,Number(skillDetails[name]?.id)));
@@ -3123,7 +3127,7 @@ function fresh(stage=1,team,oldReels,prior,tutorial=prior?.tutorial??false,start
   const entries=selectedTeam.length?selectedTeam:[4,7];
   const upgrades=mode==='formal'&&!tutorial?(prior?.upgrades??{...readWallet().upgrades}):{};
   const openingLevel=startingLevel+upgradeEffect({upgrades},'startLevel');
-  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,mode==='formal'?(globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):undefined),shiny:mode==='formal'&&(globalThis.alolaRules?.setupShiny(index,id)??selectedShiny.has(id))&&profile.shinyUnlocked.includes(id)}));
+  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,{...(mode==='formal'?(globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):{}),ivs:individualValues.best?.(id)??individualValues.baseline()}),shiny:mode==='formal'&&(globalThis.alolaRules?.setupShiny(index,id)??selectedShiny.has(id))&&profile.shinyUnlocked.includes(id)}));
   if(tutorial&&stage===3){
     const championLead=battleMon(6,100,{abilitySlot:66});
     championLead.moves=['火花','火焰旋渦','噴射火焰','大字爆炎'];
@@ -3332,7 +3336,7 @@ function setBattleLevel(p,level,run){
   if(run?.upgrades){
     next[0]+=upgradeEffect(run,'hp');
     for(const [index,id] of [[1,'attack'],[2,'defense'],[3,'specialAttack'],[4,'specialDefense']]){
-      next[index]=Math.floor(next[index]*(100+upgradeEffect(run,id))/100);
+      next[index]+=upgradeEffect(run,id);
     }
   }
   if(run&&run.items){
@@ -3460,7 +3464,7 @@ async function levelUp(p,level,run){
   const evolution=levelEvolution(p,level);
   if(!evolution) return;
   const shedinja=p.id===290&&evolution[0]===291&&run.team.length<6
-    ? {...battleMon(292,level,{natureId:p.natureId,personality:p.personality}),shiny:p.shiny,moves:[...p.moves],exp:p.exp}
+    ? {...battleMon(292,level,{natureId:p.natureId,personality:p.personality,ivs:p.ivs}),shiny:p.shiny,moves:[...p.moves],exp:p.exp}
     : null;
   await evolvePartyMember(p,evolution[0],run);
   if(shedinja){
@@ -4135,7 +4139,8 @@ function confuseTarget(s,target,potency,secondary=false){
   return true;
 }
 function hiddenPowerFor(mon){
-  const ivs=[0,1,2,5,3,4].map(index=>mon.iv?.[index]??0);
+  const values=individualValues.normalize(mon.ivs);
+  const ivs=[values[0],values[1],values[3],16,values[2],values[4]]; // Speed has no IV in this game.
   const typeBits=ivs.reduce((bits,iv,i)=>bits+((iv&1)<<i),0);
   const elements=['格鬥','飛行','毒','地面','岩石','蟲','幽靈','鋼','火','水','草','電','超能力','冰','龍','惡'];
   return {type:elements[Math.floor(typeBits*15/63)],power:60};
@@ -7420,7 +7425,7 @@ function healAtStageEntry(run){
   if(!amount) return;
   for(const mon of run.team){
     if(!mon.left||mon.left===mon.hp) continue;
-    const restored=Math.min(Math.max(1,Math.floor(mon.hp*amount/100)),mon.hp-mon.left);
+    const restored=Math.min(amount,mon.hp-mon.left);
     mon.left+=restored;
     run.log.unshift(mon.name+'在通關時恢復 '+restored+' HP。');
   }
@@ -7600,7 +7605,7 @@ function loadProfile(){
         for(const key of ['natures','abilities'])entry[key]=[...new Set([...(entry[key]??[]),...(oldChanseyTraits[key]??[])])];
       }
       if(saved.teamPreferences?.[113]&&!saved.teamPreferences[440])saved.teamPreferences[440]={...saved.teamPreferences[113]};
-      return {...(saved.starterSelectionComplete===true?{starterSelectionComplete:true}:{}),viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>egg&&speciesById(egg.id)&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
+      return {ivVersion:saved.ivVersion,ivBest:saved.ivBest,...(saved.starterSelectionComplete===true?{starterSelectionComplete:true}:{}),viewedRelease:saved.viewedRelease??'',favorites:[...new Set((Array.isArray(saved.favorites)?saved.favorites:[]).filter(id=>Number.isInteger(id)&&speciesById(id)))],playerName:typeof saved.playerName==='string'?Array.from(saved.playerName.trim()).slice(0,16).join(''):'',starter:speciesById(saved.starter)?saved.starter:null,caught:[...new Set((Array.isArray(saved.caught)?saved.caught:saved.unlocked).filter(id=>speciesById(id)))],unlocked:[...new Set(saved.unlocked.filter(id=>Boolean(speciesById(id))).map(baseSpeciesId))],seen:[...new Set([...(Array.isArray(saved.seen)?saved.seen:[]),...saved.unlocked].filter(id=>speciesById(id)||globalThis.paldeaPreviewData?.entries.some(mon=>mon.id===id)))],shinyUnlocked:[...new Set((Array.isArray(saved.shinyUnlocked)?saved.shinyUnlocked:[]).filter(id=>speciesById(id)).map(baseSpeciesId))],traitUnlocks:saved.traitUnlocks&&typeof saved.traitUnlocks==='object'?saved.traitUnlocks:{},teamPreferences:saved.teamPreferences&&typeof saved.teamPreferences==='object'?saved.teamPreferences:{},eggs:saved.eggs.filter(egg=>egg&&speciesById(egg.id)&&Number.isFinite(egg.progress)),tickets:Math.max(0,Number(saved.tickets)||0)};
     }
   }catch{}
   return {viewedRelease:'',favorites:[],playerName:'',starter:null,caught:[],unlocked:[],seen:[],shinyUnlocked:[],traitUnlocks:{},teamPreferences:{},eggs:[],tickets:0};
@@ -8239,7 +8244,7 @@ $('developerActions').onclick=async event=>{
   developerBusy=true;
   try{
     if(action==='dex'){
-      profile.seen=[...new Set([...profile.seen,...species.map(mon=>mon.id)])];
+      profile.seen=[...new Set([...profile.seen,...species.map(mon=>mon.id),...(globalThis.paldeaPreviewData?.entries??[]).map(mon=>mon.id)])];
       const baseIds=new Set(species.map(mon=>baseSpeciesId(mon.id)));
       profile.caught=[...new Set([...profile.caught,...baseIds])];
       profile.unlocked=[...new Set([...profile.unlocked,...baseIds])];
@@ -8337,7 +8342,7 @@ $('promotionSymbols').oncancel=event=>{event.preventDefault();$('promotionSymbol
 function createPromotionRun(config){
   const values=Object.values(config.counts),total=values.reduce((sum,n)=>sum+n,0);
   if(!config.ids?.length||config.ids.length>6||!nationalRegions.includes(config.region)||!values.every(n=>Number.isInteger(n)&&n>=0&&n<=200)||total<30||total>500)throw Error('Invalid promotional setup');
-  const team=config.ids.map(id=>({...battleMon(id,100,config.traits?.[id]),shiny:config.shiny.includes(id)}));
+  const team=config.ids.map(id=>({...battleMon(id,100,{...config.traits?.[id],ivs:individualValues.best(id)}),shiny:config.shiny.includes(id)}));
   selectedTypes=Object.keys(types).filter(type=>config.counts[type]>0).slice(0,2);
   const symbols=shuffle(Object.entries(config.counts).flatMap(([type,count])=>Array(count).fill(type)));
   const reels=Array.from({length:5},(_,column)=>shuffle(symbols.filter((_,i)=>i%5===column)));
@@ -8506,6 +8511,9 @@ for(const field of musicStyleFields){
 }
 $('settingsOpen').onclick=()=>$('settingsDialog').showModal();
 const releaseNotes=[
+  {version:'0.9.2',date:'2026-12-12',changes:[
+    ['新增寶可夢個體質系統','Added the Pokémon IV system']
+  ]},
   {version:'0.9.1',date:'2026-12-09',changes:[
     ['優化遊戲UI及介面','Improved the game UI and interface']
   ]},
@@ -8569,12 +8577,12 @@ $('changelogOpen').onclick=()=>{
   for(const entry of $('changelogEntries').querySelectorAll('details'))entry.addEventListener('toggle',()=>{if(entry.open&&entry.dataset.release===releaseNotes[0].version){if(profile.viewedRelease!==entry.dataset.release){profile.viewedRelease=entry.dataset.release;saveProfile();}entry.classList.remove('release-unread');refreshReleaseBadge();}});
   $('changelogDialog').showModal();
 };
-function releaseRewardNeedsReminder(){
+function releaseRewardNeedsReminder(version){
   // Keep this identical to the reward button's confirmed/"Reward claimed" state.
-  try{return !globalThis.releaseRewards?.isConfirmed();}catch{return true;}
+  try{return !globalThis.releaseRewards?.isConfirmed(version);}catch{return true;}
 }
 function releaseEntryUnread(version){
-  return version===releaseNotes[0].version&&profile.viewedRelease!==version||version==='0.9.0'&&releaseRewardNeedsReminder();
+  return version===releaseNotes[0].version&&profile.viewedRelease!==version||['0.9.0','0.9.2'].includes(version)&&releaseRewardNeedsReminder(version);
 }
 function refreshReleaseBadge(){
   $('changelogOpen').classList.toggle('release-unread',profile.viewedRelease!==releaseNotes[0].version||releaseRewardNeedsReminder());
@@ -8748,7 +8756,7 @@ function drawGachaEgg(machine,guaranteed=false,forcedCategory=null){
   const hiddenRoll=Math.random()<(machine==='hidden'?.25:.1);
   const signature=signatureAbilities.get(id);
   const abilityId=signature&&Math.random()<.5?signature:hidden&&hiddenRoll?hidden:pick(common);
-  return {id,shiny,natureId,abilityId,progress:0};
+  return {id,shiny,natureId,abilityId,ivs:individualValues.roll(),progress:0};
 }
 function ensureShopWallet(wallet){
   if(!Array.isArray(wallet.shopEggs)) wallet.shopEggs=profile.eggs.map(egg=>{
@@ -8800,7 +8808,7 @@ function applyHatchedEggs(eggs){
     const base=baseSpeciesId(egg.id);
     unlock(base);
     if(!profile.seen.includes(egg.id)) profile.seen.push(egg.id);
-    unlockTraits(base,{...egg,abilityId:normalizeSpeciesAbility(egg.id,egg.abilityId)});
+    unlockTraits(base,{...egg,ivs:individualValues.normalize(egg.ivs),abilityId:normalizeSpeciesAbility(egg.id,egg.abilityId)});
     if(egg.shiny&&!profile.shinyUnlocked.includes(base)) profile.shinyUnlocked.push(base);
   }
   if(eggs.length) saveProfile();
@@ -9136,7 +9144,7 @@ const dexCardTypeIcons=new Map(typeAtlas.map((type,index)=>[type,
   '<i class="dex-card-type" style="background-position:'+(index%3*50)+'% '+(Math.floor(index/3)*20)+'%"></i>'
 ]));
 function card(mon,group,selected=false,locked=false,seen=false,caught=false){
-  if(mon.previewOnly){selected=false;locked=true;seen=false;caught=false;}
+  if(mon.previewOnly){selected=false;locked=true;seen=seen||profile.seen.includes(mon.id);caught=false;}
   const number=String(mon.id).padStart(3,'0');
   const hidden=locked&&!seen&&!caught;
   const caughtLabel=musicLabel('已捕捉','Caught');
@@ -9146,7 +9154,7 @@ function card(mon,group,selected=false,locked=false,seen=false,caught=false){
 
   const typeBadges='<span class="dex-card-types" aria-hidden="true">'+
     mon.type.map(type=>dexCardTypeIcons.get(fullType[type]??type)??'').join('')+'</span>';
-  const artwork=mon.previewOnly?'src="./assets/future-pokemon/'+mon.id+'.svg" loading="lazy"':group==='starter'?'src="'+sprite(mon)+'"':'data-dex-art="'+mon.id+'"';
+  const artwork=mon.previewOnly?(seen?'data-preview-seen ':'')+'src="./assets/future-pokemon/'+mon.id+'.svg" loading="lazy"':group==='starter'?'src="'+sprite(mon)+'"':'data-dex-art="'+mon.id+'"';
   return '<button data-'+group+'="'+mon.id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+selected+'" '+(locked?'disabled class="'+(caught?'caught-form':seen?'seen':'locked')+'"':'')+'>'+badge+typeBadges+(favorite?'<span class="dex-favorite-star" aria-hidden="true">★</span>':'')+'<span class="team-card-art"><img '+artwork+' alt="" decoding="async" onerror="this.hidden=true"></span><small>'+number+'</small><span class="card-name">'+(hidden?'???':displayPokemon(mon))+'</span></button>';
 
 }
@@ -9295,7 +9303,7 @@ $('setupRemove').onclick=()=>removeTeamMember(focusedTeamMember);
 let memberEvolutionPath=[];
 let focusedTeamMember;
 let memberTab='moves';
-const teamMemberOptions=[['moves','技能','Moves'],['nature','性格','Nature'],['ability','特性','Ability'],['shiny','色違','Shiny']];
+const teamMemberOptions=[['iv','個體值','IVs'],['moves','技能','Moves'],['nature','性格','Nature'],['ability','特性','Ability'],['shiny','色違','Shiny']];
 function natureLabel(id){
   const nature=natures[id];
   if(!nature) return '隨機';
@@ -9381,7 +9389,9 @@ function renderTeamMember(){
   $('teamMemberFavorite').setAttribute('aria-pressed',String(profile.favorites.includes(id)));
   $('teamMemberFavorite').textContent=profile.favorites.includes(id)?musicLabel('★ 取消最愛','★ Remove favorite'):musicLabel('☆ 加入最愛','☆ Add favorite');
   const details=$('teamMemberDetails');
-  if(memberTab==='moves'){
+  if(memberTab==='iv'){
+    details.innerHTML=individualValues.panel(individualValues.best(id));
+  }else if(memberTab==='moves'){
     const evolutions=mon.evol.filter(([next])=>speciesById(next));
     const evolutionList=evolutions.length?'<div class="member-evolutions">'+evolutions.map(branch=>{
       const next=speciesById(branch[0]);
@@ -10074,20 +10084,20 @@ $('regionChoices').onclick=event=>{
 const itemSprites={"silver-powder":"iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAABbUlEQVR42u3VoXOrQBDH8S+ZJ55MXCJPbl3jzkYiqUtd/4ZaVCrhX6hqZVBpZE/isCuRxB2O53gKJsmEaRCpadecOX6f2eVmNtjtdtyyJty4foFf4JsB51zrnGtvAjjn2iRJiKKIMchkTLj3HhEZhUzGhM9mM1QVVb0aGQRSl7bn4d57AKy1J0gcx4PQn0vB9WfNarXiPFxVmU6n5HmOiPTI8XebzSa4CHQXbGIxT4bnu2e891RVBUBVVYgIWZZhrSXP8/6MoggyaJKGdH8KTQDiOG4lFNZv617uwheLRY+oah8qIiedNGGDmRvCpxCbWLqxBd0+6DpYv60pDyVmbigPJS/3L6gqItKD3ajquibLMpqw4UEe2OoW3SvHHQTnC6eDko+EwhcAlIeSx7+PvP97789luaQwBWZuANi/7rn0D4KhjXYOHXdl5oblbEnhi8HgL4FL0Fa3g6MYquDanZy6tH/r1wSPBn7uPvgP4zwqQ+BS98MAAAAASUVORK5CYII=","ultra-ball":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTH/1jpzhJQ6Slr/91qltcXWrRD///9SY2tKUlKlpcV7e4TezveiLSMSAAAAAXRSTlMAQObYZgAAAJRJREFUGNNjYKALEBQUROEqKSkhCTAqFRsXqQvA+UJhxsbmSoVwadOOZCC/HKaAsRTIN1KqhPGFldKMgfyZE+F8Y2Ogeah8JU04XwTMr5zpCOVLFVmtMlavnLIQxl+1untledUqGJ/x1IqOVatWrYHbf+N0N5B7G+5g2Z4zd+/e3Yjwz14gd7cAkn93794tiCc8aAcAu2gvi28y2uAAAAAASUVORK5CYII=","full-heal":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTF7ewD//873/0Le7wCtvQDF1gCcrQD/ewDWcyG1rQDFvQDe1gD/90Lv5gAlx5c8AAAAAXRSTlMAQObYZgAAAH5JREFUGNNjYKASYBIUQOYyChs7InEVhY1dCxFcQWNj1zQEn9EZyE1H6GcMdU1LRFLO6BqRlobKTyrXE0DmayvtfYjge0bonLlniOB7Rej+f4wkr+Kh9/g8Ev+R0r8/yPz35x6TxLfHz2c6D+S/QwofmX+P/ymiBJ6gIANNAABTZzvoWYs3agAAAABJRU5ErkJggg==","potion":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJFBMVEX///9Se2sxMTH////m///F796lzr3mxf+EY61aOoSErZylhM7SJsXuAAAAAXRSTlMAQObYZgAAAKdJREFUGNNjYKANEFJC4SoZuyggyxq7hCYhuExAbmgaQgGTiGloWhaCr14+JQ2FrzHNbdUqAThfY8a0qFWLkMybmRY1E4nPoOKyqnsWQj2DsMnK7lkI8xiNzVZ2z0SyP9lqZUf3JAQ/LWtlR0fnBBifUyxrRndHB1wDU7Vgx/YdyPwdHbt3I/ic5bs7und0TEB4oHp3R0cTwj2cGh1IxoEElJQUqBIPAAUGMLvbemHwAAAAAElFTkSuQmCC","master-ball":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTG1Ove1AJTmIcVzMc5rMcX/xf/OQv/ezvdKUlKlpcV7e4T///9QT2M9AAAAAXRSTlMAQObYZgAAAJ9JREFUGNNjYKALEBQUROIxCiopKQkKwPkiLkpKKi6GcOkSlw4l9xJnmAJmFycUvoiLkZKSi4uzAYzvrKkJ1O8MM0DYaNKkSUouxjC+qBKIH2ycCOWLKYFAaCiML5WktQrIDVsI469afXtpaNYqGJ/x1Nq7q1atWgOzn3Hu6dtA7my4ByTvnJk5c+ZGhP92Arm7BZC8v3v3bkHc4UFDAACipC3HuouENAAAAABJRU5ErkJggg==","super-potion":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJFBMVEX///+UazExMTH//+//97X/3oTmvWv/rZTFY1qUUkq1jELehISaLYb3AAAAAXRSTlMAQObYZgAAAKdJREFUGNNjYKANEFJC4SoZuyggyxq7hCYhuExAbmgaQgGTiGloWhaCr14+JQ2FrzHNbdUqAThfY8a0qFWLkMybmRY1E4nPoOKyqnsWQj2DsMnK7lkI8xiNzVZ2z0SyP9lqZUf3JAQ/LWtlR0fnBBifUyxrRndHB1wDU7Vgx/YdyPwdHbt3I/ic5bs7und0TEB4oHp3R0cTwj2cGh1IxoEElJQUqBIPAAUGMLvbemHwAAAAAElFTkSuQmCC","poke-ball":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAIVBMVEX///8xMTH/lDqcSjr/1jr////eWjpKUlKlpcV7e4TezvdcMgHRAAAAAXRSTlMAQObYZgAAAH5JREFUGNNjYKALEBQUROEqKSkhCTACuUpqAnC+kAtIIBEurRLqBOSnCeDgCymB1aclwvlg83DyhcH8tDRDKF/cSL0cyE0uhPHLKyLK0szLYXzG6aWh5eXllXD7l86IAHJXwB0sFTlz1apVjQj/dAG5HQJI/u3o6BDEEx60AwCJgyJdBXcpkgAAAABJRU5ErkJggg==","great-ball":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTG9MTE6lP//ra33SkoxUtYxQpQ61v////9KUlKlpcV7e4TezveOoVGFAAAAAXRSTlMAQObYZgAAAKJJREFUGNNjYKALEBQUROIJCRobGyMEGN2TgXzjQBhfJMyiGcgPEoDyRcM6ZxgbmygpQPmqahC+Isw4pQygeic4X0yp2NjYVEkJZoOwOtC0JCX1QihfHGSbuXoZjC9VbLXKOC0tfSGMv2r17GVpWatgfMZTK2euWrVqDcw9jDdPzwZyb8P4DLJzzty9e3cjwkN7gdzdAkje3717tyDu8KAhAACHXi7+w7SoSgAAAABJRU5ErkJggg==","hyper-potion":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJFBMVEX///9Sa3sxMTH////m///F3u+lvc7/xf//Y63FOoSEnK3/hM5a4TyEAAAAAXRSTlMAQObYZgAAAKdJREFUGNNjYKANEFJC4SoZuyggyxq7hCYhuExAbmgaQgGTiGloWhaCr14+JQ2FrzHNbdUqAThfY8a0qFWLkMybmRY1E4nPoOKyqnsWQj2DsMnK7lkI8xiNzVZ2z0SyP9lqZUf3JAQ/LWtlR0fnBBifUyxrRndHB1wDU7Vgx/YdyPwdHbt3I/ic5bs7und0TEB4oHp3R0cTwj2cGh1IxoEElJQUqBIPAAUGMLvbemHwAAAAAElFTkSuQmCC","revive":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAD1BMVEX///8xMTH////m5nulpTpcKM40AAAAAXRSTlMAQObYZgAAAEFJREFUeNrNx8sRABAMBcDowK8BUgHRgJn0XxPHPApgb0u/cAEbC7Y2LHyX7dN9gffzjJfzqtN+6PT2WMpYCrtvLJP5CML2ZaWaAAAAAElFTkSuQmCC","quick-claw":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAFVBMVEX///8xMTHexWv/3tb///+tezrOnFJxkJ2VAAAAAXRSTlMAQObYZgAAAG1JREFUeNq9zrERgzAMhWG5SC/sDQynPrI3kBdIkQF8HNp/BKjC0wBE3Xf/K0T/urRE5srovLY35rUZDnK3Kgx5aHUO2b8/v/ahcnzuebeLMB/qQComE5g2dSZwk0lok/i7hkzFOXpSNEcneu5O3bQOaPvPrNMAAAAASUVORK5CYII=","focus-band":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTG9UlL/pa3ve3uMSkr/3nvv773OY2PmrTHW1qXFjBC9vYRbjFFAAAAAAXRSTlMAQObYZgAAAMVJREFUeNqt0DESgjAQBdBQ0GeRUNgRx8qKAQ8AhgNEWU/AGbyATXIDQmcJnTUVtZcSB4JQ63ZvN3+ys+Q/5QBd2ePhapzsEWDhWMqELyIbutktI5jyONtT+5wJX4Zg7fh5di4kYXK0n0vOWEGd0e4RQy4R88kXRGAImBI6esg5QLzQ/h19+jKzDk4RABP8aefingihDtZBqbRS+tBPvpa6Gjrd7JuptNHdvP2tNqYxL2sStKZt6v57jW3dmsfiGi4AWP5Yb2MMLYQrPujbAAAAAElFTkSuQmCC","hp-up":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAMAAAAM7l6QAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTFavVpCjEKl96WUWjq9lCn/xXOtxa3F3sXm9+b3//eUzv9rpe/DjluCAAAAAXRSTlMAQObYZgAAAJNJREFUeNrFk8EOwyAMQ+3A/v+DN/A0ivDF3W2aOQTpheCQtvBVP8UdFq/cqYhJXhFKxascA8Z0CMUNrAaLOyphdoBrdXOe3YM8xZ+25jyRe0djX0Nu1IJzds0Fi4qNFe084GVbyhOzqxt8na3706oSMtaHAjUzHrtug0ZyPubqTCM3Jn9GYSQ8qS8/DOO8rT/+JW+9Vydm3iWBnQAAAABJRU5ErkJggg==","wide-lens":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAIVBMVEX///8xMTHmpXPeczGEMRn///9jY2MZzv+1QiEQjKWlpaXXGKZAAAAAAXRSTlMAQObYZgAAAIpJREFUeNqtjbENwjAURO0N/FMh2jBB4gUiwQAUZybIR9CDRU/hNdJmSmQhfi6izTXW+0/ncxtF1uhbET41EUAgfUqqZ9a3/BoD6ZwvC0dc//jxBHGtJ+Oufo+7cX8AkKbf3K68VdW0a/rjfp5N+1IGEQnGbRzqS/WvW+rMXlUcMzCtuE5xaGrzfAAV1CL5APur+wAAAABJRU5ErkJggg==","protein":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTHFY2OMQkL3paWUWjq9lCn/xXOtxa3F3sXm9+b3//f3pQD0aV6dAAAAAXRSTlMAQObYZgAAAJhJREFUeNqtz8ENAiEQBVA5eIdNSNajS2xA7EAKkBi2A6CDvXu0BW1AsAPXCgxFOSf8eNV/e5k/ycziL2Faaw7ujDFr8I68B2/JCj0MA7ojwz47KqU2vHoZHeVQLUNwztvqPk5+9KfqVZpCOIPvOeeEnsuj8bO8GpdS2v6M/f5rLq80v9mP4yUnDx7pHjCT9I7l8LAQAvhD3jDrNHpSokNRAAAAAElFTkSuQmCC","leftovers":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJFBMVEX///8xMTF7lCGcjFLmUlL3Y2N7Skr/jGv///+1WlrO5q3v/9Y0TZ2TAAAAAXRSTlMAQObYZgAAAINJREFUGNNjYKANYBRA5Quh8AUFjQWRBBhdHQ1dHBF8kbCJhtNcEArSS9PSUl0SEPz20FAXNyT9mS4u0xKQzLfKnLkYxTW7VqG6R5oA33qVATJXePfqxcju7V61a/dGJH7Vil3dhUj86R27lk9E8Dktw8sjLZFDY4rLJNQASROkTTwAAHHhH/SoEAwmAAAAAElFTkSuQmCC","max-revive":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAGFBMVEX///8xMTH398WlpTpKSgD////e7+/m5nttVk84AAAAAXRSTlMAQObYZgAAAIVJREFUeNqtz8ENwyAMhWGiMgA5ZAEyQWRQronqinvQG6EzsH5dqdTAOf/tA8kYc0tzz2l1g7fentzgjflovFJEb8pq9p7i/DdDDNQlLMQRevAMl39Dcr9xL2AvUp2wIH991ucAIqUMzGL9wgMk6TqLXO+tKaTSmNmlEkybHWzSYHuYW/oAvQ0eISpE648AAAAASUVORK5CYII=","miracle-seed":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAFVBMVEX///+EhAgxMTHv71r//+/FxTHe3nt2kmuSAAAAAXRSTlMAQObYZgAAAHRJREFUeNrFz90JgDAMBODqBIoLSIsLWLOAHn2XEBeo3X8Ff0ASHEDz9nF3D3E/XeW9b5R1iJF6wwkQ9U11fZG0H4CFmHsbM3OjTlFoNPW9kHVC1rkbsKOQcQKynPXHGcnErmu3IrN5RkSmM9bBCv963n10BzNSGXMPRgAMAAAAAElFTkSuQmCC","charcoal":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAElBMVEX///8xMTFCQkJjY2OMjIy9vb0nx8tiAAAAAXRSTlMAQObYZgAAAIdJREFUeNq1j8ERwyAMBEkqAEMBliAFgEwBRnYDsfqvJfkEKQX4fjs7Nzfnbgv+Y2Sw+Ggi3nDq59iNZpFCpv06M5PXNr87tclR+nFlXH+6s2x17EYTh+FVXxslmDr3g5tqwMKJQMeWCtx0vORQvnoyQsShZ541Naz2OmT09ntcqrOBsLqb8gFE5BPaUfIyMAAAAABJRU5ErkJggg==","sharp-beak":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAG1BMVEX///+9lDprQhn33lr/5pwxMTGMYyH/973WrTqgb3eBAAAAAXRSTlMAQObYZgAAAJFJREFUeNq1jjEOgkAQRYdN4AJeYBIiWO9MYS2rWNJobdSs1BD1AIZkji0VM9vr717e/8mHvyXDlMtdgo73qQ5Tqo9ysZpFOqNp++GX0UT8fqoeZxzWCz+I2mGj+9WsK+m0zu01KtcU/Dnqnxs3WPWT1oN3sV/qBR/Q2XmDYOpw92B1MSKUctKzHiBXhBzhd/kCGPQefbT2xRUAAAAASUVORK5CYII=","poison-barb":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAG1BMVEX///8xMTHW1tb////FlMWUY5T/5v9jY2Pvve9LRMvSAAAAAXRSTlMAQObYZgAAAFlJREFUGNNjYKAbEETlMio7oPCFjApRpdUVUaWLBIiUZkSTZkTTHSaAqjtMANXwMEdUw8OcUe0Oc25HlmbNaAkVQOF3uDgKoPA7OpAEgOoDBZHkGQUFaRfoAEjgEQ0osNzOAAAAAElFTkSuQmCC","iron":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTG9vVqMjEL396WUWjq9lCn/xXOtxa3F3sXm9+b3//cxpQAKZqpbAAAAAXRSTlMAQObYZgAAAJhJREFUeNqtz8ENAiEQBVA5eIdNSNajS2xA7EAKkBi2A6CDvXu0BW1AsAPXCgxFOSf8eNV/e5k/ycziL2Faaw7ujDFr8I68B2/JCj0MA7ojwz47KqU2vHoZHeVQLUNwztvqPk5+9KfqVZpCOIPvOeeEnsuj8bO8GpdS2v6M/f5rLq80v9mP4yUnDx7pHjCT9I7l8LAQAvhD3jDrNHpSokNRAAAAAElFTkSuQmCC","exp-share":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTHe3nP//5RCUkKtva2ElITFxd6EhJzm5v9re2u9zr2lpb2QdLFgAAAAAXRSTlMAQObYZgAAAMtJREFUeNq10b0KwjAQB/AEioNT/jZ00KniE/QJEmj9CI7iXpAg8QWkOPoIguAWiN1dXLr6YEqvCn0ADw7y43J3w7E/Bfpvnokf+VS0ybggzyALeMXitPt/LA5bF9ioM79s4GoPCHJkkI3z/fVDcompxPIkOxdeYgcJ33mO6KkgXVAtB4XRiWLcGEHtk02cKha0p3qdNKM0z20IVF/JwyOx1nlTtl7ANFtrNSpasNa42x0YbmTjMdSfVlSa5uc0By/yN/RZ9Mzxhzu8AUoCKSl2P3ciAAAAAElFTkSuQmCC","hard-stone":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAMAAAAM7l6QAAAAA3NCSVQFBQUYJt5DAAAAIVBMVEX///8xMTH/9/fOxc57c3Pv5ua1ra2clJRjWlpSSkpKQkJwxDYpAAAAAXRSTlMAQObYZgAAAH5JREFUeNrV0tEKgCAMheFNR73/29aFLNvAX0i6rt1s8elJwSKv9WE2oTSbr1lVHl5Qq9k3XbD2KdykO4yG34QXNN0E52gjpC3vncvZBOMojKMwY0UXbN1RmD0V5UTZ95hbJhw+GNf709E53M9crGj8blQzjRiU8GlGqf+98wvEZRGa0Wy3YgAAAABJRU5ErkJggg==","mystic-water":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAG1BMVEX///9KAABKSgAxMTFaWtbF1tatrd7///+c3v/+XZc8AAAAAXRSTlMAQObYZgAAAG9JREFUGNNjYKAJYBQUROELgBFCGoqRpDH4yBoEGJiUFJD5TAoMQITgg9hC6OYjFDCj8U0gZsKlQw1Q+KapDiAjYHzm8LRgFH4ahA8zz7SjIxikH84vcQHymZQYUPgIYJrihsJnDgXZjwSMjakWEQB25Ayu9P1d2AAAAABJRU5ErkJggg==","black-glasses":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAD1BMVEX///9KQkoxMTFjWmPOzs6VLnf8AAAAAXRSTlMAQObYZgAAAFpJREFUeNrNztENgDAIBFBkA9oF8OoCtSO4/06StqTiAno/8EII0C+y4UVEKkfS0wkUUpKOZtajJnRWt2QoGd2QdsKmw0W0XGKc3rvXEQaZNXzYojm71843uQHPKQkJ50JwygAAAABJRU5ErkJggg==","black-belt":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAD1BMVEX///8xMTFKQkpjWmOEe4Rlb61UAAAAAXRSTlMAQObYZgAAAIZJREFUeNq1z9ERwyAIBmDMBPy2A0TMAoYukCv7z9SjNkTfm/9FP7wDpD8E68Qk7IdgMsz458pefJ5edCfKAm3UUxslKSn8sDULX052CChrjBXAOzANKVJGYRceaKq4mMyQiaJffcH3auHvbXvz6MXsdHZvdnT1VYrGs/8G00CIiDMCgG7JB+qVD1vxSeJeAAAAAElFTkSuQmCC","magnet":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///9KWkqtva2UpZQxMTFzOjr/nJStUlL/vb2UnP86OnNaWrXFxf8n7dmNAAAAAXRSTlMAQObYZgAAAI5JREFUGNNjYKAPEHQRQOEqGxsiCbAoGxsbmyD4TsbGSsbGDkjSgkAdijC+W5KioKCQkQpMOi1NEJkflpYqKOKirCQC5bu3hQo6OBkbwvnloSIsM5UFkfgOnjMnIvFDuGbOXCgIs59F3IFlz6yFInDniTCw7N610AHJP0D+EgZUvgOK/x23oIYHowN9wh0A0mMdTgEREUMAAAAASUVORK5CYII=","twisted-spoon":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAElBMVEX///8xMTH3///m9/ecra1rhISHbvv7AAAAAXRSTlMAQObYZgAAAGxJREFUeNq1zrsNgDAMBFBS0NvAAgRlAECZIGYAS7n9V6FLOFqEKz/5O/wY4eVJuBzXnqvqHPfm2cxK9lbeMgCXPgpVlT6enFaPSfgy2ws5GMgLyOGCsWtJ1G6HP13Ly2cScgSdP6D0rRK/xQ1unw+PLYcjdQAAAABJRU5ErkJggg==","metal-coat":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAFVBMVEX///9Sa2v////e7+8xMTG1xcVrhIR19cjMAAAAAXRSTlMAQObYZgAAAHNJREFUeNq1zTsKgDAQRdERXICK2DuCC/BXR6MuwT4g7n8JJg4zCYJgk9ud5j2IUm7LAiL2OChm4th0A7t4iL1iE5GtieKN2Iovx7ryHg9jjDgll/y37I8Xv7fadLjXIU7vvd+uyPnXP8yX7VQguf8MYnQDy4YmN6gTALsAAAAASUVORK5CYII=","dragon-fang":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAHlBMVEX///8xMTH///+Ea2Pe1s69pZz37+a1raXmzsWUjISu0xr8AAAAAXRSTlMAQObYZgAAAJBJREFUGNNjYKAZYETjMwmg8oXQ+EbFqNqdClH4zEmofDE1QxTlQRqByKpFm1KDkbkdSelw+5gFRZKU1NxhfEYRJSUltTS48ZKhoUoaYSkwPnPkzFCzjGBzuHITz5nTUkPhtjNODnGdnBIMN53V09gk2B3hOEYT18nTyxGeZQaqNxdEcqvkZEtBFJ8KClItEgAOrRkgWNLRfQAAAABJRU5ErkJggg==","spell-tag":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAG1BMVEX///8xMTGcnJxSUlLOzs6UlJTFY2P3lJT///+oJalNAAAAAXRSTlMAQObYZgAAAH5JREFUGNNjYKAPYBRA4yuiCjAaoQowKqMKMBsBBZD4wsZGyobIfCcUeUYVYyNjJHlm57RkZyS+kGsxMp8xtLW82AVhn0hoRGiIE5zP6NIR0tEaiJB2cWkNDYXzmV06OjxaQxHaJVxcWjwckVwj4tLiguwbRgkXQ1TvC9Io3AGErxX6Cw9MogAAAABJRU5ErkJggg==","soft-sand":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAHlBMVEX///8xMTHWnNbvte+cY5xzOnP35pz/99aUa0rOrXMtfIpEAAAAAXRSTlMAQObYZgAAAJdJREFUGNNjYBggICgogMJ1cXFEEmBUNjZycUTwhYyNjZVc4AoYnYyBClRc4fzQIGdjJRW4BlElV2UlJbgBgkDDgpxUYHxGl1Al5RAVF5h5Ii4dQcamLnDlIh4zpwarItzD2DZz5lRVhHvFystnzlBEuDW9vKyyJQBZujyzJYARJiBWVlY2UzQAoV4sLXMist8Z0cKCmgAAG9cfJdH9xJwAAAAASUVORK5CYII=","never-melt-ice":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAFVBMVEX///8xe6UxMTH3//+l1uZzpcXe9/+YrF1fAAAAAXRSTlMAQObYZgAAAJBJREFUeNq1z0EOwiAQhWHaE6AmrpFW9zrgCQb3JbwTNHD/I0hSKGHTlc7uSyZ/ZsR/RvUcnr3H17EvVnaerDryQNbnSMtlj2JSldl4qN3zTA5XT77WmBhraDaGA+Ed5VZfiVP2J6otl0yKTAi78ypbB1ccQWC4pRqwcOBT8XAv9rKcr7EgsG4/n7XWN/GL+QKcKx7P4flhlAAAAABJRU5ErkJggg==","silk-scarf":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAHlBMVEX///9SY1pre3Pe5ubFzs7m///v9/ettbX///8xMTG4ZLZNAAAAAXRSTlMAQObYZgAAAL1JREFUeNqtj7EKwjAURbWLOBbEubRZuvYFpatpFEcpeWQPfXRVin/Q4FhEhP6tFdvED+jZTs59QxYzEcRhGP1pwovi6h82qoS7yiZdSoSmoIvLaPYCTrnLxJlS/OzzQWIpIpcNUxWI7ucrpGzIHEbfomnQgsjGeUXAdMV3+ZThJuuyqEdP+/55tFy2g48wtLLGyPlLG2xN534ndaXR+1oqbSnz5+phyeRu/tZEBvycvpq6eQIDXoN+IF7MwwdibjOIgkVIHAAAAABJRU5ErkJggg=="};
 Object.assign(itemSprites,{"calcium":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTHWhEq1azH/zqWUWjq9lCn/xXOtxa3F3sXm9+b3//f3QgDm/HILAAAAAXRSTlMAQObYZgAAAJhJREFUeNqtz8ENAiEQBVA5eIdNSNajS2xA7EAKkBi2A6CDvXu0BW1AsAPXCgxFOSf8eNV/e5k/ycziL2Faaw7ujDFr8I68B2/JCj0MA7ojwz47KqU2vHoZHeVQLUNwztvqPk5+9KfqVZpCOIPvOeeEnsuj8bO8GpdS2v6M/f5rLq80v9mP4yUnDx7pHjCT9I7l8LAQAvhD3jDrNHpSokNRAAAAAElFTkSuQmCC","amulet-coin":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAHlBMVEX////vMSkxMTG1jCnerSH/ziG9GRlzWgD/96X/70J1F/WZAAAAAXRSTlMAQObYZgAAAJBJREFUGNNjYKANEBRA4TIyMKIICICEkAATRAwOVNUSkPlK6gpsSHwmk5AihgSEAcqhU90VkPgarZEhCmxwPpNFR+gUJAOYWjumhiDzOyJnBiPxlSOmznRiSIC7UDV0ZqgTG8hTMH7kFCM2BriTVULBxsP56qGhzgpA/TA+U0mIEQMoAGAGKikpgMIELYxoAgBx1Rbk2ARNxgAAAABJRU5ErkJggg==","zinc":"iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTG9hDF7awDvzmuUWjq9lCn/xXOtxa3F3sXm9+b3//eE3gDaGbt2AAAAAXRSTlMAQObYZgAAAJhJREFUeNqtz8ENAiEQBVA5eIdNSNajS2xA7EAKkBi2A6CDvXu0BW1AsAPXCgxFOSf8eNV/e5k/ycziL2Faaw7ujDFr8I68B2/JCj0MA7ojwz47KqU2vHoZHeVQLUNwztvqPk5+9KfqVZpCOIPvOeeEnsuj8bO8GpdS2v6M/f5rLq80v9mP4yUnDx7pHjCT9I7l8LAQAvhD3jDrNHpSokNRAAAAAElFTkSuQmCC"});
 const upgradesCatalog={
-  hp:{name:'血量強化',sprite:'hp-up',values:[10,15,20,25,40],unit:' HP'},
-  attack:{name:'攻擊強化',sprite:'protein',values:[5,10,15,20,25],unit:'%'},
-  specialAttack:{name:'特攻強化',sprite:'calcium',values:[5,10,15,20,25],unit:'%'},
-  defense:{name:'防禦強化',sprite:'iron',values:[5,10,15,20,25],unit:'%'},
-  specialDefense:{name:'特防強化',sprite:'zinc',values:[5,10,15,20,25],unit:'%'},
-  gold:{name:'通關額外金幣',sprite:'amulet-coin',values:[2,5,10,15,25],unit:' 金幣'},
-  healing:{name:'通關全隊回復',sprite:'potion',values:[1,2,5],unit:'% HP'},
+  hp:{name:'血量強化',sprite:'hp-up',values:[2,4,8,10,15],unit:' HP'},
+  attack:{name:'攻擊強化',sprite:'protein',values:[1,3,5,7,10],unit:''},
+  specialAttack:{name:'特攻強化',sprite:'calcium',values:[1,3,5,7,10],unit:''},
+  defense:{name:'防禦強化',sprite:'iron',values:[1,3,5,7,10],unit:''},
+  specialDefense:{name:'特防強化',sprite:'zinc',values:[1,3,5,7,10],unit:''},
+  gold:{name:'通關額外金幣',sprite:'amulet-coin',values:[1,2,5,10,15],unit:' 金幣',costs:[200,400,800,1600,3200]},
+  healing:{name:'通關全隊回復',sprite:'potion',values:[3,8,15],unit:' HP'},
   luck:{name:'幸運',sprite:'lucky-egg',values:[3,6,9],labels:['變得有點幸運','變得有點幸運','運氣真的不錯'],costs:[500,1000,2000]},
   rewardChoices:{name:'可選擇道具',sprite:'lucky-egg',values:[1,2],unit:' 件',costs:[1000,2000]},
   delay:{name:'延後對手行動',sprite:'quick-claw',values:[1,2],unit:' 次拉霸'},
   startLevel:{name:'開局等級',sprite:'lucky-egg',values:[1,2],unit:' 級',costs:[1000,3000]},
   startBalls:{name:'開局寶可夢球',sprite:'great-ball',values:[1,2,3],labels:['超級球 ×5','高級球 ×5','高級球 ×10'],costs:[500,1000,2000]}
 };
-const upgradeCosts={5:[50,100,200,400,800],3:[200,600,1800],2:[500,1000]};
+const upgradeCosts={5:[100,200,400,800,1600],3:[200,600,1800],2:[1500,3000]};
 const walletKey='poke-slot-wallet-v1';
 let walletFallback={gold:0,upgrades:{},settled:{},championTickets:0};
 let walletStorageAvailable=true;
@@ -11392,7 +11402,8 @@ async function acceptCapture(s){
   if(!speciesById(s.enemy?.id))return false;
   undoTransform(s.enemy);
   leaveAbility(s.enemy,false);
-  const mon={...s.enemy,moves:s.enemy.moves.slice(),stages:neutralStages(),seeded:false,burned:false,status:null,confusion:0};
+  const mon={...s.enemy,ivs:individualValues.normalize(s.enemy.ivs),moves:s.enemy.moves.slice(),stages:neutralStages(),seeded:false,burned:false,status:null,confusion:0};
+  const ivUpdate=individualValues.comparison(mon);
   delete mon.enemyHpBoost;
   delete mon.bossShieldLayers;
   if(mon.enemyBoosterCount) delete mon.enemyBoosterCount;
@@ -11419,6 +11430,7 @@ async function acceptCapture(s){
   }
   s.caught=true;
   await showBattleDialogue(slot>=0?'成功收服 '+displayPokemon(mon)+'！'+displayPokemon(mon)+' 加入隊伍。':'成功收服 '+displayPokemon(mon)+'！維持目前隊伍。');
+  if(!s.testStartStage)await individualValues.showCapture(mon,ivUpdate);
   await finishStage(s,'成功收服'+mon.name+'！');
 }
 async function throwCaptureBall(id){
@@ -12141,6 +12153,8 @@ globalThis.installGalarEvolution?.();
 globalThis.installGalarWorld?.();
 globalThis.installGalarTrainers?.();
 globalThis.installPaldeaPreview?.();
+globalThis.installIndividualValues?.();
+globalThis.installCaptureIvNotice?.();
 globalThis.installProgressionItems?.();
 globalThis.installBattleInterface?.();
 globalThis.installPartySwitch?.();
@@ -12174,17 +12188,19 @@ refreshReleaseBadge();
 <script src="./assets/paldea-preview.js?v=20261202-galar-1"></script>
 <script src="./assets/alola-effects.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/alola-animations.js?v=20261129-1"></script>
-<script src="./assets/alola-engine.js?v=20261204-090"></script>
+<script src="./assets/alola-engine.js?v=20261212-092-1"></script>
 <script src="./assets/progression-items.js?v=20261201-candy-notice-2"></script>
 <script src="./assets/reliable-media.js?v=20261127-media-1"></script>
 <script src="./assets/ability-notices.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/battle-interface.js?v=20261202-items-button-2"></script>
 <script src="./assets/party-switch.js?v=20261202-prelaunch-3"></script>
 <script src="./assets/setup-shiny-defaults.js?v=20261202-prelaunch-3"></script>
-<script src="./assets/release-rewards.js?v=20261209-ui091-1"></script>
+<script src="./assets/individual-values.js?v=20261212-092-1"></script>
+<script src="./assets/capture-iv-notice.js?v=20261212-092-1"></script>
+<script src="./assets/release-rewards.js?v=20261212-092-1"></script>
 <script src="./assets/vendor/opencc-full-1.4.2.js"></script>
 <script src="./assets/game-locales.js?v=20261206-language-1"></script>
-<script src="./assets/ui091-menu-team.js?v=20261209-english-mobile-4"></script>
+<script src="./assets/ui091-menu-team.js?v=20261212-092-1"></script>
 <script src="./assets/ui091-pages.js?v=20261209-ui091-1"></script>
 <script src="./assets/ui091-battle.js?v=20261209-ui091-1"></script>
 <script src="./assets/ui091-interface-fixes.js?v=20261209-ui091-fixes-3"></script>

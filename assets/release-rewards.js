@@ -2,12 +2,13 @@
 globalThis.installReleaseRewards=function(){
 'use strict';
 if(globalThis.releaseRewards)return;
-const version='0.9.0',walletLock='poke-slot-wallet-v1';
+const versions=['0.9.0','0.9.2'],walletLock='poke-slot-wallet-v1';
+const categoryFor=version=>version==='0.9.2'?1:2;
 const text=(zh,en)=>musicLabel(zh,en);
-let busy=false,lastError='';
+let busy=false,lastVersion=null,lastError='';
 const confirmedReceipts=new Set();
 const sync=()=>slotAccount.getSyncState?.()??null;
-const receipt=wallet=>wallet.releaseRewards?.[version]??null;
+const receipt=(wallet,version)=>wallet.releaseRewards?.[version]??null;
 function currentWallet(){
  const saved=slotAccount.getItem(walletKey);
  if(saved===null)return readWallet();
@@ -15,9 +16,9 @@ function currentWallet(){
  if(!wallet||!Number.isSafeInteger(wallet.gold)||wallet.gold<0||!wallet.upgrades||!wallet.settled)throw new Error(text('無法安全讀取錢包，請先確認存檔。','The wallet could not be read safely. Check your save first.'));
  return wallet;
 }
-function confirmed(entry,state){
+function confirmed(entry,state,version){
  if(!entry||!state)return false;
- const key=JSON.stringify([state.mode,state.accountId??null,entry.claimId??null,entry.claimedAt??null]);
+ const key=JSON.stringify([version,state.mode,state.accountId??null,entry.claimId??null,entry.claimedAt??null]);
  // An unrelated pending settings/profile save cannot make an already-confirmed
  // reward appear unclaimed. A new receipt still waits for its own revision.
  if(confirmedReceipts.has(key))return true;
@@ -30,12 +31,12 @@ function rows(){return [...$('changelogEntries').querySelectorAll('[data-release
 function refresh(){
  const state=sync();let wallet=walletFallback;
  if(!(state?.mode==='guest'&&state.blocked))try{wallet=currentWallet();}catch{}
- const entry=receipt(wallet),done=confirmed(entry,state);
  for(const row of rows()){
+  const version=row.dataset.releaseReward,entry=receipt(wallet,version),done=confirmed(entry,state,version);
   const button=row.querySelector('button'),status=row.querySelector('[role="status"]');
   button.disabled=busy||Boolean(entry);
   button.textContent=busy?text('領取中…','Claiming…'):done?text('已領取獎勵','Reward claimed'):entry?text('領取紀錄儲存中…','Saving claim…'):text('領取獎勵','Claim reward');
-  status.textContent=done?'':lastError||(entry?text('此裝置已記錄領取，完成儲存／帳號同步後即可確認。請勿重複領取。','This device has recorded the claim. Finish saving or account sync to confirm it.'): '');
+  status.textContent=done?'':(lastVersion===version?lastError:'')||(entry?text('此裝置已記錄領取，完成儲存／帳號同步後即可確認。請勿重複領取。','This device has recorded the claim. Finish saving or account sync to confirm it.'): '');
  }
  if(typeof refreshReleaseBadge==='function')refreshReleaseBadge();
 }
@@ -64,9 +65,9 @@ function showNotice(){
  shop.textContent=text('商店','Shop');home.textContent=text('主畫面','Main menu');
  if(!notice.open)notice.showModal();shop.focus();
 }
-async function claim(){
- if(busy||receipt(readWallet()))return;
- busy=true;lastError='';$('changelogClose').disabled=true;refresh();
+async function claim(version){
+ if(!versions.includes(version)||busy||receipt(readWallet(),version))return;
+ busy=true;lastVersion=version;lastError='';$('changelogClose').disabled=true;refresh();
  try{
   if(!navigator.locks?.request)throw new Error(text('此瀏覽器無法安全領取獎勵，請更新瀏覽器後再試。','Update your browser to claim this reward safely.'));
   const added=await navigator.locks.request(walletLock,async()=>{
@@ -78,12 +79,12 @@ async function claim(){
     state=sync();
    }
    const wallet=structuredClone(currentWallet());
-   if(receipt(wallet))return false;
+   if(receipt(wallet,version))return false;
    ensureShopWallet(wallet);
    const incubators=Math.max(0,Math.trunc(Number(wallet.specialIncubators)||0));
    if(!Number.isSafeInteger(incubators+1))throw new Error(text('孵化器數量異常，請先確認存檔。','The incubator count is invalid. Check your save first.'));
-   const egg=drawGachaEgg('release-reward',true);
-   if(eggCategory(egg)!==2)throw new Error('Legendary reward unavailable');
+   const category=categoryFor(version),egg=drawGachaEgg('release-reward',false,category);
+   if(eggCategory(egg)!==category)throw new Error('Update reward unavailable');
    const claimId=globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random();
    wallet.shopEggs.push(egg);wallet.specialIncubators=incubators+1;
    wallet.releaseRewards={...wallet.releaseRewards,[version]:{claimed:true,claimId,claimedAt:Date.now(),mode:state.mode,requiredRevision:state.mode==='account'?state.revision+1:null}};
@@ -91,27 +92,30 @@ async function claim(){
   });
   if(!added){refresh();return;}
   await slotAccount.flush();
-  if(confirmed(receipt(readWallet()),sync()))showNotice();
+  if(confirmed(receipt(readWallet(),version),sync(),version))showNotice();
   else lastError=text('獎勵已記錄在此裝置，仍待完成儲存或帳號同步。請從畫面上的存檔提示重試；不會再次發放。','The reward is recorded on this device but saving or account sync is still pending. Retry from the save notice; the reward will not be granted again.');
  }catch(error){
-  lastError=receipt(readWallet())?text('領取紀錄仍在此裝置，請先完成儲存或帳號同步；不會再次發放。','The claim remains on this device. Finish saving or account sync; it will not be granted again.'):
+  lastError=receipt(readWallet(),version)?text('領取紀錄仍在此裝置，請先完成儲存或帳號同步；不會再次發放。','The claim remains on this device. Finish saving or account sync; it will not be granted again.'):
    error?.message||text('領取失敗，請稍後重試。','The reward could not be claimed. Try again later.');
  }finally{busy=false;$('changelogClose').disabled=false;refresh();}
 }
 const previousOpen=$('changelogOpen').onclick;
 $('changelogOpen').onclick=function(...args){
  previousOpen.apply(this,args);
- const entry=$('changelogEntries').querySelector('[data-release="'+version+'"]');
- if(!entry)return;
- const row=document.createElement('div');row.className='release-reward-row';row.dataset.releaseReward=version;
- const label=document.createElement('p');label.textContent=text('更新獎勵:傳說寶可夢蛋X1 + 立即孵化器X1','Update reward: Legendary Pokémon Egg ×1 + Instant Incubator ×1');
- const button=document.createElement('button');button.type='button';button.dataset.claimReleaseReward=version;button.onclick=claim;
- const status=document.createElement('p');status.className='release-reward-status';status.setAttribute('role','status');
- row.append(label,button,status);entry.append(row);lastError='';refresh();
+ for(const version of versions){
+  const entry=$('changelogEntries').querySelector('[data-release="'+version+'"]');
+  if(!entry)continue;
+  const row=document.createElement('div');row.className='release-reward-row';row.dataset.releaseReward=version;
+  const label=document.createElement('p');label.textContent=categoryFor(version)===1?text('更新獎勵:稀有寶可夢蛋X1 + 立即孵化器X1','Update reward: Rare Pokémon Egg ×1 + Instant Incubator ×1'):text('更新獎勵:傳說寶可夢蛋X1 + 立即孵化器X1','Update reward: Legendary Pokémon Egg ×1 + Instant Incubator ×1');
+  const button=document.createElement('button');button.type='button';button.dataset.claimReleaseReward=version;button.onclick=()=>claim(version);
+  const status=document.createElement('p');status.className='release-reward-status';status.setAttribute('role','status');
+  row.append(label,button,status);entry.append(row);
+ }
+ lastError='';refresh();
 };
 $('changelogDialog').addEventListener('cancel',event=>{if(busy)event.preventDefault();});
 addEventListener('slot-account-state',refresh);
 addEventListener('storage',event=>{if(event.key===walletKey)refresh();});
-globalThis.releaseRewards={version,refresh,isClaimed:()=>Boolean(receipt(readWallet())),isConfirmed:()=>confirmed(receipt(readWallet()),sync()),isBusy:()=>busy};
+globalThis.releaseRewards={version:'0.9.2',versions,refresh,isClaimed:version=>version?Boolean(receipt(readWallet(),version)):versions.every(v=>Boolean(receipt(readWallet(),v))),isConfirmed:version=>version?confirmed(receipt(readWallet(),version),sync(),version):versions.every(v=>confirmed(receipt(readWallet(),v),sync(),v)),isBusy:()=>busy};
 refresh();
 };

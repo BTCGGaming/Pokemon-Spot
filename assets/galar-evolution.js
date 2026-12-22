@@ -54,6 +54,7 @@ const oldEvolution=evolvePartyMember;evolvePartyMember=async function(mon,target
  if((former===109&&[110,4110].includes(target))||(former===439&&[122,4122].includes(target))){const ids=former===109?[110,4110]:[122,4122],answer=await itemPrompt(musicLabel('選擇進化型態','Choose an evolution'),ids.map(id=>'<button value="'+id+'">'+musicLabel(speciesById(id).name,englishNames.pokemon[id])+'</button>').join(''));target=+answer;if(!ids.includes(target))return;}
  await oldEvolution(mon,target,run);
  if(former!==mon.id){for(const field of ['galarForm','galarFormKey','galarName','galarEnglishName','galarPermanentForm'])delete mon[field];}
+ if(former===868&&mon.id===869&&mon.setupForm)Object.assign(mon,teamForms.creamFields(mon.setupForm));
  if(target===849){const key=data.evolutionConditions[848].lowkeyNatures.includes(mon.natureId)?'lowkey':'amped';G.form(mon,key,run,{permanent:true});const pool=data.forms[849].find(f=>f.key===key)?.abilities;if(pool&&formerAbility!==speciesAbilities[848]?.hidden&&formerAbility!==G.S(848)){const slot=speciesAbilities[848].common.indexOf(formerAbility);mon.abilityId=pool.common[Math.max(0,slot)]??pool.common[0];}}
  if(target===855&&formerForm==='antique')G.form(mon,'antique',run,{permanent:true});
  for(const id of data.evolutionMoves[target]??[])if(allowedMove(mon,id))await teach(mon,id,run);

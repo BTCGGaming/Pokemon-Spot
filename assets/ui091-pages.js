@@ -5,6 +5,19 @@
     const el=id=>document.getElementById(id),txt=(zh,en)=>musicLabel(zh,en);
     const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const local=value=>settings.language==='en'?(globalThis.gameEnglishText?.(String(value))??String(value)):settings.language==='zh-Hans'?gameLocales.simplify(String(value)):String(value);
+    for(const [id,disc]of Object.entries(technicalMachines)){
+      if(!id.startsWith('tutor:'))continue;
+      for(const def of new Set([itemCatalog[id],rewards[id]].filter(Boolean))){
+        if(!Object.getOwnPropertyDescriptor(def,'name')?.get){
+          const zh=def.name;
+          Object.defineProperty(def,'name',{configurable:true,enumerable:true,get:()=>txt(zh,'Move Tutor · '+displayMove(disc.name))});
+        }
+        if(!Object.getOwnPropertyDescriptor(def,'description')?.get){
+          const zh=def.description;
+          Object.defineProperty(def,'description',{configurable:true,enumerable:true,get:()=>txt(zh,'Teaches '+displayMove(disc.name)+' to a compatible Pokémon.')});
+        }
+      }
+    }
     // Teaching-item labels are derived in the active language. Legacy startup pairs
     // can contain a Chinese move name in their English template after a language switch.
     const itemName=(id,def)=>{const tm=technicalMachines[id];if(!tm)return local(def.name);const name=displayMove(tm.name);return id.startsWith('signature:')?txt('專屬招式光碟 · '+name,'Signature Move Disc · '+name):id.startsWith('tutor:')?txt('招式教學機 · '+name,'Move Tutor · '+name):local(def.name).replace(/ · .+$/,' · '+name);};
@@ -33,7 +46,7 @@
       el('shopMachines').innerHTML=Object.entries(gachaMachines).map(([id,entry])=>{
         const count=gachaPityCount(wallet,id);
         return panel('article','machine-card',
-          '<h2 class="machine-title">'+esc(txt(...entry.name))+'</h2><div class="machine-art '+(id==='hidden'?'egg-machine':'')+'"><img src="'+machineDisplay(id)+'" alt=""></div><p class="machine-note">'+esc(txt(...entry.note))+'</p>'+
+          '<h2 class="machine-title">'+esc(txt(...entry.name))+'</h2><div class="machine-art '+(id==='hidden'?'egg-machine':'')+'"><img src="'+machineDisplay(id)+'" alt=""></div><p class="machine-note">'+esc(txt(...entry.note))+(id==='legendary'?'<span id="dailyFeaturedCountdown" data-featured="'+featuredLegendaryId+'" aria-live="off"></span>':'')+'</p>'+
           '<section class="pity-panel"><div class="pity-heading"><span>'+txt('傳說蛋保底','Legendary Egg pity')+'</span><strong>'+count+' / '+gachaPityLimit+'</strong></div><progress value="'+count+'" max="'+gachaPityLimit+'"></progress><p>'+txt('連續 '+gachaPityLimit+' 抽未獲傳說蛋，額外贈送一顆；各機台分開計算。','Receive a bonus Legendary Egg after '+gachaPityLimit+' draws without one. Each machine has a separate counter.')+'</p></section><div class="draw-row">'+[1,10,50].map(n=>button(txt('抽 '+n+' 次','Draw '+n),'data-draw="'+n+'" data-machine="'+id+'" '+(shopBusy||tickets<n?'disabled':''))).join('')+'</div>');
       }).join('');
     };
@@ -81,7 +94,7 @@
     el('collectionFilters').onclick=event=>{const t=event.target.closest('[data-ui091-type]');if(t){const value=t.dataset.ui091Type;collectionDexTypes.has(value)?collectionDexTypes.delete(value):collectionDexTypes.add(value);renderCollection();return;}if(event.target.closest('[data-ui091-clear-types]')){collectionDexTypes.clear();renderCollection();return;}if(event.target.closest('[data-ui091-item-dex]')){openItems();return;}nativeFilters(event);};
     // Full live catalog. This creates no unlock tracker and changes no profile/save fields.
     const itemPage=document.createElement('section');itemPage.id='ui091ItemDex';itemPage.setAttribute('translate','no');itemPage.className='screen ui091-page';itemPage.hidden=true;dex.after(itemPage);
-    let itemTier=-1,selectedItem='';const allItems=()=>Object.entries(rewards).filter(([,def])=>def&&typeof def.name==='string').map(([id,def],order)=>({id,def,order})).sort((a,b)=>a.def.tier-b.def.tier||a.order-b.order);
+    let itemTier=-1,selectedItem='';const allItems=()=>Object.entries(rewards).filter(([,def])=>def&&!def.poolOnly&&typeof def.name==='string').map(([id,def],order)=>({id,def,order})).sort((a,b)=>a.def.tier-b.def.tier||a.order-b.order);
     function paintItemDetail(list){const selected=list.find(x=>x.id===selectedItem)||list[0];if(!selected){el('ui091ItemDetail').innerHTML='';return;}selectedItem=selected.id;const {id,def}=selected;el('ui091ItemDetail').innerHTML='<div class="item-detail-art">'+art(def.sprite??id)+'</div><h2>'+esc(itemName(id,def))+'</h2><span class="rarity-label rarity-'+def.tier+'">'+rarity(def.tier)+'</span><h3>'+txt('道具效果','Item effect')+'</h3><div class="item-description">'+esc(itemDescription(id,def))+'</div>';itemPage.querySelectorAll('[data-ui091-item]').forEach(b=>b.classList.toggle('selected',b.dataset.ui091Item===selectedItem));}
     function paintItems(){const list=allItems().filter(x=>itemTier<0||x.def.tier===itemTier);itemPage.innerHTML='<header class="page-header panel"><h1>'+txt('道具圖鑑','Item Dex')+'</h1>'+button(txt('返回圖鑑','Back to Pokédex'),'id="ui091ItemBack"')+'</header><aside class="item-sidebar panel"><h2 class="sidebar-title">'+txt('稀有度篩選','Rarity filter')+'</h2>'+[-1,0,1,2,3].map(tier=>button(tier<0?txt('全部道具','All items'):rarity(tier),'class="btn item-rarity" data-ui091-rarity="'+tier+'" aria-pressed="'+(tier===itemTier)+'"')).join('')+'</aside><div class="item-window panel"><div class="dex-list-heading">'+txt('道具','Items')+' · '+list.length+'</div><div class="item-scroll"><div class="item-grid">'+list.map(({id,def})=>'<button type="button" class="item-card btn" data-ui091-item="'+esc(id)+'">'+art(def.sprite??id)+'<strong>'+esc(itemName(id,def))+'</strong><span class="rarity-label rarity-'+def.tier+'">'+rarity(def.tier)+'</span></button>').join('')+'</div></div></div><aside class="item-detail panel" id="ui091ItemDetail"></aside>';paintItemDetail(list);el('ui091ItemBack').onclick=()=>{renderCollection();screen('collectionScreen');};}
     function openItems(){paintItems();screen('ui091ItemDex');}

@@ -12,7 +12,7 @@ html[data-ui-startup="pending"] #menu{visibility:hidden!important;pointer-events
 #ui091Startup button{justify-self:center;border:2px solid #777783;border-radius:0;padding:.5em 1em;background:#36363f;color:#f4f3f2;font:inherit;cursor:pointer}
 html[data-ui-startup="ready"] #ui091Startup{display:none}
 </style>
-<link rel="manifest" href="./manifest.webmanifest">
+<script>if(location.protocol==='http:'||location.protocol==='https:'){const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link)}</script>
 <link rel="apple-touch-icon" href="./assets/mobile/icon-192.png">
 <link rel="preload" as="image" href="./assets/type-icons-atlas.png">
 <link rel="preload" as="image" href="./assets/alola-sun-effect.png">
@@ -1375,6 +1375,19 @@ button.egg-card:not(:disabled):hover{background:#fff8c9;border-color:#675937}
 .reward-drop .item-stack-art{display:grid;place-items:center;width:min(100%,clamp(64px,8vw,118px));height:clamp(62px,8vw,118px);background:radial-gradient(closest-side,color-mix(in srgb,var(--rarity) 55%,transparent),transparent);font-size:1.5em}
 #rewardChoices .reward-drop .item-stack-art :is(img,svg){width:86%;height:86%;max-width:none;max-height:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 5px var(--rarity))}
 #rewardChoices .reward-drop .item-stack-count{bottom:.05em;right:.12em}
+#rewardDialog #rewardChoices .reward-drop>strong,#rewardDialog #rewardPreview .reward-label{color:var(--rarity,#fff)}
+#rewardDialog #rewardChoices .reward-drop>strong{font-size:clamp(11px,calc(var(--rp,1vw)*1.28),21px);line-height:1.16;min-width:0;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:540px){
+ html[data-ui-startup] body dialog#rewardDialog{width:min(94vw,calc(var(--rp)*107))}
+ #rewardDialog #rewardChoices{display:grid;grid-template-columns:repeat(var(--reward-count,4),minmax(0,1fr));gap:6px}
+ #rewardDialog #rewardChoices .reward-drop{width:100%;max-width:none;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ #rewardDialog #rewardChoices .reward-drop>strong{font-size:clamp(11px,1.55vw,14px);align-self:stretch;text-wrap:balance}
+ #rewardDialog #rewardChoices:has(>.reward-drop:nth-of-type(6)) .reward-drop>strong{font-size:clamp(10px,1.46vw,14px)}
+ #rewardDialog #rewardChoices .item-stack-art{height:clamp(44px,15.5svh,74px);width:min(100%,clamp(44px,15.5svh,74px))}
+ #rewardDialog #rewardChoices :is(.tutorial-dialog-next,.reward-skip){grid-column:1/-1;justify-self:center}
+ html[data-ui-startup] body #rewardDialog :is(#rewardConfirm,.reward-skip){min-height:26px!important;font-size:clamp(11px,1.5vw,14px)!important;padding-inline:1.4em}
+ #rewardDialog #rewardPreview{max-width:100%;font-size:clamp(11px,1.5vw,14px);line-height:1.25}
+}
 #rewardChoices .reward-drop>strong{align-self:end;width:100%;min-height:1.55em;display:grid;place-items:center;padding:.15em .08em;background:#0c0a18b3;line-height:1.15;overflow-wrap:anywhere}
 #rewardChoices .reward-skip{flex-basis:100%;max-width:24em;align-self:center}
 #rewardPreview{min-height:2lh;margin:.3em auto;max-width:40em;font-size:clamp(12px,1.4vw,21px)}
@@ -1673,10 +1686,10 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <link rel="stylesheet" href="./assets/game-locales.css?v=20261206-language-1">
 <link rel="stylesheet" href="./assets/release-rewards.css?v=20261204-reward-1">
 <link rel="stylesheet" href="./assets/ui091/theme.css?v=20261209-ui091-1">
-<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261213-luck-1">
+<link rel="stylesheet" href="./assets/ui091-menu-team.css?v=20261217-forms-1">
 <link rel="stylesheet" href="./assets/individual-values.css?v=20261212-092-1">
 <link rel="stylesheet" href="./assets/capture-iv-notice.css?v=20261212-092-1">
-<link rel="stylesheet" href="./assets/ui091-pages.css?v=20261209-ui091-1">
+<link rel="stylesheet" href="./assets/ui091-pages.css?v=daily-20261222-1">
 <link rel="stylesheet" href="./assets/ui091-battle.css?v=20261209-ui091-fixes-3">
 <link rel="stylesheet" href="./assets/ui091-interface-fixes.css?v=20261209-touch-team-5">
 <link rel="stylesheet" href="./assets/ui091-dialogs.css?v=20261210-account-recovery-1">
@@ -1850,12 +1863,13 @@ body :is(img,svg,canvas){-webkit-user-drag:none}
 <script defer src="./assets/site-analytics.js?v=20261125-1"></script>
 <script src="./assets/emerald-sprites.js"></script>
 <script src="./assets/pokerogue/manifest.js?v=kalos-mega-1"></script>
-<script src="./assets/pokerogue-player.js?v=20261129-alola-1"></script>
+<script src="./assets/pokerogue-player.js?v=1dd017cd559da7"></script>
 <script src="./assets/sprite-recovery.js?v=20261127-media-1"></script>
 <script src="./assets/alola-data.js?v=20261129-1"></script>
 <script src="./assets/alola/manifest.js?v=20261129-1"></script>
 <script type="text/plain" id="slotGameSource">
 'use strict';
+const lab200=globalThis.createStageLab();
 const typeColors={毒:'#d69afb'};
 const types = {普通:'#ece4ca',格鬥:'#ed8f79',飛行:'#c8b9ff',毒:'#d69afb',地面:'#dbc388',岩石:'#cfbe86',蟲:'#c3d471',幽靈:'#c9a0db',鋼:'#c9d2df',電:'#f9dc66',超能力:'#f29aba',冰:'#a9e9ee',龍:'#ae9bfb',惡:'#c6a88e',火:'#ff9874',水:'#79d8ff',草:'#a9e780',妖精:'#ef9dc8'};
 const boardSize=5;
@@ -1997,7 +2011,7 @@ function isSpeciesAbilityChoice(id,ability){
 function unlockedSpeciesAbilities(id,root=baseSpeciesId(id)){
   const signature=signatureAbilities.get(id);
   return [...new Set((profile.traitUnlocks[root]?.abilities??[]).flatMap(ability=>{
-    if(isSpeciesAbilityChoice(id,ability)) return [ability];
+    if(isSpeciesAbilityChoice(id,ability)) return [p9Sig.resolveId(id,ability)];
     // A family's saved signature unlock grants this species' version, never a later evolution's version.
     return signature&&[...signatureAbilities].some(([owner,value])=>value===ability&&baseSpeciesId(owner)===root)?[signature]:[];
   }))];
@@ -2032,7 +2046,7 @@ function experienceAt(mon,n){
     case 'FAST':return Math.floor(4*cube/5);
     case 'SLOW':return Math.floor(5*cube/4);
     case 'MEDIUM_SLOW':return Math.floor(6*cube/5)-15*n*n+100*n-140;
-    case 'ERRATIC':return Math.floor(cube*(n<=50?(100-n)/50:n<=68?(150-n)/100:n<=98?Math.floor((1911-10*n)/3)/500:(160-n)/100));
+    case 'ERRATIC':return Math.floor(cube*(n<=50?(100-n)/50:n<=68?(150-n)/100:n<=98?Math.floor((1911-10*n)/3)/500:(160-Math.min(n,100))/100));
     case 'FLUCTUATING':return Math.floor(cube*(n<=15?(Math.floor((n+1)/3)+24)/50:n<=36?(n+14)/50:(Math.floor(n/2)+32)/50));
     default:return cube;
   }
@@ -2262,7 +2276,7 @@ function damageAt(attacker,defender,move,roll,critical=false){
   const statusPenalty=!special&&status==='burn'&&activeAbility(attacker)!==62&&move.effect!=='FACADE'?.5:1;
   damage=(special?damage:Math.max(1,damage))+2;
   if(critical) damage*=activeAbility(attacker)===97?3:2;
-  if(attacker.type.includes(type)) damage=Math.floor(damage*(activeAbility(attacker)===91?2:1.5));
+  damage=Math.floor(damage*paldeaRules.stab(attacker,move,type));
   if(move.effectiveness!==undefined){
     if(!move.effectiveness) return 0;
     damage=Math.max(1,Math.floor(damage*move.effectiveness));
@@ -2275,7 +2289,7 @@ function damageAt(attacker,defender,move,roll,critical=false){
 }
 function rollDamage(attacker,defender,move){
   const roll=85+Math.floor(Math.random()*16);
-  const critical=Math.random()<(move.forceCrit?1:move.noCrit?0:move.highCrit&&activeAbility(attacker)===105?1/4:move.highCrit||activeAbility(attacker)===105?1/8:1/16);
+  const critical=Math.random()<(move.forceCrit?1:move.noCrit?0:attacker.p9Cheer?Math.max(move.highCrit?1/8:0,attacker.p9Cheer===2?1/2:1/8):move.highCrit&&activeAbility(attacker)===105?1/4:move.highCrit||activeAbility(attacker)===105?1/8:1/16);
   if(critical) move.onCritical?.();
   return damageAt(attacker,defender,move,roll,critical);
 }
@@ -2320,7 +2334,7 @@ function renderCombatSummary(mon,page,selectedMove=0){
       const value=index<6?'<b>'+mon.stats[index]+'</b>':'';
       const rank=index?'<strong class="summary-stage" data-direction="'+direction+'">'+sign+Math.abs(stage)+musicLabel(' 階',' stg')+'</strong>':'';
       return '<div><span>'+label+'</span><span class="summary-stat-value">'+value+rank+'</span></div>';
-    }).join('')+'</div><p class="summary-exp">經驗值　'+(mon.exp??experienceAt(mon,mon.level))+'<br>距離升級　'+Math.max(0,mon.level>=100?0:experienceAt(mon,mon.level+1)-(mon.exp??experienceAt(mon,mon.level)))+'</p>';
+    }).join('')+'</div><p class="summary-exp">經驗值　'+(mon.exp??experienceAt(mon,mon.level))+'<br>距離升級　'+Math.max(0,mon.level>=lab200.cap(state)?0:experienceAt(mon,mon.level+1)-(mon.exp??experienceAt(mon,mon.level)))+'</p>';
   }else{
     content.innerHTML='<div class="summary-moves">'+mon.moves.map((name,index)=>
       '<div class="summary-move-row"><button type="button" data-summary-move="'+index+'">'+summaryType(skillDetails[name].type)+name+'</button></div>'
@@ -2644,6 +2658,12 @@ function battleMon(entry,level=startingLevel,traits={},luck=0){
     if(moves.length>4) moves.shift();
   }
   const fighter={...mon,...roster.find(p=>p.id===id),natureId,ivs,abilityId:abilitySlot,personality,unownForm,gender:pokemonGender(id,personality),level,exp:experienceAt(mon,level),moves,stats,hp:stats[0],left:stats[0],stages:neutralStages()};
+  const appearance=globalThis.teamForms?.valid(id,traits.setupForm);
+  if(appearance){
+    fighter.setupForm=appearance;
+    if(id===201)fighter.unownForm=appearance;
+    if(id===869)Object.assign(fighter,teamForms.creamFields(appearance));
+  }
   if(id===718) applyZygardeForm(fighter,0);
   return fighter;
 }
@@ -2866,10 +2886,12 @@ const villainBossIntros={kalos:"一切都是為了要讓大家能過著不再爭
 const villainBossDefeatLines={kalos_lysandre:"我想要的是一個美麗的世界，無論是過去…還是將來...","leader_giovanni":"希望我們能再次相見……再見了！","hoenn_aqua_leader_archie":"我必須說，你非常有天賦","hoenn_magma_leader_maxie":"什麼？！我，赤焰松，居然被打了個措手不及？","sinnoh_cyrus":"從你身上，我感受到了一顆想要守護什麼，堅強的心……","unova_ghetsis":"……太沒用了！這是何等沒用的結果！"};
 const nationalRivalStages=[5,25,55,85];
 function chooseAdventure(party,region='national'){
+  const pool=region==='lab200'?lab200.gyms.regions:nationalRegions;
+  if(region==='lab200')region='national';
   const national=region==='national';
-  const rival=national?pick(nationalRegions):region;
-  const league=national?pick(nationalRegions):region;
-  const villain=national?pick(nationalRegions):region;
+  const rival=national?pick(pool):region;
+  const league=national?pick(pool):region;
+  const villain=national?pick(pool):region;
   const starter=selectRegionalStarter(party,rival);
   return {region,national,rival,league,villain,starter,organization:villain==='hoenn'?pick(['aqua','magma']):'rocket',
     championStarter:league==='kanto'?(rival==='kanto'?starter:selectRegionalStarter(party,'kanto')):null};
@@ -2914,6 +2936,7 @@ function regionalTrainerInventory(stage,starter,adventure){
   return trainerInventory(stage,gear);
 }
 function encounterRegion(run){
+  if(run.labGym)return run.labGym.region;
   if(!run.trainer) return null;
   const adventure=run.adventure??legacyAdventure;
   const kind=run.trainer[0];
@@ -3063,6 +3086,7 @@ function specialOpponent(id,level,abilitySlot,luck,evolve=true){
     learned=trainerLearnedMoves(evolved,level);
   }
   if(globalThis.galarEvolutionRules)learned=[...new Set([...learned,...galarEvolutionRules.formLearnedMoves(mon,level)])].filter(name=>galarEvolutionRules.allowedMove(mon,Number(skillDetails[name]?.id)));
+  if(globalThis.paldeaRegion)learned=[...new Set([...learned,...paldeaRegion.formLearn(mon,level).map(row=>row[1])])];
   const candidates=learned.filter(name=>skillDetails[name]&&moveRules[name]?.shapes!=='P')
     .map(name=>({name,skill:skillDetails[name],score:specialMoveScore(mon,skillDetails[name])}));
   const chosen=[];
@@ -3085,6 +3109,7 @@ const bossShieldMarks=[[],[50],[66,33],[75,50,25],[80,60,40,20]];
 const shieldAceSpecies={sinnoh_saturn:454,hoenn_aqua_admin_m:319,hoenn_aqua_leader_archie:319,
   hoenn_magma_admin:323,hoenn_magma_leader_maxie:323,sinnoh_cyrus:130,sinnoh_flint:467,johto_executive_m:229,unova_marshal:534};
 function assignBossShields(run){
+  if(run.labGym)return lab200.gyms.shields(run);
   const {trainer,stage,kind,foes}=run;
   const role=trainer?.[0]??kind;
   const villainBoss=role?.startsWith('反派組織')&&(stage===86||['反派組織老大','反派組織首領'].includes(role));
@@ -3155,46 +3180,48 @@ function paintBossShields(meter,mon){
 function fresh(stage=1,team,oldReels,prior,tutorial=prior?.tutorial??false,startRegion='national'){
   if(team?.some(mon=>!speciesById(mon.id)))throw new RangeError('This Pokémon is not implemented.');
   const entries=selectedTeam.length?selectedTeam:[4,7];
+  const experiment=startRegion==='lab200'||!!prior?.adventure?.lab200;
   const upgrades=mode==='formal'&&!tutorial?(prior?.upgrades??{...readWallet().upgrades}):{};
-  const openingLevel=startingLevel+upgradeEffect({upgrades},'startLevel');
-  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,{...(mode==='formal'?(globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):{}),ivs:individualValues.best?.(id)??individualValues.baseline()}),shiny:setupIsShiny(id,index)}));
+  const openingLevel=Math.min(200,(experiment?stage-1:0)+startingLevel+upgradeEffect({upgrades},'startLevel'));
+  let party=team??entries.map((id,index)=>({...battleMon(id,openingLevel,{...(mode==='formal'?teamForms.startTraits(id,globalThis.alolaRules?.setupTraits(index,id)??selectedTraits.get(id)):{}),ivs:individualValues.best?.(id)??individualValues.baseline()}),shiny:setupIsShiny(id,index)}));
   if(tutorial&&stage===3){
     const championLead=battleMon(6,100,{abilitySlot:66});
     championLead.moves=['火花','火焰旋渦','噴射火焰','大字爆炎'];
     party=[championLead];
   }
   const balls=prior?.balls??startingBallStock({upgrades});
-  const adventure=mode==='formal'?(prior?.adventure??(prior?legacyAdventure:chooseAdventure(party,startRegion))):null;
+  const adventure=mode==='formal'?(prior?.adventure??(prior?legacyAdventure:experiment?lab200.adventure(party,stage):chooseAdventure(party,startRegion))):null;
   const rivalStarter=mode==='formal'?(prior?.rivalStarter??adventure.starter??selectRivalStarter(party)):null;
   const luck=mode==='formal'?luckValue(party,prior?.items,upgradeEffect({upgrades},'luck')):0;
-  const foe=mode==='formal'?formalEncounter(stage,prior,rivalStarter,adventure,luck,party):tutorial&&stage===3
+  const foe=mode==='formal'?experiment?lab200.encounter(stage,prior,rivalStarter,adventure,luck,party):formalEncounter(stage,prior,rivalStarter,adventure,luck,party):tutorial&&stage===3
     ?{id:9,kind:'地區冠軍',trainer:['地區冠軍','冠軍','champion_rival','沒想到啊 如今的你也能與我奮戰到這一刻',[9]]}:{id:tutorial&&stage===2?16:1,kind:''};
-  const level=mode==='formal'?Math.min(100,enemyStartingLevel+stage-1):Math.max(...party.map(mon=>mon.level));
+  const level=mode==='formal'?Math.min(experiment?200:100,(experiment?startingLevel:enemyStartingLevel)+stage-1):Math.max(...party.map(mon=>mon.level));
   const universalRules=prior?.universalRules??(oldReels?false:selectableEnergyCounts.includes(selectedTypes.length));
   const reels=tutorial&&stage===3?Array.from({length:boardSize},(_,i)=>['火','火','火','火',i%2?'水':'普通','水']):
     oldReels??(universalRules?buildWildReels(selectedTypes):buildReels(selectedTypes));
   const positions=reels.map(reel=>randomIndex(reel.length));
-  const active=party[prior?.active]?.left>0?prior.active:Math.max(0,party.findIndex(mon=>mon.left>0));
+  const active=party[prior?.active]?.left>0&&paldeaRules.deploy(party,party[prior.active])?prior.active:Math.max(0,party.findIndex(mon=>mon.left>0&&paldeaRules.deploy(party,mon)));
   const fluteUntil=prior?.fluteUntil??0;
   const foeLevel=Math.max(1,level-Number(stage<=fluteUntil));
-  const foes=(foe.trainer?.[4]??[foe.id]).map(id=>mode==='formal'&&!tutorial&&foe.kind
-    ?specialOpponent(id,foeLevel,foe.kind==='神獸'?encounterAbility(id):undefined,foe.trainer?0:luck,!foe.alolaTotem&&!(foe.trainer?.[0]==='道館館主'&&foe.trainer[2]==='johto_morty'))
+  const foes=(foe.trainer?.[4]??[foe.id]).map((id,slot)=>mode==='formal'&&!tutorial&&foe.kind
+    ?specialOpponent(id,foe.gym?stage+5+(slot>=foe.gym.firstAce?2:0):foeLevel,foe.kind==='神獸'?encounterAbility(id):undefined,foe.trainer?0:luck,!foe.fixed&&!foe.alolaTotem&&!(foe.trainer?.[2]==='paldea_penny'&&id===133)&&!(foe.trainer?.[0]==='道館館主'&&foe.trainer[2]==='johto_morty'))
     :battleMon(id,foeLevel,undefined,luck));
   if(foe.trainer?.[2]==='kalos_lysandre') applyMegaForm(foes.at(-1),kalosData.mega.find(form=>form.id===130));
   if(foe.trainer?.[2]==='kalos_diantha') applyMegaForm(foes.at(-1),kalosData.mega.find(form=>form.id===282));
   if(tutorial&&stage===1) foes[0].moves=['叫聲','搖尾巴','撞擊','躍起'];
   if(tutorial&&stage===2) foes[0].left=Math.max(1,Math.floor(foes[0].hp/5));
 
-  if(!tutorial&&!foe.trainer&&!foe.alolaTotem&&Math.random()<shinyEncounterChance(luck)) foes[0].shiny=true;
-  const enemyItems=mode==='formal'&&foe.trainer?regionalTrainerInventory(stage,rivalStarter,adventure):null;
+  if(!tutorial&&!foe.trainer&&!foe.alolaTotem&&!foe.fixed&&Math.random()<shinyEncounterChance(luck)) foes[0].shiny=true;
+  const enemyItems=experiment?{}:mode==='formal'&&foe.trainer?regionalTrainerInventory(foe.sourceStage??stage,rivalStarter,adventure):null;
   if(foe.kind&&!enemyItems) for(const mon of foes) equipEnemy(mon);
-  for(const mon of foes) applyEnemyBoosters(mon,stage,enemyItems);
+  for(const mon of foes){if(experiment)mon.lab200=true;applyEnemyBoosters(mon,stage,enemyItems);}
   const run={evolutionItemRules:1,tutorial,team:party,enemy:foes[0],foes,foeIndex:0,rivalStarter,adventure,enemyItems,trainer:foe.trainer??null,introSeen:!foe.kind&&!foes[0].shiny,stage,kind:foe.kind,phase:foe.phase,phaseType:foe.phaseType,
     recentWildSpecies:[...recentWildEncounters(prior),...(!foe.kind&&!foe.trainer?[foe.id]:[])].slice(-3),
     usedWildTypes:[...new Set([...(prior?.usedWildTypes??[]),prior?.phaseType,foe.phaseType].filter(Boolean))],redEncountered:Boolean(prior?.redEncountered||prior?.kind===redEncounterKind||foe.kind===redEncounterKind),
     region:mode==='formal'?(adventure.region?adventureLabel(adventure.region):adventure.national?'全國冒險':regions[0]):null,items:prior?.items??{},loveSweetAcquired:Boolean(prior?.loveSweetAcquired||prior?.items?.["love-sweet"]),balls,used:{},
     reels,positions,active,spins:0,result:'',won:false,board:boardAt(reels,positions),matches:[],log:['第 '+stage+' 關開始。'],
     runId:prior?.runId??newRunId(),coins:prior?.coins??0,newUnlocks:prior?.newUnlocks??[],newShinyUnlocks:prior?.newShinyUnlocks??[],upgrades,counterSpins:0,fluteUntil,reelsCustomized:prior?.reelsCustomized??false,universalRules,reelsPhysical:universalRules||Boolean(prior?.reelsPhysical),reelGemCount:prior?.reelGemCount??(prior?.reelsCustomized?1:0)};
+  if(experiment)lab200.prepare(run,foe);
   if(mode==='formal') balanceEnemyTypeItems(run);
   if(mode==='formal') assignBossShields(run);
   if(prior?.testStartStage) run.testStartStage=prior.testStartStage;
@@ -3407,7 +3434,7 @@ function levelEvolution(p,level){
 }
 function experienceProgress(p){
   const current=experienceAt(p,p.level);
-  if(p.level>=100) return 100;
+  if(p.level>=lab200.cap(state)) return 100;
   return Math.max(0,Math.min(100,100*((p.exp??current)-current)/(experienceAt(p,p.level+1)-current)));
 }
 function setExperienceMeter(percent,animate=false){
@@ -3506,7 +3533,8 @@ async function levelUp(p,level,run){
 async function evolvePartyMember(p,targetId,run){
     const previous=p.name;
     const evolved=speciesById(targetId);
-    await showEvolution(p,{...evolved,shiny:p.shiny});
+    const preset=teamForms.valid(targetId,p.setupForm);
+    await showEvolution(p,preset?teamForms.preview(evolved,{setupForm:preset},p.shiny):{...evolved,shiny:p.shiny});
     const {id,name,type,base,growth,evol}=evolved;
     const previousAbilities=speciesAbilities[p.id],nextAbilities=speciesAbilities[id];
     const previousSignature=signatureAbilities.get(p.id),nextSignature=signatureAbilities.get(id),previousAbility=p.abilityId;
@@ -3516,6 +3544,7 @@ async function evolvePartyMember(p,targetId,run){
       p.abilityId===previousAbilities.hidden&&nextAbilities.hidden?nextAbilities.hidden:
       nextAbilities.common.includes(p.abilityId)?p.abilityId:nextAbilities.common[Math.max(0,slot)]??nextAbilities.common[0];
     Object.assign(p,{id,name,type,base,growth,evol});
+    if(preset&&id===869)Object.assign(p,teamForms.creamFields(preset));
     recordSeen(id);
     delete p.art;delete p.eye;
     setBattleLevel(p,p.level,run);
@@ -3781,7 +3810,7 @@ function changeStage(p,index,amount){
   const before=p.stages[index];
   p.stages[index]=Math.max(-6,Math.min(6,before+amount));
   const delta=p.stages[index]-before;
-  if(delta){queueStageVisual(p,index,delta);if([126,86].includes(ability))abilityNotice(state,p,ability);}
+  if(delta){globalThis.paldeaRules?.stat(p,index,delta);queueStageVisual(p,index,delta);if([126,86].includes(ability))abilityNotice(state,p,ability);}
   return Boolean(delta);
 }
 const statusNames={burn:'灼傷',poison:'中毒',toxic:'劇毒',paralysis:'麻痺',freeze:'冰凍',frostbite:'凍傷',sleep:'睡眠',confusion:'混亂'};
@@ -3798,7 +3827,7 @@ async function checkAutomaticEnemyHealingBerry(run){
   if(run.result||run.won||!mon?.left||mon.left*2>mon.hp||mon.healBlocked||automaticEnemyBerrySpins.get(mon)===key)return false;
   const id=Object.keys(healingBerries).find(id=>enemyItemCount(run,id)>0);if(!id)return false;
   automaticEnemyBerrySpins.set(mon,key);
-  eatBattleBerry(run,mon,'enemy',id);
+  mon.p9Auto=true;try{eatBattleBerry(run,mon,'enemy',id);}finally{delete mon.p9Auto}
   const recovered=Math.min(mon.hp-mon.left,Math.max(1,Math.floor(mon.hp*healingBerries[id][2])));mon.left+=recovered;
   updateHp('enemyHp',mon);
   run.log.unshift(musicLabel('對手自動吃下'+itemCatalog[id].name+' → '+mon.name+'恢復 '+recovered+' HP（不消耗行動）。','Opponent automatically ate '+enemyRecoveryName(id)+' → '+displayPokemon(mon)+' recovered '+recovered+' HP (no action consumed).'));
@@ -3810,10 +3839,10 @@ async function checkHealingBerry(run){
   checkedBerrySpins.set(run,run.spins);
   for(const side of ['player']){
   const mon=run.team[run.active];
-  if(!mon?.left||mon.left*2>=mon.hp) continue;
+  if(!mon?.left||mon.healBlocked||mon.left*2>=mon.hp) continue;
   const id=Object.keys(healingBerries).find(key=>(side==='player'?itemCount(run,key):enemyItemCount(run,key))>0);
   if(!id) continue;
-  eatBattleBerry(run,mon,side,id);
+  mon.p9Auto=true;try{eatBattleBerry(run,mon,side,id);}finally{delete mon.p9Auto}
   const recovered=Math.min(mon.hp-mon.left,Math.max(1,Math.floor(mon.hp*healingBerries[id][2])));
   mon.left+=recovered;
   updateHp(side+'Hp',mon);
@@ -3832,7 +3861,7 @@ function consumeStatusBerry(run,mon,status){
   const specific=Object.keys(statusBerries).find(id=>statusBerries[id][1]?.includes(status)&&count(id)>0);
   const id=specific??(count('lum-berry')>0?'lum-berry':null);
   if(!id) return false;
-  eatBattleBerry(run,mon,player?'player':'enemy',id);
+  mon.p9Auto=true;try{eatBattleBerry(run,mon,player?'player':'enemy',id);}finally{delete mon.p9Auto}
   if(status==='confusion'||id==='lum-berry'){
     mon.confusion=0;
     delete mon.confusionUntil;
@@ -3894,6 +3923,7 @@ function giveStatus(s,p,status,secondary=false){
   if(status==='freeze') p.statusMovesRemaining=3;
   if(status==='toxic') p.toxicTurns=0;
   s.log.unshift(p.name+'陷入'+statusNames[status]+'。');
+  if(status==='poison'||status==='toxic')p9Sig.poison(s,p);
   if(!applyStatusAbility(s,p)) consumeStatusBerry(s,p,status);
   return true;
 }
@@ -3921,8 +3951,8 @@ function healMon(s,p,side,amount){
 const boosterDescription='同項前 3 件各增加 10%，第 4 件起各增加 3%。';
 const universalBooster={name:'萬能增強劑',sprite:'hp-up',tier:2,description:'提升 HP／攻擊／特攻／防禦／特防，各項分開計算。前 3 件每件使各項增加 10%，第 4 件起每件使各項增加 3%。'};
 function applyEnemyBoosters(mon,stage,items){
-  const count=stage===100?15:Math.floor(stage/10)+(stage>=92&&stage<=98&&stage%2===0&&items?2:0);
-  const hpBoost=Math.floor(stage/20);
+  const count=mon.lab200?0:stage===100?15:Math.floor(stage/10)+(stage>=92&&stage<=98&&stage%2===0&&items?2:0);
+  const hpBoost=mon.lab200?0:Math.floor(stage/20);
   const before=mon.hp;
   const stats=statsAt(mon,mon.level).map((value,index)=>index<5
     ?Math.floor(value*(100+boosterBonus((items?.[statBoosterIds[index]]??0)+(index===0?hpBoost:0),count+(items?.['universal-booster']??0)))/100):value);
@@ -4354,9 +4384,10 @@ async function applyCustomMove(s,source,target,skill,side,context){
     case 'focus':if(support.length>=6)alterSpinDelay(s,side,1);break;
     case 'recycle':if(side==='player'){s.used={};return noteEffect(s,source,'恢復了道具使用次數。');}return false;
     case 'phaze':
+      if(activeAbility(target)===10275){abilityNotice(s,target);return false;}
       if(side==='player'&&!s.trainer){s.skipWild=true;return noteEffect(s,target,'被吹離了戰鬥。');}
       if(side==='player'){
-        const reserves=s.foes.flatMap((mon,i)=>i!==s.foeIndex&&mon.left?[i]:[]);
+        const reserves=s.foes.flatMap((mon,i)=>i!==s.foeIndex&&mon.left&&paldeaRules.deploy(s.foes,mon)?[i]:[]);
         if(!reserves.length||blocksSwitch(target,source)) return false;
         await sendEnemy(s,pick(reserves),true);return true;
       }
@@ -4365,10 +4396,11 @@ async function applyCustomMove(s,source,target,skill,side,context){
       if(side==='enemy'&&s.actionFlags?.interruptingPlayerMoves) return Boolean(inflicted);
       const team=side==='player'?s.team:s.foes;
       const index=side==='player'?s.active:s.foeIndex;
-      const reserves=team.flatMap((mon,i)=>i!==index&&mon.left?[i]:[]);
+      const reserves=team.flatMap((mon,i)=>i!==index&&mon.left&&paldeaRules.deploy(team,mon)?[i]:[]);
       if(blocksSwitch(source,target)||!reserves.length) return false;
       const next=pick(reserves);
       const stages=source.stages.slice();
+      source.p9OutgoingStages=stages;
       source.stages=neutralStages();
       if(side==='enemy') await sendEnemy(s,next,true);
       else{
@@ -4500,6 +4532,32 @@ function queueStageVisual(mon,index,delta){
   const changes=pendingStageVisuals.get(mon)??[];changes.push({index,delta});pendingStageVisuals.set(mon,changes);
   if(stageVisualTimer===null)stageVisualTimer=setTimeout(()=>{stageVisualTimer=null;if(!stageVisualDepth)void animateStageChanges(state,[]);},0);
 }
+// file:// can display sprite PNGs but cannot use them as CSS masks.
+// Composite the same scrolling texture with the actual portrait on a display-only canvas.
+function localStageTexture(canvas,image,art,direction,duration){
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ const texture=new Image();
+ texture.src=art;
+ const start=performance.now(),size=256,step=Math.round(size*.55);
+ canvas.width=canvas.height=size;ctx.imageSmoothingEnabled=false;
+ function paint(now){
+  if(!canvas.isConnected)return;
+  const progress=Math.min(1,(now-start)/duration);
+  if(texture.naturalWidth&&image.naturalWidth){
+   const offset=reducedMotion.matches?.5:Math.max(0,Math.min(1,(progress-.125)/.75));
+   const y=Math.round((size-step)*(direction>0?1.2-1.4*offset:1.4*offset-.2));
+   ctx.globalCompositeOperation='source-over';
+   ctx.clearRect(0,0,size,size);
+   for(let row=y-2*step;row<size;row+=step)ctx.drawImage(texture,0,row,size,step);
+   ctx.globalCompositeOperation='destination-in';
+   ctx.drawImage(image,0,0,size,size);
+  }
+  if(progress<1)requestAnimationFrame(paint);
+ }
+ requestAnimationFrame(paint);
+}
+
 async function animateStageChanges(run,previous=[]){
   if(run!==state)return;
   for(const [mon,before,version]of previous){
@@ -4520,22 +4578,28 @@ async function animateStageChanges(run,previous=[]){
         for(const direction of [1,-1]){
           const indices=[...new Set(changes.filter(change=>Math.sign(change.delta)===direction).map(change=>change.index))];
           if(!indices.length)continue;
-          const stat=direction>0?'attack':'speed';
+          const stat=direction>0?'attack':'sp_attack';
           const portrait=$(side).querySelector('.portrait'),image=portrait?.querySelector('img[data-mon-id]:not([hidden])');
           if(!portrait)continue;
           // Artwork loading must never block stat effects or the rest of the turn.
-          const readyImage=image?.complete&&image.naturalWidth>0?image:null;
           const art=globalThis.pokerogueArt?.stat(stat)??emeraldBattleDetails.stats[stat]??emeraldBattleDetails.stats.multiple;
-          const box=(readyImage??portrait).getBoundingClientRect(),parent=portrait.getBoundingClientRect();
-          const effect=document.createElement('div');effect.className='stat-stage-effect';effect.dataset.direction=direction>0?'up':'down';
-          effect.style.cssText='left:'+(box.left-parent.left)+'px;top:'+(box.top-parent.top)+'px;width:'+box.width+'px;height:'+box.height+'px';
-          if(readyImage?.src){effect.style.setProperty('--stage-mask','url('+JSON.stringify(readyImage.src)+')');effect.classList.add('masked');}
-          if(art)effect.style.setProperty('--stage-art','url('+JSON.stringify(art)+')');
+          const box=(image??portrait).getBoundingClientRect(),parent=portrait.getBoundingClientRect();
+          const local=image&&art&&location.protocol==='file:';
+          const effect=document.createElement(local?'canvas':'div');
+          effect.className='stat-stage-effect';effect.dataset.direction=direction>0?'up':'down';
+          const sx=portrait.offsetWidth/(parent.width||1),sy=portrait.offsetHeight/(parent.height||1);
+          Object.assign(effect.style,{left:(box.left-parent.left)*sx+'px',top:(box.top-parent.top)*sy+'px',width:box.width*sx+'px',height:box.height*sy+'px'});
+          if(!local&&image?.src&&art){
+            effect.style.setProperty('--stage-mask','url('+JSON.stringify(image.src)+')');
+            effect.style.setProperty('--stage-art','url('+JSON.stringify(art)+')');
+            effect.classList.add('masked');
+          }
           const labels=indices.map(index=>index<6?statNames[index]:index===6?musicLabel('命中','Accuracy'):musicLabel('閃避','Evasion'));
           portrait.append(effect);
           $('notice').textContent=displayPokemon(mon)+musicLabel('的'+labels.join('、')+(direction>0?'提高了！':'降低了！'),"'s "+labels.join(', ')+(direction>0?' rose!':' fell!'));
           playGameSound(direction>0?'stat-up':'stat-down');
           const duration=Math.max(320,2000/battleSpeed);
+          if(local)localStageTexture(effect,image,art,direction,duration);
           const animations=[];
           if(!reducedMotion.matches){
             const from='center '+(direction>0?'120%':'-20%'),to='center '+(direction>0?'-20%':'120%');
@@ -4600,9 +4664,9 @@ async function executeMove(s,...args){
     for(const [mon,before,confused] of statuses){
       const side=s.team[s.active]===mon?'player':s.enemy===mon?'enemy':null;
       if(!side||!mon.left) continue;
-      const key=!confused&&mon.confusion?'confusion':mon.status!==before?mon.status:null;
-      if(!key) continue;
-      await animateStatusAction(side,key);
+      if(mon.status&&mon.status!==before)await animateStatusAction(side,mon.status);
+      if(!confused&&mon.confusion)await animateStatusAction(side,'confusion');
+
     }
     await playBerryAnimations(s);
     if(side==='enemy'&&s===state) setMoveHighlights(s,'enemy',s.enemy,[]);
@@ -4726,6 +4790,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   skill={...skill,type:kalosMoveType(s,source,skill,target)};
   if(skill.power&&target.receiveElectric)target.receiveElectricUsed=true;
   const kalosId=Number(skill.id);
+  skill=paldeaRules.prepare(s,source,target,skill,side);
   if([593,621].includes(kalosId)){target.counterGuard=false;target.protected=false;}
   if(kalosId===614)skill={...skill,effectiveness:moveTypeImpact('地面',{...target,grounded:true,magnetRise:false},source,{...s,gravity:true}).effectiveness};
   if(skill.effect==='LOW_KICK') skill={...skill,power:lowKickPower(target)};
@@ -4804,7 +4869,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   const actor=side==='player'?'我方':counter?'對手反擊':'對手出招';
   const action=musicLabel(actor+source.name+'使用'+name,(source===s.team[s.active]?'Ally':'Opponent')+' · '+displayPokemon(source)+' used '+displayMove(name));
   const asleepOnly=['SLEEP_TALK','SNORE'].includes(skill.effect);
-  const thawsUser=source.status==='freeze'&&['172','221','394'].includes(String(skill.id));
+  const thawsUser=source.status==='freeze'&&['172','221','394','902'].includes(String(skill.id));
   if(depth===0&&await checkSleepOrFreeze(s,source,side,asleepOnly,thawsUser)) return false;
   if(asleepOnly&&source.status!=='sleep') return moveFailure(s,source.name+'沒有睡著，無法使用'+name+'。');
   if(source.torment&&source.lastMove===name) return moveFailure(s,source.name+'無法連續使用'+name+'。');
@@ -4834,6 +4899,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   }
   if(thawsUser) cureBattleStatus(s,source);
   source.lastMove=name;
+  paldeaRules.started(s,source,target,skill,side);
   source.actionSerial=(source.actionSerial??0)+1;
   if(activeAbility(source)===168&&source.proteanTurn!==s.stage+':'+s.spins){abilityNotice(s,source,168);source.abilityBaseType??=source.type.slice();source.type=[skill.type];source.proteanTurn=s.stage+':'+s.spins;}
   source.galeMoveBoost=activeAbility(source)===177&&source.left===source.hp&&skill.type==='飛行'&&!source.kalosGaleUsed;
@@ -4876,9 +4942,9 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   if(skill.effect==='BRICK_BREAK') for(const screen of ['physicalScreen','specialScreen']) delete s.fieldEffects?.[screen+':'+other];
   if(skill.effect==='GEN4_FEINT'){target.protected=false;target.counterGuard=false;}
   if(custom==='heavySlam'&&source.left*target.hp<=target.left*source.hp) return moveFailure(s,action+'，使用者的 HP 比例不足。','move-miss');
-  const forceAccuracy=returning||skill.effect==='VITAL_THROW'||celestialVoice||activeAbility(source)===99||activeAbility(target)===99||s.actionFlags?.[side+'Accurate']||custom==='skyDrop'&&s.actionFlags?.releasingSkyDrop;
+  const forceAccuracy=p9Sig.sure(source,skill.type)||paldeaRules.vulnerable(s,target,side)||returning||skill.effect==='VITAL_THROW'||celestialVoice||activeAbility(source)===99||activeAbility(target)===99||s.actionFlags?.[side+'Accurate']||custom==='skyDrop'&&s.actionFlags?.releasingSkyDrop;
   const powder=other==='player'?itemCount(s,'bright-powder'):enemyItemCount(s,'bright-powder');
-  const accuracy=Math.max(-6,Math.min(6,source.stages[6]-Math.min(6,target.stages[7]+powder)));
+  const accuracy=Math.max(-6,Math.min(6,(activeAbility(source)===10299?Math.max(0,source.stages[6]):source.stages[6])-Math.min(6,(activeAbility(source)===10299?0:target.stages[7])+powder)));
   const accuracyFactor=accuracy>=0?(3+accuracy)/3:3/(3-accuracy);
   if((skill.effect!=='OHKO'&&custom!=='always'&&!forceAccuracy&&!skill.self&&skill.accuracy&&skill.effect!=='ALWAYS_HIT'&&![14,51].includes(activeAbility(source))&&!locked&&!target.identified&&Math.random()*100>=Math.min(!skill.power&&activeAbility(target)===147?50:Infinity,skill.accuracy*accuracyFactor*(activeAbility(source)===162?1.1:1)*(activeAbility(target)===81&&battleWeatherKind(s,target)==='hail'?.8:1)))||
     (skill.effect==='OHKO'&&(source.level<target.level||Math.random()*100>=skill.accuracy+source.level-target.level))){
@@ -4892,7 +4958,8 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   }
   if(skill.effect==='DREAM_EATER'&&target.status!=='sleep') return moveFailure(s,action+'，但目標未入睡。');
   if(skill.effect==='PARALYZE'&&skill.type==='電'&&target.type.includes('地面')) return moveFailure(s,action+'，但對目標無效。');
-  if(target.protected&&!skill.self&&(skill.power||skill.accuracy)){
+  if(paldeaRules.prevent(s,source,target,skill,side))return false;
+  if(target.protected&&!skill.self&&(skill.power||skill.accuracy)&&!paldeaRules.pierces(skill)){
     target.protected=false;
     return moveFailure(s,target.name+'守住了。');
   }
@@ -4908,7 +4975,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
     if(impact.grassBoost) changeStage(target,1,1);
     return moveFailure(s,action+'。'+target.name+'免疫這次傷害。');
   }
-  if(impact&&target.counterGuard){
+  if(impact&&target.counterGuard&&!paldeaRules.pierces(skill)){
     if(kalosContactMoves.has(Number(skill.id))&&target.kingsShield)changeStage(source,1,-2);
     if(kalosContactMoves.has(Number(skill.id))&&target.spikyShield){source.left=Math.max(0,source.left-Math.max(1,Math.floor(source.hp/8)));updateHp(side+'Hp',source);}
     return moveFailure(s,target.name+'擋下了這次攻擊。');
@@ -4924,6 +4991,9 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
     else (s.actionFlags??={}).skipPlayerMoves=true;
     await animateAttack(side,other,skill);
     return noteEffect(s,source,'將對手帶上高空。');
+  }
+  if(impact&&activeAbility(target)===10308&&p9Sig.resist(target)&&!fixedDamageEffects.has(skill.effect)&&skill.fixedDamage===undefined){
+    globalThis.pokemonAbilityFeedback?.showNow(s,target,10308);
   }
   if(custom==='chatter') playSpeciesCry(source,.16);
   else {
@@ -4949,22 +5019,23 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
   if(kalosStatus!==null)return kalosStatus;
   let inflicted=0;
   if(skill.power){
-    const {effectiveness,defenseAbility}=impact;
-    skill={...skill,effectiveness};
-    if(activeAbility(source)===113||activeAbility(source)===134&&skill.type==='鋼'||custom==='judgment'||s.gravity||s.miracleEye||[96,121,227].includes(defenseAbility)||[121,223].includes(activeAbility(source))) skill={...skill,effectiveness};
-    const effectivenessText=fixedDamageEffects.has(skill.effect)||skill.fixedDamage!==undefined?'':effectiveness>1?musicLabel('對'+target.name+'效果絕佳！','It’s super effective against '+displayPokemon(target)+'! '):effectiveness<1?musicLabel('但對'+target.name+'效果不好……','It’s not very effective against '+displayPokemon(target)+'… '):'';
+    const {defenseAbility}=impact;
+    skill={...skill,effectiveness:impact.effectiveness};
     const attackAbility=activeAbility(source);
     const electricBonus=skill.type==='電'&&source.electricCharge?1+source.electricCharge:1;
     if(skill.type==='電') delete source.electricCharge;
     let criticalHit=false;
     const allies=(side==='player'?s.team:s.foes).filter(mon=>mon.left&&!mon.status&&!mon.burned);
-    const count=Number(skill.id)===818||Number(skill.id)===594&&source.alolaFormKey==='2658-ash'?3:custom==='tripleKick'?3:custom==='beatUp'?allies.length:
+    const count=paldeaRules.hits[kalosId]??(Number(skill.id)===818||Number(skill.id)===594&&source.alolaFormKey==='2658-ash'?3:custom==='tripleKick'?3:custom==='beatUp'?allies.length:
       Number(skill.id)===813?3:['petal','twoHits'].includes(custom)||['DOUBLE_HIT','TWINEEDLE'].includes(skill.effect)?2:
-      custom==='manyHits'||skill.effect==='MULTI_HIT'?(attackAbility===92?5:pick([2,2,2,3,3,3,4,5])):1;
+      custom==='manyHits'||skill.effect==='MULTI_HIT'?(attackAbility===92?5:pick([2,2,2,3,3,3,4,5])):1);
     for(let hit=0;hit<count&&target.left&&!s.alolaAbortSpin;hit++){
-      if(hit&&(custom==='tripleKick'||Number(skill.id)===813)&&Math.random()*100>=skill.accuracy*accuracyFactor) break;
+      if(hit&&!p9Sig.sure(source,skill.type)&&(custom==='tripleKick'||Number(skill.id)===813||kalosId===860&&attackAbility!==92&&!forceAccuracy)&&Math.random()*100>=skill.accuracy*accuracyFactor) break;
       if(hit) await animateAttack(side,other,skill);
       criticalHit=false;
+      const effectiveness=p9Sig.resist(target)?.5:impact.effectiveness;
+      skill.effectiveness=effectiveness;
+      const effectivenessText=fixedDamageEffects.has(skill.effect)||skill.fixedDamage!==undefined?'':effectiveness>1?musicLabel('對'+target.name+'效果絕佳！','It’s super effective against '+displayPokemon(target)+'! '):effectiveness<1?musicLabel('但對'+target.name+'效果不好……','It’s not very effective against '+displayPokemon(target)+'… '):'';
       const strike={...skill,power:Number(skill.id)===813?20*(hit+1):custom==='tripleKick'?10*(hit+1):skill.power,onCritical:()=>{criticalHit=true;source.galarCritStage=s.stage;}};
       let raw=custom==='psywave'?Math.max(1,Math.floor(source.level*(.5+Math.random()))):
         damageForMove(s,custom==='beatUp'?allies[hit]:source,target,strike,side);
@@ -5002,7 +5073,8 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
       if(globalThis.galarRules)amount=galarRules.damage(s,source,target,skill,side,amount);
       if(skill.effect==='OHKO') amount=target.left*potency;
       if(amount>0)notifyDamageAbilities(s,source,target,skill,{fixed,physical,criticalHit,effectiveness,attackAbility,defenseAbility,grace,amount,raw});
-      const rawDamage=target.counterGuard||amount<=0?0:Math.max(1,Math.floor(amount));
+      amount=paldeaRules.modify(s,source,target,skill,side,amount,hit);
+      const rawDamage=target.counterGuard&&!paldeaRules.pierces(skill)||amount<=0?0:Math.max(1,Math.floor(amount));
       const hitResult=shieldHit(s,target,skill.effect==='OHKO'&&target.bossShieldLayers?Math.min(rawDamage,target.left-(bossShieldThresholds(target).find(hp=>hp<target.left)??0)):rawDamage);
       let damage=hitResult.damage;
       if(lens&&damage) s.log.unshift('焦點鏡提高了本次傷害。');
@@ -5030,6 +5102,10 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
       }
       if(damage&&(thawTarget||target.status==='sleep'&&['WAKE_UP_SLAP','GEN4_WAKE_UP_SLAP'].includes(skill.effect))) cureBattleStatus(s,target);
       inflicted+=damage;
+      if(damage){
+        paldeaRules.hit(s,source,target,skill,side,damage,inflicted);
+        p9Sig.hit(s,target);
+      }
       if(damage){target.lastHurtSpin=s.spins;target.lastMoveDamage={spin:s.spins,physical,damage:inflicted};}
       if(damage&&side==='player'&&itemCount(s,'razor-claw')&&hasStealableEnemyItem(s,target)&&Math.random()<.1) borrowEnemyItem(s,target);
       if(damage&&side==='enemy'&&enemyItemCount(s,'razor-claw')&&activeAbility(target)!==60&&Math.random()<.1){
@@ -5072,6 +5148,7 @@ async function executeMoveCore(s,source,target,name,side,counter=false,sequence=
       else source.rampage={name,remaining:source.rampage?remaining-1:remaining};
     }
     if(!inflicted) return false;
+    paldeaRules.after(s,source,target,skill,side,inflicted,potency);
     if(activeAbility(source)===152&&moveDamageCategory(skill)==='物理'&&changeOpposingStage(source,target,2,-1))abilityNotice(s,source,152);
     if(skill.effect==='GEN5_FINAL_GAMBIT'){source.left=0;updateHp(side+'Hp',source);}
     if(skill.effect==='GEN5_CLEAR_SMOG') target.stages=neutralStages();
@@ -5280,7 +5357,7 @@ function transformInto(source,target){
   if(source.transformOriginal||target.transformOriginal) return false;
   source.transformOriginal={type:source.type,stats:source.stats,moves:source.moves,stages:source.stages};
   source.type=target.type.slice();source.stats=[source.hp,...target.stats.slice(1)];
-  source.moves=target.moves.slice();source.stages=target.stages.slice();source.displayId=target.id;
+  source.moves=target.moves.slice();source.stages=target.stages.slice();source.displayId=target.id;source.displayP9Form=globalThis.paldeaMedia?.form(target);
   return true;
 }
 function clearStockpiles(mon){
@@ -5297,7 +5374,7 @@ function undoTransform(p){
   if(!p.transformOriginal) return;
   Object.assign(p,p.transformOriginal);
   delete p.transformOriginal;
-  delete p.displayId;
+  delete p.displayId;delete p.displayP9Form;
 }
 function victoryGold(run){
   return 20+10*Math.floor((run.stage-1)/10)+upgradeEffect(run,'gold');
@@ -5324,7 +5401,7 @@ function trainerDefeatLine(run){
   return lines[name]??(kind.startsWith('反派組織')?'可惡，竟然輸給你了！':'這場對戰是你贏了！');
 }
 async function equalizePartyLevels(run){
-  const cap=mode==='formal'?100:trialLevelCap;
+  const cap=mode==='formal'?lab200.cap(run):trialLevelCap;
   const highest=Math.min(cap,Math.max(1,...run.team.map(mon=>mon.level)));
   for(const member of run.team){
     while(member.level<highest) await levelUp(member,member.level+1,run);
@@ -5337,6 +5414,7 @@ async function finishStage(s,message){
   s.rewardPending=true;
   if(activeBerrySpins.has(s)) await checkHealingBerry(s);
   completeStage(s,message);
+  paldeaRegion.creditClear(s);
   if(globalThis.progressionItems)await progressionItems.stageCleared(s);
   if(!s.tutorial&&s.team.some(mon=>activeAbility(mon)===118)){
     for(const mon of s.team) if(mon.left) mon.left=Math.min(mon.hp,mon.left+Math.max(1,Math.floor(mon.hp*.1)));
@@ -5359,7 +5437,7 @@ async function finishStage(s,message){
     return;
   }
   const recalculates=[...statBoosterIds,'universal-booster'].some(id=>s.stolenItems?.[id]||s.enemyStolenItems?.[id]);
-  const champion=mode==='formal'&&s.stage===100;
+  const champion=mode==='formal'&&s.stage===lab200.cap(s);
   s.stolenItems={};
   s.enemyStolenItems={};
   for(const foe of s.foes??[]){if(foe.borrowedItem){foe.heldItem=foe.borrowedItem;delete foe.borrowedItem;}}
@@ -5386,13 +5464,13 @@ async function finishStage(s,message){
   }
   if(champion){
     const extra=itemCount(s,'macho-brace');
-    for(const member of s.team){const target=Math.min(100,member.level+extra);while(member.level<target)await levelUp(member,member.level+1,s);}
+    for(const member of s.team){const target=Math.min(lab200.cap(s),member.level+extra);while(member.level<target)await levelUp(member,member.level+1,s);}
     await equalizePartyLevels(s);
     healAtStageEntry(s);
     delete s.rewardPending;
     s.finished=true;
     s.result=musicLabel('冒險完成！','Adventure completed!');
-    s.log.unshift('冠軍獎勵將於結算時入帳。');
+    s.log.unshift(s.adventure?.lab200?lab200.label(200):'冠軍獎勵將於結算時入帳。');
     autoSave(s);
     return;
   }
@@ -5400,7 +5478,7 @@ async function finishStage(s,message){
     const bonus=(s.stage%10===0?itemCount(s,'exp-share'):0)+itemCount(s,'lucky-egg');
     for(const member of s.team){
       const extra=s.stage%5===0?itemCount(s,'macho-brace'):0;
-      const finalLevel=Math.min(mode==='formal'?100:trialLevelCap,member.level+Number(mode==='formal')+bonus+extra);
+      const finalLevel=Math.min(mode==='formal'?lab200.cap(s):trialLevelCap,member.level+Number(mode==='formal')+bonus+extra);
       while(member.level<finalLevel) await levelUp(member,member.level+1,s);
     }
   }
@@ -5417,7 +5495,7 @@ function typeMultiplier(type,target){
 function moveTypeImpact(type,target,source,run,custom){
   const defenseTypes=new Set(run?.gravity?target.type.map(value=>value==='飛行'?'地面':value):target.grounded?target.type.filter(value=>value!=='飛行'):target.type);
   const baseEffectiveness=activeAbility(target)===227?.5:custom==='judgment'?2:activeAbility(target)===121||activeAbility(source)===121?.5:activeAbility(target)===96?1:
-    [...defenseTypes].reduce((factor,value)=>factor*((matchup[type]?.[value]===0&&(type==='超能力'&&run?.miracleEye||value==='幽靈'&&['普通','格鬥'].includes(type)&&activeAbility(source)===113))?1:matchup[type]?.[value]??1),1);
+    [...defenseTypes].reduce((factor,value)=>factor*((matchup[type]?.[value]===0&&(type==='超能力'&&run?.miracleEye||value==='幽靈'&&['普通','格鬥'].includes(type)&&[113,10299].includes(activeAbility(source))))?1:matchup[type]?.[value]??1),1);
   let kalosEffect=baseEffectiveness;
   if(custom==='freezeDry'&&defenseTypes.has('水'))kalosEffect*=4;
   if(custom==='flyingPress')kalosEffect*=typeMultiplierForKalos('飛行',target,run);
@@ -5441,7 +5519,7 @@ function attackMoveTypes(run,mon,skill,custom){
   return [weatherType??skill.type];
 }
 async function forcePlayerSwitch(run,source,move){
-  const previous=run.team[run.active],reserves=run.team.flatMap((mon,index)=>index!==run.active&&mon.left>0?[index]:[]);
+  const previous=run.team[run.active],reserves=run.team.flatMap((mon,index)=>index!==run.active&&mon.left>0&&paldeaRules.deploy(run.team,mon)?[index]:[]);
   if(!reserves.length)return moveFailure(run,musicLabel(move+'失敗了：沒有可替換的隊員。',displayMove(move)+' failed: there is no available replacement.'));
   const next=pick(reserves),portrait=$('player').querySelector('.portrait'),ball=$('playerSendBall');
   if(run===state){prepareBall(ball,'poke');placeBall(ball,'player');ball.className='trainer-ball recalling';ball.hidden=false;playGameSound('000F');portrait?.classList.add('absorbed');try{await wait(reducedMotion.matches?250:650);}finally{portrait?.classList.remove('absorbed');ball.hidden=true;ball.replaceChildren();ball.className='trainer-ball';}}
@@ -5486,7 +5564,7 @@ function enemyUsableMoves(run,mon=run.enemy,target=run.team[run.active]){
 function enemyMoveAccuracy(run,mon,target,skill){
   const custom=moveRules[skill.name]?.effect,ability=activeAbility(mon);
   if(skill.effect==='OHKO')return mon.level<target.level?0:Math.max(0,Math.min(1,((skill.accuracy||30)+mon.level-target.level)/100));
-  if(custom==='always'||skill.effect==='ALWAYS_HIT'||skill.effect==='VITAL_THROW'||['COUNTER','MIRROR_COAT'].includes(skill.effect)||[14,51,99].includes(ability)||activeAbility(target)===99||run.actionFlags?.enemyAccurate||target.identified||mon.lockDamage||!skill.accuracy||skill.self)return 1;
+  if(p9Sig.sure(mon,kalosMoveType(run,mon,skill,target))||custom==='always'||skill.effect==='ALWAYS_HIT'||skill.effect==='VITAL_THROW'||['COUNTER','MIRROR_COAT'].includes(skill.effect)||[14,51,99].includes(ability)||activeAbility(target)===99||run.actionFlags?.enemyAccurate||target.identified||mon.lockDamage||!skill.accuracy||skill.self)return 1;
   const powder=itemCount(run,'bright-powder'),stage=Math.max(-6,Math.min(6,mon.stages[6]-Math.min(6,target.stages[7]+powder)));
   const factor=stage>=0?(3+stage)/3:3/(3-stage);
   const chance=skill.accuracy*factor*(ability===162?1.1:1)*(activeAbility(target)===81&&battleWeatherKind(run,target)==='hail'?.8:1);
@@ -5600,7 +5678,7 @@ function bestEnemyReserve(s,defensive=false){
   const outgoing=matchupPressure(s,s.enemy,player);
   let best=-1,score=defensive?outgoing-incoming+.15:-Infinity;
   (s.foes??[]).forEach((mon,i)=>{
-    if(i===s.foeIndex||!mon.left) return;
+    if(i===s.foeIndex||!mon.left||!paldeaRules.deploy(s.foes,mon)) return;
     const danger=matchupPressure(s,player,mon);
     const offense=matchupPressure(s,mon,player);
     if(defensive&&(!offense||danger>=incoming&&outgoing>0)) return;
@@ -5708,7 +5786,7 @@ async function winBattle(s,p){
     let next=bestEnemyReserve(s);
     if(next>=0&&p.left&&activeAbility(p)===219&&s.foes.filter(mon=>mon!==s.enemy&&mon.left).length>1){
       const choice=await choosePartyMember({team:s.foes,active:s.foeIndex},'空間掌控者 · 選擇對手下一隻寶可夢',
-        (mon,index)=>index!==s.foeIndex&&mon.left>0);
+        (mon,index)=>index!==s.foeIndex&&mon.left>0&&paldeaRules.deploy(s.foes,mon));
       if(choice>=0&&choice!==s.foeIndex&&s.foes[choice]?.left) next=choice;
     }
     if(next>=0){await sendEnemy(s,next);return;}
@@ -5767,6 +5845,7 @@ async function resolveSpin(s,board,settledTracks=null){
   }finally{
     activeBerrySpins.delete(s);
     spinShieldBudgets.delete(s);
+    p9Sig.clear(s);
     if(originalKalosBoard&&s===state){s.board=originalKalosBoard;s.matches=[];renderBoard(originalKalosBoard,[]);}
     for(const mon of [s.team[s.active],s.enemy]){if(mon.receiveElectricUsed){delete mon.receiveElectric;delete mon.receiveElectricUsed;}delete mon.electrified;if(mon.kingsShield){changeAegislash(mon,false,s);delete mon.kingsShield;}if(mon===s.team[s.active]&&mon.holdHandsActing){delete mon.holdHands;delete mon.holdHandsActing;}}
     clearMoveHighlights(s);
@@ -5914,7 +5993,7 @@ async function resolveSpinCore(s,board,settledTracks=null){
     if(activeAbility(s.team[s.active])===216) await animatePsychicConversion(board,modified);
     settledTracks=null;
   }
-  board=modified;
+  const stripeBoard=await p9Sig.choose(s,modified);if(stripeBoard)settledTracks=null;board=stripeBoard??modified;
   s.board=board;
   s.spins++;
   for(const side of ['player','enemy']){
@@ -5947,6 +6026,7 @@ async function resolveSpinCore(s,board,settledTracks=null){
   let matched=matchingLines(board,false,activeAbility(p)===100,activeAbility(p)===230);
   matched=globalThis.alolaRules?.lines(s,board,matched,p)??matched;
   matched=globalThis.galarRules?.lines(s,board,matched,p)??matched;
+  matched=p9Sig.extend(s,p,matched);
   if(globalThis.alolaRules)await alolaRules.afterLines(s,p,matched);
   if(globalThis.galarRules)await galarRules.afterLines(s,p,matched);
   if(!s.enemy.left){await winBattle(s,p);return;}
@@ -6104,6 +6184,7 @@ async function applyMajorStatusTurnEnd(run,mon,side){
   const check=spinStatusChecks(run,mon);
   if(check.turnEnded)return;
   check.turnEnded=true;
+  await paldeaRules.endSpin(run,mon,side);if(!mon.left)return;
   if(mon.confusion>0){mon.confusion=Math.max(0,Math.min(2,mon.confusion)-1);if(!mon.confusion){noteEffect(run,mon,'解除了混亂。');refreshFighterStatus(run,mon);}}
   if(['sleep','freeze'].includes(mon.status)&&check.major!==mon.status){
     check.major=mon.status;
@@ -6259,7 +6340,7 @@ async function replaceFainted(s){
   s.log.unshift(p.name+'倒下了。');
   undoTransform(p);
   leaveAbility(p);
-  const candidates=s.team.flatMap((member,i)=>member.left>0?[i]:[]);
+  const candidates=s.team.flatMap((member,i)=>member.left>0&&paldeaRules.deploy(s.team,member)?[i]:[]);
   if(!candidates.length){s.result='挑戰失敗，隊伍已全數倒下。';return;}
   const next=await chooseReplacement(s,candidates);
   transferAbilityDebuffs(p,s.team[next],s.enemy);
@@ -6277,7 +6358,7 @@ function renderBattleProgress(state){
   const progress=Math.max(0,Math.min(state.counterSpins??0,target));
   $('battleLuck').hidden=mode!=='formal'||!!state.tutorial;
   if(!$('battleLuck').hidden)displayLuck($('battleLuck'),rewardLuck(state));
-  $('stageBadge').textContent='關卡 '+state.stage+(mode==='formal'?'/100':'');
+  $('stageBadge').textContent='關卡 '+state.stage+(mode==='formal'?'/'+lab200.cap(state):'');
   $('actionProgress').textContent=progress+'/'+target+' 對手行動';
 }
 function counterTarget(s){
@@ -6288,10 +6369,11 @@ function counterTarget(s){
     if(!mon?.left) return 0;
     const ability=activeAbility(mon);
     if(ability===100) return -4;
+    if(ability===10298)return -1;
     if(ability===84&&itemTotal(s,'player')<itemTotal(s,'enemy')) return 2;
     return ability===3?1:ability===33&&weather==='rain'||ability===34&&weather==='sun'?2:0;
   };
-  return Math.max(1,5-(s.playerTrickRoom?3:0)+Number(Boolean(s.playerTailwind))-Number(Boolean(s.enemyTailwind))+itemCount(s,'quick-claw')+upgradeEffect(s,'delay')-itemCount(s,'macho-brace')+delay(player)-enemyItemCount(s,'quick-claw'));
+  return Math.max(1,5+Number(activeAbility(player)===10303)-Number(activeAbility(s.enemy)===10303)+Number(activeAbility(s.enemy)===10298)-(s.playerTrickRoom?3:0)+Number(Boolean(s.playerTailwind))-Number(Boolean(s.enemyTailwind))+itemCount(s,'quick-claw')+upgradeEffect(s,'delay')-itemCount(s,'macho-brace')+delay(player)-enemyItemCount(s,'quick-claw'));
 }
 async function checkPerish(s,mon,side){
   if(!mon.perishAfterAction||!mon.left) return;
@@ -6367,7 +6449,7 @@ async function enemyAct(s,random=false,switching=false){
     if(random&&!s.result){
       const player=s.team[s.active];
       if(player.left&&s.enemy.left){
-        if(activeAbility(player)===22&&activeAbility(s.enemy)!==39&&changeStage(s.enemy,1,-1)){abilityNotice(s,player,22);s.log.unshift(s.enemy.name+'因威嚇降低攻擊。');}
+        if(activeAbility(player)===22&&activeAbility(s.enemy)===10275){changeStage(s.enemy,1,1);abilityNotice(s,s.enemy)}else if(activeAbility(player)===22&&activeAbility(s.enemy)!==39&&changeStage(s.enemy,1,-1)){abilityNotice(s,player,22);s.log.unshift(s.enemy.name+'因威嚇降低攻擊。');}
         if(activeAbility(player)===46) await abilityDamage(s,s.enemy,'enemy',.1,'壓迫感');
       }
     }
@@ -6519,7 +6601,7 @@ function portrait(p,back=false){
   const sinnohLarge=Boolean(p.gmaxKey)||[445,483,484,485,486,487,493,623,625,635,637,643,644,646,649,716,717,718,721].includes(p.displayId||p.id)||Boolean(p.megaKey&&size&&Math.max(...size)>=80);
   const sizing=size?' data-sized style="--sprite-pixels:'+size[0]+';--sprite-ratio:'+(size[0]/size[1])+';--sprite-growth:'+growth+';--player-stance:'+stance+'cqw;--ink:':' style="--ink:';
   const crop=back&&(growth>0||sinnohLarge)?' data-crop-feet':'';
-  const medium=(growth>0&&growth<.7?' data-medium':'')+(sinnohLarge?' data-sinnoh-large':'');
+  const medium=(p.lab200?' data-lab-foe':'')+(growth>0&&growth<.7?' data-medium':'')+(sinnohLarge?' data-sinnoh-large':'');
   return '<div class="portrait"'+(p.semiInvulnerable?' data-preparation="'+preparationKind(p.semiInvulnerable)+'"':'')+' data-sprite-species="'+(p.displayId||p.id)+'"'+crop+medium+sizing+(p.color||'#514962')+'">'+fallback+'<img data-mon-id="'+p.id+'" src="'+art+'" alt="" onerror="this.hidden=true"></div>';
 }
 const moveEffectLabels={
@@ -6548,7 +6630,7 @@ function moveButtons(mon,target){
   return Array.from({length:4},(_,i)=>{
     const name=mon.moves[i],skill=skillDetails[name];
     if(!skill) return '<span class="empty-move">'+musicLabel('空白','Empty')+'</span>';
-    const type=skill.type;
+    const type=+skill.id===904?kalosMoveType(state,mon,skill,target):skill.type;
     const icon=ndsBattleArt.types[type]??ndsBattleArt.types['未知'];
     let tag='normal';
     if(skill.power){
@@ -6817,9 +6899,17 @@ function paintBattleLevel(side,mon){
 }
 function paintBattleName(side,mon){
   const name=$(side+'BattleName');
-  const text=name.querySelector('.battle-name-text'),label=displayPokemon(mon);if(text.textContent!==label)text.textContent=label;
+  const text=name.querySelector('.battle-name-text'),full=displayPokemon(mon);
+  const label=mon.lab200?full.replace(/^Gigantamax /,'G-Max ').replace('結草貴婦（垃圾蓑衣）','結草貴婦·垃圾蓑衣'):full;
+  if(text.textContent!==label)text.textContent=label;
+  if(mon.lab200){
+    text.title=full;
+    const units=Array.from(label).reduce((a,ch)=>a+(ch.charCodeAt(0)>255?1:.55),0);
+    const width=11.25-mon.type.length*1.3-(mon.p9Tera ? 1 : 0);
+    text.style.fontSize=Math.min(1.34,width/Math.max(1,units))+'cqw';
+  }else if(text.style.fontSize){text.style.removeProperty('font-size');text.removeAttribute('title')}
   const types=name.querySelector('.battle-name-types');
-  updateMarkup(types,mon.type.map(typeIcon).join(''));
+  updateMarkup(types,mon.type.map(typeIcon).join('')+(mon.p9Tera?'<span style="color:#138f97" title="'+mon.p9Tera+'">✦</span>':''));
   types.setAttribute('aria-label',mon.type.join('／'));
 }
 function updateHp(id,p){
@@ -6951,7 +7041,7 @@ function render(refreshBoard=true){
     });
   }
   if(refreshBoard) renderBoard(state.board,state.matches);
-  $('notice').textContent=state.result||('第 '+state.stage+' 關'+(state.kind?' · '+state.kind:state.phaseType?' · '+state.phaseType+'系野生區':''));
+  $('notice').textContent=state.result||('第 '+state.stage+' 關'+(state.adventure?.lab200&&state.labKind!=='wild'?' · '+(['gym','champion','elite'].includes(state.labKind)?lab200.gyms.caption(state):lab200.label(state.stage,state.labKind)):state.kind?' · '+state.kind:state.phaseType?' · '+state.phaseType+'系野生區':''));
   if(state.matches.length) $('notice').textContent+=' ◆ '+state.matches.length+' 條連線 '+multiplierLabel(lineMultiplier(state.matches.length));
   if(state.enemyWarning&&!state.result) $('notice').textContent=enemyWarningText(state);
   renderLog();
@@ -6979,10 +7069,11 @@ function render(refreshBoard=true){
   paintBattleLevel('player',p);
   setExperienceMeter(experienceProgress(p));
   paintBattleLevel('enemy',state.enemy);
+  p9Sig.reveal(state);
   if(!rolling&&mode==='formal'&&(state.finished||(state.result&&!state.won))) openSettlement(state);
 }
 function canSwap(index){
-  return !rolling&&!state.tutorial&&!state.result&&!(state.fairyLockUntil>(state.enemyTurns??0))&&!blocksSwitch(state.team[state.active],state.enemy)&&index!==state.active&&state.team[index]?.left>0;
+  return !rolling&&!state.tutorial&&!state.result&&!(state.fairyLockUntil>(state.enemyTurns??0))&&!blocksSwitch(state.team[state.active],state.enemy)&&index!==state.active&&state.team[index]?.left>0&&paldeaRules.deploy(state.team,state.team[index]);
 }
 async function openPartySwitch(preselected=null){
   if(rolling||state.result||$('partyPicker').open) return;
@@ -7466,7 +7557,7 @@ $('nextBattle').onclick=advanceStage;
 async function advanceStage(){
   if(rolling||!state.won||state.rewardPending||state.finished) return;
   const stage=state.stage+1;
-  const resupply=mode==='formal'&&stage>=11&&stage<=91&&stage%10===1;
+  const resupply=mode==='formal'&&stage>=11&&stage<=lab200.cap(state)-9&&stage%10===1;
   const heal=mode==='trial'||resupply;
   for(const p of state.team){
     undoTransform(p);
@@ -7498,7 +7589,6 @@ async function advanceStage(){
   state.log.unshift('第 '+stage+' 關開始。');
   if(heal&&mode==='formal') state.log.unshift('階段補給：全隊 HP 已恢復。');
   
-  if(resupply) autoSave(state);
   openBattleStage(true,false);
 }
 function fitStageResupply(){
@@ -7523,17 +7613,17 @@ async function showStageResupply(run){
   $('resupplyTargetLabel').textContent=musicLabel('圖庫沒有的屬性','Type absent from pool');
   $('resupplyConvert').textContent=musicLabel('全部轉換','Convert All');
   const nextStage=run.stage+1;
-  const available=availableWildAreaTypes(nextStage,run.adventure??legacyAdventure),hasMap=Boolean(globalThis.progressionItems?.hasMap(run));
+  const available=run.adventure?.lab200?(nextStage===191?[null]:lab200.areas(nextStage)):availableWildAreaTypes(nextStage,run.adventure??legacyAdventure),hasMap=Boolean(globalThis.progressionItems?.hasMap(run));
   dialog.classList.toggle('has-map',hasMap);
   if(run.nextWildArea?.stage!==nextStage||!Array.isArray(run.nextWildArea.options)||run.nextWildArea.options.length!==(hasMap?available.length:Math.min(3,available.length))||new Set(run.nextWildArea.options).size!==run.nextWildArea.options.length||!run.nextWildArea.options.every(type=>available.includes(type))){
     run.nextWildArea={stage:nextStage,options:hasMap?available.slice():shuffle(available).slice(0,3)};
     autoSave(run);
   }
-  $('resupplyAreaTitle').textContent=musicLabel((hasMap?'地圖：指定野生區屬性 · 第 ':'選擇下一個野生區 · 第 ')+nextStage+' 關',(hasMap?'Map: choose a wild area type · Stage ':'Choose the next wild area · Stage ')+nextStage);
+  $('resupplyAreaTitle').textContent=nextStage===191?lab200.label(191):musicLabel((hasMap?'地圖：指定野生區屬性 · 第 ':'選擇下一個野生區 · 第 ')+nextStage+' 關',(hasMap?'Map: choose a wild area type · Stage ':'Choose the next wild area · Stage ')+nextStage);
   const areaChoices=$('resupplyAreaChoices');
   areaChoices.replaceChildren(...run.nextWildArea.options.map(type=>{
     const button=document.createElement('button');button.type='button';button.dataset.areaType=type;
-    button.innerHTML=typeIcon(type)+'<span>'+musicLabel(type+'系野生區',dexTypeName(type)+' Wild Area')+'</span>';
+    button.innerHTML=type===null?musicLabel("前往第 191 關","Go to stage 191"):typeIcon(type)+'<span>'+musicLabel(type+'系野生區',dexTypeName(type)+' Wild Area')+'</span>';
     return button;
   }));
   let supply=$('resupplySupply');
@@ -7620,7 +7710,7 @@ async function playCenterRecovery(){
     if(audio.error) finish();
   });
 }
-$('reset').onclick=()=>{if(!rolling){$('items').close();state=state.promotionConfig?createPromotionRun(state.promotionConfig):state.testStartStage?createDeveloperRun(state.testStartStage):fresh(1,undefined,undefined,undefined,state.tutorial,state.adventure?.region??(state.adventure?.national?'national':'kanto'));openBattleStage(true);}};
+$('reset').onclick=()=>{if(!rolling){$('items').close();if(state.adventure?.lab200)return lab200.restart();state=state.promotionConfig?createPromotionRun(state.promotionConfig):state.testStartStage?createDeveloperRun(state.testStartStage):fresh(1,undefined,undefined,undefined,state.tutorial,state.adventure?.region??(state.adventure?.national?'national':'kanto'));openBattleStage(true);}};
 $('showReference').onclick=()=>{$('items').close();$('reference').showModal();};
 $('dexSpecies').innerHTML=species.map(mon=>'<option value="'+mon.id+'">'+String(mon.id).padStart(3,'0')+' '+mon.name+'</option>').join('');
 $('dexSpecies').onchange=showDex;
@@ -7642,9 +7732,15 @@ function loadProfile(){
   }catch{}
   return {viewedRelease:'',favorites:[],playerName:'',starter:null,caught:[],unlocked:[],seen:[],shinyUnlocked:[],traitUnlocks:{},teamPreferences:{},eggs:[],tickets:0};
 }
-const profile=loadProfile();
+// Profile validation must see new IDs even before regional battle hooks start.
+for(const m of paldeaRoster.mons){
+ if(!speciesIndex.has(m.id)&&m.id!==1018)speciesIndex.set(m.id,structuredClone(m));
+ for(const [target] of m.evol)parentIds.set(target,m.id);
+}
+for(const [id,branches]of Object.entries(paldeaRoster.extra))for(const [target]of branches)parentIds.set(target,+id);
+let profile=loadProfile();
 function saveProfile(){
-  try{slotAccount.setItem(profileKey,JSON.stringify(profile));}catch{}
+  if(lab200.active)return;try{slotAccount.setItem(profileKey,JSON.stringify(profile));}catch{}
 }
 function initializeNewPlayerProfile(){
   const historyKeys=[profileKey,'poke-slot-wallet-v1',...['auto',1,2,3].map(slot=>'poke-slot-run-v1-'+slot)];
@@ -7658,6 +7754,10 @@ function initializeNewPlayerProfile(){
 function completeStage(s,message){
   if(s.won) return;
   s.won=true;
+  // A winning spin opens rewards and writes the automatic save before
+  // resolveSpin's finally block runs. Remove transient symbols first.
+  p9Sig.clear(s);
+  p9Sig.reset(s);
   s.result=message;
   for(const mon of [...s.team,...(s.foes??[s.enemy])]) clearResidualDamage(mon);
   if(s===state){refreshFighterStatus(s,s.team[s.active]);refreshFighterStatus(s,s.enemy);}
@@ -7710,7 +7810,7 @@ function hoennMusicCue(screenId,run){
   if(screenId==='shop') return 'shop';
   if(screenId!=='battleScreen'||!run) return 'town';
   const trainer=run.trainer?.[0]??'';
-  if(run.stage===100) return 'champion';
+  if(lab200.champion(run)) return 'champion';
   if(trainer==='宿敵') return 'rival';
   if(trainer.includes('館主')) return 'gym';
   if(trainer==='四大天王') return 'elite';
@@ -7748,14 +7848,14 @@ function resolveMusicTrack(screenId,run,intro=false){
   let cue='town';
   if(screenId==='battleScreen'){
     const kind=run.trainer?.[0]??'';
-    cue=intro&&[5,25,55,85,100].includes(run.stage)?'rival':
-      run.stage===100?'champion':kind.includes('館主')?'gym':run.trainer?'trainer':run.kind==='神獸'&&[144,145,146,150].includes(run.enemy.id)?'legendary':!run.kind&&run.phaseType==='幽靈'?'lavender':'wild';
+    cue=intro&&(run.adventure?.lab200?kind==='宿敵':[5,25,55,85,100].includes(run.stage))?'rival':
+      lab200.champion(run)?'champion':kind.includes('館主')?'gym':run.trainer?'trainer':run.kind==='神獸'&&[144,145,146,150].includes(run.enemy.id)?'legendary':!run.kind&&run.phaseType==='幽靈'?'lavender':'wild';
   }
   const trainerRegion=screenId==='battleScreen'?encounterRegion(run):null;
   const specialLegend=screenId==='battleScreen'&&run.kind==='神獸'?legendaryMusic(run.enemy.id):null;
   const style=specialLegend?.[0]??trainerRegion??(screenId==='battleScreen'?wildMusicForStage(run):settings.menuMusicStyle);
   if(style==='johto'&&screenId==='battleScreen'){
-    if(run.stage===100) cue='champion';
+    if(lab200.champion(run)) cue='champion';
     else if(run.trainer?.[0]==='宿敵') cue='rival';
     else if(run.trainer?.[0]==='四大天王') cue='elite';
     else if(run.trainer?.[0]?.startsWith('反派組織')) cue='grunt';
@@ -7806,7 +7906,7 @@ function prepareSpecialStageMusic(run){
     prepareBattleTrack(resolveMusicTrack('battleScreen',run,true));
     prepareBattleTrack(resolveMusicTrack('battleScreen',run));
   }
-  if(run.tutorial||!run.adventure||run.stage>=100) return;
+  if(run.adventure?.lab200||run.tutorial||!run.adventure||run.stage>=100) return;
   const stage=run.stage+1;
   const trainer=regionalTrainer(stage,run.rivalStarter,run.adventure);
   if(trainer){
@@ -8008,10 +8108,10 @@ const pokemonCries={"1":"./assets/cries/1.ogg","2":"./assets/cries/2.ogg","3":".
 function playPokemonCry(mon,fainted=false){
   if(!fainted&&mon?.id){
     recordSeen(mon.id);
-    const alternate=sprite(mon,true), normal=sprite(mon);
     const side=state?.team?.[state.active]===mon?'player':state?.enemy===mon?'enemy':null;
+    const alternate=sprite(mon,true,side==='player'),normal=sprite(mon,false,side==='player');
     if(side&&alternate!==normal&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-      const image=document.querySelector?.('.portrait img[data-mon-id="'+mon.id+'"]');
+      const image=document.querySelector?.('#'+side+' .portrait img[data-mon-id="'+mon.id+'"]');
       if(image?.getAttribute?.('src')===normal){
         image.setAttribute('src',alternate);
         setTimeout(()=>{if(image.getAttribute('src')===alternate) image.setAttribute('src',normal);},160/battleSpeed);
@@ -8032,7 +8132,7 @@ function readyEffectAudio(clip){
 function warmBattleSounds(run){
   if(typeof Audio==='undefined'||!settings.effectsVolume)return;
   for(const cue of ['003D','000F','stat-up','stat-down','move-miss','move-immune']){const clip=cue==='stat-up'?'./assets/pokerogue/audio/se/stat_up.wav':cue==='stat-down'?'./assets/pokerogue/audio/se/stat_down.wav':gameSounds[cue];if(clip)readyEffectAudio(clip);}
-  for(const mon of [run.team?.[run.active],run.enemy].filter(Boolean)){const id=mon.displayId??mon.id,clip=id>=387&&id<=721?globalThis.pokerogueArt?.url('audio/cry/'+id+'.m4a'):pokemonCries[id];if(clip)readyEffectAudio(clip);}
+  for(const mon of [run.team?.[run.active],run.enemy].filter(Boolean)){const id=mon.displayId??mon.id,clip=id>=387&&id<=721?globalThis.pokerogueArt?.url('audio/cry/'+id+'.m4a'):pokemonCries[id];const actual=globalThis.paldeaMedia?.cry(mon)||clip;if(actual)readyEffectAudio(actual);}
 }
 function playSpeciesCry(mon,volume,rate=1){
   if(typeof Audio==='undefined'||settings.effectsVolume===0||!mon?.id) return;
@@ -8231,6 +8331,7 @@ const developerActions={
   gold:['金幣 +50,000','Gold +50,000'],
   tickets:['扭蛋券 ×100','Gacha Tickets ×100'],
   incubators:['特殊孵蛋器 ×50','Special Incubators ×50'],
+  lab200:['試驗 · 全國冒險 200 關','Test · 200-Stage National Run'],
   stage:['測試關卡對戰','Test a Battle Stage'],
   promotion:['宣傳用測試關卡','Promotional Battle Test']
 };
@@ -8263,6 +8364,7 @@ let developerBusy=false;
 $('developerActions').onclick=async event=>{
   const action=event.target.closest('[data-dev-action]')?.dataset.devAction;
   if(!action||!$('developerTools').open||developerBusy) return;
+  if(action==='lab200'){lab200.open();return;}
   if(action==='promotion'){openPromotionChampions();return;}
   if(action==='stage'){
     $('developerTools').close();
@@ -8718,6 +8820,7 @@ updateMobileFullscreenButtons();
 applySettings();
 startKantoMusic();
 function screen(id){
+  if(id==='menu')lab200.leave();
   if(id!=='battleScreen'){
     globalThis.pokemonAbilityFeedback?.clear();
     $('tutorialHint').hidden=true;
@@ -8748,9 +8851,48 @@ function displayMove(name){
 }
 const gachaLegendary=[...legendaryIds,...johtoLegendaryIds,...hoennLegendaryIds,...sinnohData.legends,...unovaData.legends,...kalosData.legends];
 const legendarySpeciesIds=new Set(gachaLegendary);
-const featuredLegendaryId=717;
+let featuredLegendaryId=381;
+const featuredDayMs=86400000,featuredZoneMs=8*3600000;
+const featuredLaunchDay=Math.floor((Date.UTC(2026,11,21,16)+featuredZoneMs)/featuredDayMs);
+function dailyFeaturedLegend(now=Date.now()){
+  const pool=[...new Set(legendaryEggPool)].sort((a,b)=>a-b);
+  const day=Math.floor((now+featuredZoneMs)/featuredDayMs);
+  const offset=Math.max(0,day-featuredLaunchDay),round=Math.floor(offset/pool.length);
+  let seed=(round+1)>>>0;
+  for(let i=0;i<16;i++)seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  for(let i=pool.length-1;i>0;i--){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const j=Math.floor(seed/4294967296*(i+1));
+    [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  if(round===0){const i=pool.indexOf(381);if(i>=0)pool.unshift(...pool.splice(i,1));}
+  return {id:pool[offset%pool.length],round,day,next:(day+1)*featuredDayMs-featuredZoneMs,pool:pool.slice()};
+}
+function syncFeaturedLegend(now=Date.now()){
+  const result=dailyFeaturedLegend(now);
+  const changed=featuredLegendaryId!==result.id;
+  featuredLegendaryId=result.id;
+  return {...result,changed};
+}
+function updateFeaturedCountdown(){
+  const status=syncFeaturedLegend();
+  const displayed=$('dailyFeaturedCountdown');
+  if(displayed&&musicScreen==='shop'&&shopTab==='machines'&&!shopBusy&&displayed.dataset.featured!==String(featuredLegendaryId))renderShop();
+  const node=$('dailyFeaturedCountdown');
+  if(!node)return;
+  const total=Math.max(0,Math.ceil((status.next-Date.now())/1000));
+  const time=[Math.floor(total/3600),Math.floor(total%3600/60),total%60].map(n=>String(n).padStart(2,'0')).join(':');
+  node.textContent=musicLabel('刷新倒數 '+time+'（UTC+8）','Resets in '+time+' (UTC+8)');
+  node.title=musicLabel('每天台灣時間 00:00 刷新；同一輪不重複，全部輪完後重新洗牌。','Refreshes daily at 00:00 UTC+8. Every eligible Legendary appears once before the next shuffled cycle.');
+}
+setInterval(()=>{if(musicScreen==='shop')updateFeaturedCountdown()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&musicScreen==='shop')updateFeaturedCountdown()});
+
 const gachaMachines={
-  legendary:{name:['伊裴爾塔爾扭蛋機','Yveltal Machine'],note:['傳說寶可夢蛋中有 25% 是伊裴爾塔爾。','25% of Legendary Eggs contain Yveltal.']},
+  legendary:{
+    get name(){return [speciesById(featuredLegendaryId).name+'扭蛋機',englishNames.pokemon[featuredLegendaryId]+' Machine']},
+    get note(){return ['傳說寶可夢蛋中有 25% 是'+speciesById(featuredLegendaryId).name+'。','25% of Legendary Eggs contain '+englishNames.pokemon[featuredLegendaryId]+'.']}
+  },
   shiny:{name:['色違扭蛋機','Shiny Machine'],note:['所有蛋的色違機率提升至 5%。','All Eggs have a 5% Shiny chance.']},
   hidden:{name:['隱藏特性扭蛋機','Hidden Ability Machine'],note:['所有蛋皆提高隱藏特性出現率：有隱藏特性時，其抽選機率為 25%。','All Eggs receive the boosted 25% Hidden Ability roll when eligible.']}
 };
@@ -8772,10 +8914,11 @@ function eggCategory(egg){
 function eggTarget(egg){return eggCategories[eggCategory(egg)].target;}
 let regularEggPool;
 function drawGachaEgg(machine,guaranteed=false,forcedCategory=null){
+  syncFeaturedLegend();
   const roll=guaranteed?0:forcedCategory===0?.5:forcedCategory===1?.03+Math.random()*.09:forcedCategory===2?0:Math.random();
   let id;
   if(roll<.03){
-    id=machine==='legendary'?(Math.random()<.25?featuredLegendaryId:pick(nonFeaturedLegends)):pick(legendaryEggPool);
+    id=machine==='legendary'?(Math.random()<.25?featuredLegendaryId:pick(legendaryEggPool.filter(id=>id!==featuredLegendaryId))):pick(legendaryEggPool);
   }else if(roll<.12){
     // The first 70% of the 9% Rare interval selects a pseudo-legendary.
     id=pick(roll<.093?pseudoLegendaryFamilies:mythicalEggSpecies);
@@ -9004,6 +9147,7 @@ let eggFilter='all';
 let eggSort='rarity';
 let shopNotice='';
 function renderShop(message=shopNotice){
+  syncFeaturedLegend();
   shopNotice=message;
   const wallet=ensureShopWallet(readWallet());
   const tickets=shopTicketCount(wallet);
@@ -9027,6 +9171,7 @@ function renderShop(message=shopNotice){
   if(shopTab==='machines') renderShopMachines(wallet,tickets);
   else renderShopEggs(wallet);
   if(musicScreen!=='shop') screen('shop');
+  updateFeaturedCountdown();
 }
 function renderShopMachines(wallet,tickets){
   const machine=gachaMachines[selectedMachine];
@@ -9035,7 +9180,7 @@ function renderShopMachines(wallet,tickets){
     '<button type="button" class="machine-choice" data-select-machine="'+id+'" aria-pressed="'+(id===selectedMachine)+'" '+(shopBusy?'disabled':'')+'><img src="'+machineDisplay(id)+'" alt=""><span>'+musicLabel(...entry.name)+
     '<small>'+musicLabel('保底 ','Pity ')+gachaPityCount(wallet,id)+' / '+gachaPityLimit+'</small></span></button>').join('');
   const actions=[1,10,50].map(n=>'<button type="button" data-draw="'+n+'" '+(shopBusy||tickets<n?'disabled':'')+'>'+musicLabel('抽 '+n+' 次','Draw '+n)+'</button>').join('');
-  $('shopMachines').innerHTML='<div class="machine-list">'+list+'</div><article class="machine-detail"><div class="machine-feature"><img src="'+machineDisplay(selectedMachine)+'" alt=""><div><h2>'+musicLabel(...machine.name)+'</h2><p>'+musicLabel(...machine.note)+'</p><p>'+musicLabel('一般 88% · 珍稀 9% · 傳說 3%','Regular 88% · Rare 9% · Legendary 3%')+'</p></div></div>'+
+  $('shopMachines').innerHTML='<div class="machine-list">'+list+'</div><article class="machine-detail"><div class="machine-feature"><img src="'+machineDisplay(selectedMachine)+'" alt=""><div><h2>'+musicLabel(...machine.name)+'</h2><p>'+musicLabel(...machine.note)+'</p>'+(selectedMachine==='legendary'?'<p id="dailyFeaturedCountdown" data-featured="'+featuredLegendaryId+'"></p>':'')+'<p>'+musicLabel('一般 88% · 珍稀 9% · 傳說 3%','Regular 88% · Rare 9% · Legendary 3%')+'</p></div></div>'+
     '<section class="machine-pity"><header><strong>'+musicLabel('連續未抽中傳說蛋','Consecutive draws without a Legendary Egg')+'</strong><b>'+count+' / '+gachaPityLimit+'</b></header><progress value="'+count+'" max="'+gachaPityLimit+'"></progress><small>'+
     musicLabel('再 '+(gachaPityLimit-count)+' 抽都未中，即額外獲得 1 顆傳說蛋。各機台獨立計算。','Get 1 bonus Legendary Egg after '+(gachaPityLimit-count)+' more draws without one. Counters are separate.')+'</small></section><div class="shop-actions">'+actions+'</div></article>';
 }
@@ -9178,7 +9323,7 @@ const dexCardTypeIcons=new Map(typeAtlas.map((type,index)=>[type,
 ]));
 function card(mon,group,selected=false,locked=false,seen=false,caught=false){
   if(mon.previewOnly){selected=false;locked=true;seen=seen||profile.seen.includes(mon.id);caught=false;}
-  const number=String(mon.id).padStart(3,'0');
+  const number=String(mon.paldea?mon.baseDex:mon.id).padStart(3,'0');
   const hidden=locked&&!seen&&!caught;
   const caughtLabel=musicLabel('已捕捉','Caught');
   const badge=caught?'<img class="dex-caught-ball" src="'+ownershipBalls.unlocked+'" alt="'+caughtLabel+'" title="'+caughtLabel+'">':'';
@@ -9258,8 +9403,8 @@ function renderSetup(){
       const seen=new Set(profile.seen);
       const caught=caughtFamilyIds();
       const lower=dexRegionEnds[dexRegion-1]??0,upper=dexRegionEnds[dexRegion];
-      const regional=(globalThis.paldeaPreviewRules?.dexEntries(dexRegion,ownedDexOnly)??(dexRegion>=7&&!ownedDexOnly?futureDexSpecies:species)).filter(mon=>![800,2658].includes(mon.id)&&(ownedDexOnly?unlocked.has(mon.id)&&baseSpeciesId(mon.id)===mon.id:globalThis.paldeaPreviewRules?globalThis.paldeaPreviewRules.inRegion(mon,dexRegion):dexRegion===6?Boolean(mon.alola)&&mon.id!==2658:mon.id>lower&&mon.id<=upper)&&matchesDexTypes(mon,teamDexTypes)&&(!setupFavoritesOnly||profile.favorites.includes(mon.id)));
-      teamCards.innerHTML=regional.length?regional.sort((a,b)=>a.id-b.id).map(mon=>card(mon,'member',selectedTeam.includes(mon.id),!promotionDraft&&(baseSpeciesId(mon.id)!==mon.id||!unlocked.has(mon.id)),seen.has(mon.id),caught.has(baseSpeciesId(mon.id)))).join(''):'<p class="empty-region">'+musicLabel('沒有符合條件的寶可夢。','No matching Pokémon.')+'</p>';
+      const regional=(globalThis.paldeaPreviewRules?.dexEntries(dexRegion,ownedDexOnly)??(dexRegion>=7&&!ownedDexOnly?futureDexSpecies:species)).filter(mon=>![800,2658].includes(mon.id)&&(ownedDexOnly?unlocked.has(mon.id)&&baseSpeciesId(mon.id)===mon.id:globalThis.paldeaPreviewRules?globalThis.paldeaPreviewRules.inRegion(mon,dexRegion):dexRegion===6?Boolean(mon.alola)&&mon.id!==2658:mon.id>lower&&mon.id<=upper)&&matchesDexTypes(teamForms.catalog(mon),teamDexTypes)&&(!setupFavoritesOnly||profile.favorites.includes(mon.id)));
+      teamCards.innerHTML=regional.length?regional.sort((a,b)=>a.id-b.id).map(mon=>card(teamForms.catalog(mon),'member',selectedTeam.includes(mon.id),!promotionDraft&&(baseSpeciesId(mon.id)!==mon.id||!unlocked.has(mon.id)),seen.has(mon.id),caught.has(baseSpeciesId(mon.id)))).join(''):'<p class="empty-region">'+musicLabel('沒有符合條件的寶可夢。','No matching Pokémon.')+'</p>';
       teamCards.dataset.unlocked=key;
       teamCards.scrollTop=scroll;
       observeDexArtwork(teamCards);
@@ -9282,7 +9427,7 @@ function renderSetup(){
     const mon=speciesById(selectedTeam[i]);
     if(!mon) return '<span class="selection-slot" title="空位"></span>';
     const shiny=setupIsShiny(mon.id,i);
-    const art='<img src="'+sprite({...mon,shiny})+'" alt="'+mon.name+'">';
+    const art='<img src="'+sprite(teamForms.preview(mon,globalThis.alolaRules?.setupTraits(i,mon.id)??selectedTraits.get(mon.id),shiny))+'" alt="'+mon.name+'">';
     if(mode==='trial') return '<span class="selection-slot" title="'+mon.name+'">'+art+'</span>';
     return '<button type="button" class="selection-slot shiny-option" data-configure="'+mon.id+'" data-individual-slot="'+i+'" aria-pressed="'+(globalThis.alolaRules?alolaRules.setupFocus(i):focused===mon.id)+'" aria-label="'+musicLabel('選擇 ','Select ')+mon.name+'">'+art+(shiny?'<span aria-hidden="true">★</span>':'')+'</button>';
   }).join('')+'</span>');
@@ -9607,7 +9752,8 @@ function openSetup(nextMode,promotion=null){
       if(pref.shiny&&profile.shinyUnlocked.includes(id)) selectedShiny.add(id);
       const natureId=known?.natures?.includes(pref.natureId)?pref.natureId:undefined;
       const abilitySlot=!isSpeciesAbilityChoice(id,pref.abilitySlot)?signatureAbilities.get(id):unlockedSpeciesAbilities(id).includes(pref.abilitySlot)?pref.abilitySlot:undefined;
-      if(natureId||abilitySlot||pref.abilityCustomized) selectedTraits.set(id,{natureId,abilitySlot,abilityCustomized:pref.abilityCustomized});
+      const setupForm=teamForms.valid(id,pref.setupForm);
+      if(natureId||abilitySlot||pref.abilityCustomized||setupForm) selectedTraits.set(id,{natureId,abilitySlot,abilityCustomized:pref.abilityCustomized,...(setupForm?{setupForm}:{})});
     }
   }
   for(const [id,signature] of signatureAbilities){
@@ -9849,7 +9995,7 @@ async function showTrainerVictory(run,lines){
   }
 }
 async function openFormalTrainerIntro(run){
-  if(!run.tutorial&&run.stage===100){
+  if(!run.tutorial&&lab200.champion(run)){
     const blackout=$('championBlackout');
     blackout.hidden=false;
     musicPlayer?.pause();
@@ -9950,6 +10096,7 @@ async function animateWildEntrance(run){
   const portrait=enemy.querySelector('.portrait');
   delete run.wildEntrancePending;
   enemy.classList.remove('pre-intro');
+  p9Sig.reveal(run);
   portrait.classList.add('wild-entering');
   try{
     await wait(reducedMotion.matches?180:560);
@@ -9968,16 +10115,18 @@ async function openBattleStage(entering=false,playerEnters=entering){
   prepareHitSounds();
   for(const [animation] of Object.values(statusFeedback)) globalThis.pokerogueArt?.preload('common-'+animation);
   prepareSpecialStageMusic(state);
-  if(!state.tutorial&&state.stage===100) prepareChampionTeam(state);
+  if(!state.tutorial&&state.stage===lab200.cap(state)) prepareChampionTeam(state);
   if(!state.tutorial) prepareVictoryMusic(state);
   if(state.tutorial||!(state.reelsCustomized||state.reelsPhysical)) preloadReelGroups(state.reels,!state.tutorial);
   const openingMoves=new Set([...state.team[state.active].moves,...state.enemy.moves]);
   for(const name of openingMoves) globalThis.pokerogueArt?.preload(skillDetails[name]?.id);
   if(entering){activateAbility(state,state.team[state.active],state.enemy);activateAbility(state,state.enemy,state.team[state.active]);}
   if(state.introSeen) recordSeen(state.enemy.id);
-  const checkpoint=entering&&mode==='formal'&&state.stage>=11&&state.stage<=91&&state.stage%10===1;
+  const checkpoint=entering&&mode==='formal'&&state.stage>=11&&state.stage<=lab200.cap(state)-9&&state.stage%10===1;
+  // Take the checkpoint after both sides have applied their entry effects.
+  if(checkpoint&&!playerEnters) autoSave(state);
   if(entering&&playerEnters&&!state.trainer&&!checkpoint) playPokemonCry(state.team[state.active]);
-  if(state.stage!==100||!state.trainer||state.introSeen||state.won||state.result) syncKantoMusic(!state.introSeen&&!state.won&&!state.result);
+  if(!lab200.champion(state)||!state.trainer||state.introSeen||state.won||state.result) syncKantoMusic(!state.introSeen&&!state.won&&!state.result);
   if(state.introSeen||state.won||state.result){
     if(entering&&!state.trainer&&!state.result) state.wildEntrancePending=true;
     render();
@@ -10023,10 +10172,10 @@ async function openBattleStage(entering=false,playerEnters=entering){
     const legendary=run.kind==='神獸';
     const shiny=run.enemy.shiny;
     const totem=Boolean(run.alolaTotem);
-    const label=totem?musicLabel('超極巨化霸主','Gigantamax Totem'):legendary?(shiny?musicLabel('色違神獸','Shiny Legendary'):musicLabel('神獸','Legendary')):shiny?musicLabel('色違寶可夢','Shiny Pokémon'):musicLabel('野生寶可夢','Wild Pokémon');
+    const label=run.adventure?.lab200&&run.labKind!=='wild'?lab200.label(run.stage,run.labKind):totem?musicLabel('超極巨化霸主','Gigantamax Totem'):legendary?(shiny?musicLabel('色違神獸','Shiny Legendary'):musicLabel('神獸','Legendary')):shiny?musicLabel('色違寶可夢','Shiny Pokémon'):musicLabel('野生寶可夢','Wild Pokémon');
     $('trainerIntroTitle').textContent=musicLabel('第 '+run.stage+' 關','Stage '+run.stage)+' · '+label;
     const name=displayPokemon(run.enemy);
-    $('trainerIntroText').textContent=totem?musicLabel('霸主寶可夢'+name+'出現了！','Totem Pokémon '+name+' appeared!'):musicLabel('野生的'+(shiny?'色違':'')+name+'出現了！','A wild '+(shiny?'shiny ':'')+name+' appeared!');
+    $('trainerIntroText').textContent=run.adventure?.lab200&&run.labKind!=='wild'&&!totem?musicLabel(name+'出現了！',name+' appeared!'):totem?musicLabel('霸主寶可夢'+name+'出現了！','Totem Pokémon '+name+' appeared!'):musicLabel('野生的'+(shiny?'色違':'')+name+'出現了！','A wild '+(shiny?'shiny ':'')+name+' appeared!');
   }
   dialog.oncancel=event=>event.preventDefault();
   dialog.showModal();
@@ -10048,7 +10197,7 @@ function recordGameAnalytics(name,run){
 function startBattle(region='national'){
   if(region!=='national'&&!nationalRegions.includes(region))return;
   if($('setup').hidden||rolling||selectedTypes.length!==2) return;
-  state=fresh(1,undefined,undefined,undefined,mode==='trial',region);
+  if(lab200.draft){if(!lab200.valid())return;state=lab200.start();}else state=fresh(1,undefined,undefined,undefined,mode==='trial',region);
   recordGameAnalytics('game_start',state);
   screen('battleScreen');
   openBattleStage(true);
@@ -10063,7 +10212,7 @@ function renderWheelPicker(){
   $('wheelPickerHelp').textContent=musicLabel('選擇 2 種屬性，組成本局的輪盤圖案','Choose 2 types for this run’s reel symbols');
   $('wheelPickerCount').textContent=musicLabel('已選擇 ','Selected ')+wheelDraft.length+' / 2';
   $('wheelPickerBack').textContent=musicLabel('返回組隊','Back to Team');
-  $('wheelPickerConfirm').textContent=tutorial?musicLabel('開始教學 ▶','Start Tutorial ▶'):musicLabel('下一步：選擇地區 ▶','Next: Choose Region ▶');
+  $('wheelPickerConfirm').textContent=lab200.draft?musicLabel('開始試驗','Start Test'):tutorial?musicLabel('開始教學 ▶','Start Tutorial ▶'):musicLabel('下一步：選擇地區 ▶','Next: Choose Region ▶');
   $('wheelTutorialHelp').hidden=!tutorial;
   $('wheelTutorialHelp').innerHTML=musicLabel('教學請選擇 ','For this tutorial, select ')+typeIcon('火')+musicLabel('火','Fire')+' '+typeIcon('水')+musicLabel('水','Water');
   const root=$('wheelPickerTypes');
@@ -10077,7 +10226,7 @@ function closeWheelPicker(){$('wheelPicker').close();$('startBattle').focus({pre
 $('wheelPickerBack').onclick=closeWheelPicker;
 $('wheelPicker').oncancel=event=>{event.preventDefault();closeWheelPicker();};
 $('wheelPickerTypes').onclick=event=>{const button=event.target.closest('[data-wheel-type]');if(!button||button.disabled)return;const type=button.dataset.wheelType;if(wheelDraft.includes(type))wheelDraft=wheelDraft.filter(t=>t!==type);else if(wheelDraft.length<2)wheelDraft.push(type);renderWheelPicker();};
-$('wheelPickerConfirm').onclick=()=>{if(wheelConfirming||wheelDraft.length!==2||!selectedTeam.length)return;wheelConfirming=true;$('wheelPickerConfirm').disabled=true;selectedTypes=wheelDraft.slice();$('wheelPicker').close();if(mode==='trial')startBattle();else openAdventureRegions();};
+$('wheelPickerConfirm').onclick=()=>{if(wheelConfirming||wheelDraft.length!==2||!selectedTeam.length)return;wheelConfirming=true;$('wheelPickerConfirm').disabled=true;selectedTypes=wheelDraft.slice();$('wheelPicker').close();if(lab200.draft||mode==='trial')startBattle();else openAdventureRegions();};
 $('wheelPickerTypes').onkeydown=event=>{const button=event.target.closest('[data-wheel-type]');if(!button||!event.key.startsWith('Arrow'))return;event.preventDefault();const buttons=[...$('wheelPickerTypes').querySelectorAll('button')],columns=getComputedStyle($('wheelPickerTypes')).gridTemplateColumns.split(' ').length,step={ArrowRight:1,ArrowLeft:-1,ArrowDown:columns,ArrowUp:-columns}[event.key];if(!step)return;let index=buttons.indexOf(button);for(let n=0;n<buttons.length;n++){const next=index+step;if(event.key==='ArrowDown'&&next>=buttons.length){($('wheelPickerConfirm').disabled?$('wheelPickerBack'):$('wheelPickerConfirm')).focus();return;}if(event.key==='ArrowUp'&&next<0){$('wheelPickerBack').focus();return;}index=(next+buttons.length)%buttons.length;if(!buttons[index].disabled){buttons[index].focus();break;}}};
 $('wheelPicker').onkeydown=event=>{if(event.defaultPrevented||!event.key.startsWith('Arrow')||!event.target.closest('footer'))return;event.preventDefault();if(['ArrowLeft','ArrowRight'].includes(event.key)){const other=event.target.id==='wheelPickerBack'?$('wheelPickerConfirm'):$('wheelPickerBack');if(!other.disabled)other.focus();}else{const nodes=[...$('wheelPickerTypes').querySelectorAll('button:not(:disabled)')];(event.key==='ArrowUp'?nodes.at(-1):nodes[0])?.focus();}};
 $('regionBack').type='button';
@@ -10362,6 +10511,7 @@ function renderSettlementContents(run){
 async function openSettlement(run){
   if(shownSettlements.has(run)) return;
   shownSettlements.add(run);
+  if(!run.won){p9Sig.clear(run);p9Sig.reset(run);}
   recordGameAnalytics('game_end',run);
   if(run.finished){
     rolling=true;
@@ -10376,6 +10526,7 @@ async function openSettlement(run){
   const totalCoins=run.coins+200*(run.items['amulet-coin']??0);
   $('settlementGold').textContent=musicLabel('本局獲得 '+totalCoins+' 金幣 · 結算中…','Earned '+totalCoins+' gold · Settling…');
   const controls=$('settlementScreen').querySelectorAll('.settlement-actions button');
+  if(run.adventure?.lab200)$('settlementStage').textContent=lab200.result(run);
   if(run.testStartStage){
     $('settlementGold').textContent=musicLabel('測試關卡 · 未計入正式進度','Test run · No progress recorded');
     screen('settlementScreen');
@@ -10414,6 +10565,7 @@ async function openSettlement(run){
   $('playAgain').focus({preventScroll:true});
 }
 $('playAgain').onclick=()=>{
+  if(state.adventure?.lab200)return lab200.restart();
   if(!state.testStartStage){openSetup('formal');return;}
   state=state.promotionConfig?createPromotionRun(state.promotionConfig):createDeveloperRun(state.testStartStage);
   screen('battleScreen');
@@ -10676,7 +10828,7 @@ function randomBerry(run,side){
   return available.length?pick(available):null;
 }
 function eatBattleBerry(run,mon,side,berry,owner=side){
-  if(owner==='player') consumeItem(run,berry);
+  if(mon.p9Auto&&activeAbility(mon)===10291)abilityNotice(run,mon);else if(owner==='player') consumeItem(run,berry);
   else consumeEnemyItem(run,berry);
   queueBerryAnimation(run,mon,berry);
   if(activeAbility(mon)===167){if(mon.left<mon.hp&&!mon.healBlocked)abilityNotice(run,mon,167);healMon(run,mon,side,Math.max(1,Math.floor(mon.hp/3)));}
@@ -10800,7 +10952,7 @@ function eligibleSignatureDiscs(run){return Object.entries(technicalMachines).fi
 function rewardOptions(s){
   const typesInTeam=new Set(s.team.flatMap(mon=>mon.type));
   const moveTypes=new Set(s.team.flatMap(mon=>mon.moves.map(move=>skillDetails[move]?.type)));
-  const all=Object.keys(rewards).filter(id=>!globalThis.galarEvolutionRules?.exclusiveOffer(s,id)&&id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
+  const all=Object.keys(rewards).filter(id=>!id.startsWith('p9-shard:')&&!globalThis.galarEvolutionRules?.exclusiveOffer(s,id)&&id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
     (!s.tutorial||!isNewReward(id))&&playerCanHoldItem(s,id)&&
     (id!=='super-shard'||s.stage>60)&& (id!=='gold-crown'||s.stage>=80)&& (id!=='hp-up'||s.stage>=20)&&
     (!immediateReward(id)||canApplyItem(s,id))&&
@@ -10830,7 +10982,7 @@ function rewardOptions(s){
     let selection=Math.random()*weight;
     results.push(available.find(id=>(selection-=weights.get(id))<0)??available.at(-1));
   }
-  return results;
+  return paldeaRules.draw(s,results);
 }
 async function chooseReward(s){
   const dialog=$('rewardDialog');
@@ -10848,6 +11000,7 @@ async function chooseReward(s){
     $('rewardTitle').append(badge);
   }
   const choices=$('rewardChoices');
+  choices.style.setProperty('--reward-count',String(options.length));
   const preview=$('rewardPreview');
   const confirm=$('rewardConfirm');
   preview.textContent='';
@@ -10863,7 +11016,12 @@ async function chooseReward(s){
   choices.onpointerdown=event=>{touchSelection=event.pointerType==='touch';};
   function describe(button){
     const item=rewards[options[Number(button.value)]];
-    preview.textContent=item?item.name+' · '+tiers[item.tier]+' · '+item.description:'';
+    if(!item){preview.replaceChildren();return;}
+    const label=document.createElement('strong');
+    label.className='reward-label';
+    label.style.setProperty('--rarity',rarityColors[item.tier]);
+    label.textContent=item.name+' · '+tiers[item.tier];
+    preview.replaceChildren(label,' · '+item.description);
   }
   choices.onpointerover=event=>{
     const button=event.target.closest('.reward-drop');
@@ -10881,6 +11039,7 @@ async function chooseReward(s){
       return;
     }
     pending=button.value;
+    button.focus({preventScroll:true});
     describe(button);
     confirm.hidden=false;
     for(const item of choices.querySelectorAll('.reward-drop')) item.setAttribute('aria-pressed',String(item===button));
@@ -10928,7 +11087,7 @@ function canApplyItem(run,id){
   if(id.startsWith('reel-stone:')) return Object.hasOwn(types,id.slice(11));
   if(id==='eject-button') return removableReelCount(run)>0;
   if(id==='color-screw') return true;
-  if(id==='rare-candy')return run.team.some(mon=>mon.level<(mode==='formal'?100:trialLevelCap));
+  if(id==='rare-candy')return run.team.some(mon=>mon.level<(mode==='formal'?lab200.cap(run):trialLevelCap));
   if(id==='super-shard')return run.reels.flat().filter(type=>Object.hasOwn(types,type)).length>=5;
   if(reelTools.has(id)) return run.reels.some(reel=>reel.some(type=>Object.hasOwn(types,type)));
   if(id==='memory-mushroom'||technicalMachines[id]) return run.team.some(mon=>teachableMoves(mon,id).length);
@@ -10975,7 +11134,7 @@ function useItem(run,id,index,fromReward=false){
 function itemPrompt(title,buttons){
   const dialog=$('useItemDialog');
   $('useItemTitle').textContent=title;
-  $('useItemChoices').innerHTML=buttons+'<button value="cancel" autofocus>取消</button>';
+  $('useItemChoices').innerHTML=buttons+'<button value="cancel" autofocus>'+musicLabel('取消','Cancel')+'</button>';
   dialog.returnValue='cancel';
   return new Promise(resolve=>{
     dialog.onclose=()=>resolve(dialog.returnValue);
@@ -11094,7 +11253,7 @@ async function chooseItemPartyTarget(run,title,eligible,entryStatus,id){
 }
 async function useTeachingItem(run,id){
   const machine=technicalMachines[id];
-  const compatibility=machine?mon=>mon.moves.includes(machine.name)?'known':machine.species.has(mon.id)?'learn':'blocked':null;
+  const compatibility=machine?mon=>mon.moves.includes(machine.name)?'known':teachableMoves(mon,id).length?'learn':'blocked':null;
   const index=await chooseItemPartyTarget(run,'選擇'+itemCatalog[id].name+'的使用對象',mon=>teachableMoves(mon,id).length>0,compatibility,id);
   if(index<0) return false;
   const mon=run.team[index],options=teachableMoves(mon,id);
@@ -11128,7 +11287,7 @@ async function applyUsableItem(run,id,fromReward=false){
     commitReels(run,reels);
     run.log.unshift(musicLabel('超級碎片將隨機 5 個屬性圖案轉為萬能。','Super Shard converted 5 random type symbols into Wild symbols.'));
   }else if(id==='rare-candy'){
-    for(const mon of run.team)if(mon.level<(mode==='formal'?100:trialLevelCap))await levelUp(mon,mon.level+1,run);
+    for(const mon of run.team)if(mon.level<(mode==='formal'?lab200.cap(run):trialLevelCap))await levelUp(mon,mon.level+1,run);
   }else if(reelTools.has(id)){
     if(!await useReelTool(run,id)) return false;
   }else if(id==='memory-mushroom'||technicalMachines[id]){
@@ -11178,6 +11337,8 @@ function migrateRun(run){
   if(!Array.isArray(run.team)||run.team.some(mon=>!speciesById(mon.id)))throw new RangeError('This save contains an unimplemented Pokémon.');
   if(!run.evolutionItemRules){if(run.items?.['up-grade']){run.items['memory-mushroom']=(run.items['memory-mushroom']??0)+run.items['up-grade'];delete run.items['up-grade'];}run.evolutionItemRules=1;}
   delete run.megaInProgress;
+  // A restored victory cannot resume the old reward dialog. Keep the recorded reward.
+  if(run.won) delete run.rewardPending;
   capEnemyRecoveryItems(run);
   run.items??={};run.used??={};
   run.log??=[];
@@ -11186,12 +11347,13 @@ function migrateRun(run){
   run.counterSpins??=itemCount(run,'quick-claw')?run.spins%6:0;
   if(!run.runId){
     run.runId=legacyRunId(run);
-    run.legacyChampionAwarded=Boolean(run.stage>=100&&run.won);
+    run.legacyChampionAwarded=Boolean(run.stage>=lab200.cap(run)&&run.won);
   }
   if(!run.balls||typeof run.balls!=='object') run.balls={poke:5,great:0,ultra:0,master:0};
   if(mode==='formal'){
     run.rivalStarter??=pick([7,4,1]);
     run.adventure??={...legacyAdventure};
+    if(run.adventure.lab200&&!lab200.schedule.get(run.stage)?.sourceStage)run.trainer=null;
     run.trainer??=regionalTrainer(run.stage,run.rivalStarter,run.adventure);
     if(!run.foes&&run.trainer&&!run.won){
       run.foes=run.trainer[4].map(id=>run.enemy.id===id?run.enemy:battleMon(id,run.enemy.level));
@@ -11203,7 +11365,7 @@ function migrateRun(run){
     run.usedWildTypes=[...new Set([...(Array.isArray(run.usedWildTypes)?run.usedWildTypes:[]),run.phaseType].filter(type=>Object.hasOwn(types,type)))];
     run.redEncountered=Boolean(run.redEncountered||run.trainer?.[0]===redEncounterKind);
     run.kind??=run.trainer?.[0]??(run.stage===90?'神獸':'');
-    if(run.stage>=100&&run.won) run.finished=true;
+    if(run.stage>=lab200.cap(run)&&run.won) run.finished=true;
   }
   run.foes??=[run.enemy];
   if(!run.foes[run.foeIndex]) run.foeIndex=0;
@@ -11226,12 +11388,18 @@ function migrateRun(run){
     if(run.kind&&!run.enemyItems&&run.foes.includes(p)&&p.heldItem===undefined&&!p.borrowedItem) equipEnemy(p);
     p.natureId??=1;
     p.abilityId=normalizeSpeciesAbility(p.id,p.abilityId??speciesAbilities[p.id]?.common[0]);
-    if(!p.temporaryMoveType) p.type=mon.type;
-    p.base=mon.base;p.evol=mon.evol;p.yield=mon.yield;p.growth=mon.growth;
+    const savedForm=p.galarPermanentForm??p.galarForm;
+    const form=savedForm!=null&&!p.megaKey&&!p.gmaxKey
+      ? globalThis.galarData?.forms?.[p.id]?.find(f=>f.key===savedForm) : null;
+    if(!p.temporaryMoveType&&!p.p9Tera&&!p.p9Type&&!p.galarOriginalType&&!p.alolaOriginalType)
+      p.type=form?form.type.slice():mon.type;
+    p.base=form?form.base.slice():mon.base;
+    p.evol=mon.evol;p.yield=mon.yield;p.growth=mon.growth;
     if(p.megaKey){const form=kalosData.mega.find(form=>form.key===p.megaKey&&form.id===p.id);if(form){p.base=form.base.slice();p.type=form.type.slice();p.abilityId=form.ability;p.evol=[];}}
     if(p.id===718){const milestone=run.stage>=50?2:run.stage>=10?1:0;const rank=p.abilityId===305?Math.max(p.zygardeRank??0,milestone):p.zygardeRank??milestone;applyZygardeForm(p,rank,run);}
     p.stages??=neutralStages();
     while(p.stages.length<8) p.stages.push(0);
+    paldeaRegion.restoreForm(p,run);
     p.moves=(p.moves??[]).filter(name=>skillDetails[name]);
     if(!p.moves.length) p.moves=battleMon(p.id,p.level).moves;
   }
@@ -11361,6 +11529,7 @@ $('lowerContent').onclick=event=>{
   }
 };
 function trainerStage(run){
+  if(run.adventure?.lab200)return run.trainer?.[0]||(run.labLocked?lab200.label(run.stage,run.labKind):'');
   return mode==='formal'?(run.trainer?.[0]||regionalTrainer(run.stage,run.rivalStarter,run.adventure??legacyAdventure)?.[0]||''):'';
 }
 function captureShakeThreshold(mon,id='poke'){
@@ -11445,7 +11614,7 @@ async function acceptCapture(s){
   leaveAbility(s.enemy,false);
   const mon={...s.enemy,ivs:individualValues.normalize(s.enemy.ivs),moves:s.enemy.moves.slice(),stages:neutralStages(),seeded:false,burned:false,status:null,confusion:0};
   const ivUpdate=individualValues.comparison(mon);
-  delete mon.enemyHpBoost;
+  delete mon.enemyHpBoost;delete mon.lab200;
   delete mon.bossShieldLayers;
   if(mon.enemyBoosterCount) delete mon.enemyBoosterCount;
   if(mode==='formal'||s.stage>=10) setBattleLevel(mon,mon.level,s);
@@ -11524,12 +11693,13 @@ function readRun(slot){
 function writeRun(slot,run){
   if(run.testStartStage) return false;
   try{
-    slotAccount.setItem(savePrefix+slot,JSON.stringify({version:1,mode,types:selectedTypes,run}));
+    slotAccount.setItem(savePrefix+slot,JSON.stringify({version:1,mode,types:selectedTypes,run:p9Sig.snapshot(run)}));
     return true;
   }catch{return false;}
 }
 function autoSave(run){
-  if(run.testStartStage) return;
+  // finishStage commits the reward after the last selection or target dialog closes.
+  if(run.testStartStage||run.rewardPending) return;
   if(!writeRun('auto',run)) run.log.unshift('AUTO 存檔失敗，請檢查瀏覽器的儲存權限。');
 }
 let savePage='';
@@ -11668,10 +11838,10 @@ $('saveBody').onclick=async event=>{
 const kalosVillainPools={"rocket":{"pool":[13,19,23,27,41,43,74,79,88,109,56,58,81,95,100,102,104,108,128,198,129,63,92,123,137,138,140,239,240,147,246],"admins":[{"key":"ARCHER","name":"阿波羅","art":"archer","ids":[101,126,229]},{"key":"ARIANA","name":"雅典娜","art":"ariana","ids":[45,430,24]},{"key":"PROTON","name":"蘭斯","art":"proton","ids":[89,466,169]},{"key":"PETREL","name":"拉姆達","art":"petrel","ids":[20,110]}]},"aqua":{"pool":[72,211,223,263,261,270,278,339,341,116,170,194,298,336,318,320,366,363,458,535,690,349],"admins":[{"key":"MATT","name":"潮","art":"matt","ids":[184,367,319]},{"key":"SHELLY","name":"泉","art":"shelly","ids":[342,368,319]}]},"magma":{"pool":[50,109,218,261,263,324,343,231,240,335,322,338,631,328,345,347,111,304],"admins":[{"key":"TABITHA","name":"火村","art":"tabitha","ids":[324,330,323]},{"key":"COURTNEY","name":"火雁","art":"courtney","ids":[38,344,323]}]},"sinnoh":{"pool":[265,403,412,425,431,434,436,453,455,41,108,111,114,193,207,422,451,215,216,239,240,220,355,442,479],"admins":[{"key":"MARS","name":"夥星","art":"mars","ids":[469,437,432]},{"key":"JUPITER","name":"歲星","art":"jupiter","ids":[465,437,435]},{"key":"SATURN","name":"鎮星","art":"saturn","ids":[65,437,454]}]},"unova":{"pool":[504,506,509,527,535,551,559,568,582,532,543,554,590,595,599,613,622,529,570,619,624,626,627,629,632,610,621,633],"admins":[{"key":"ZINZOLIN","name":"維奧","art":"zinzolin","ids":[615,584,461]},{"key":"COLRESS","name":"阿克羅瑪","art":"colress","ids":[462,606,601]}]},"kalos":{"pool":[41,261,316,453,509,590,559,659,661,664,674,677,694,686,228,309,302,451,543,667,688,690,692,708,359,607,712,714,704,679,710],"admins":[{"key":"BRYONY","name":"芭菈","art":"bryony","ids":[510,625]},{"key":"ALIANA","name":"阿可碧","art":"aliana","ids":[262,621]},{"key":"CELOSIA","name":"可蕾雅","art":"celosia","ids":[310,452]},{"key":"MABLE","name":"茉蜜姬","art":"mable","ids":[229,461]},{"key":"XEROSIC","name":"庫瑟洛斯奇","art":"xerosic","ids":[169,687]}]},"johto":{"pool":[13,19,23,27,41,43,74,79,88,109,56,58,81,95,100,102,104,108,128,198,129,63,92,123,137,138,140,239,240,147,246],"admins":[{"key":"ARCHER","name":"阿波羅","art":"archer","ids":[101,126,229]},{"key":"ARIANA","name":"雅典娜","art":"ariana","ids":[45,430,24]},{"key":"PROTON","name":"蘭斯","art":"proton","ids":[89,466,169]},{"key":"PETREL","name":"拉姆達","art":"petrel","ids":[20,110]}]}};
 
 function eligibleMegaStones(run){
-  return kalosData.mega.filter(form=>run.team.some(mon=>mon.id===form.id&&!mon.megaKey&&!mon.gmaxKey)).map(form=>'mega:'+form.stone);
+  return kalosData.mega.filter(form=>run.team.some(mon=>mon.id===form.id&&!mon.megaKey&&!mon.gmaxKey&&!mon.p9Tera)).map(form=>'mega:'+form.stone);
 }
 function applyMegaForm(mon,form,run){
-  if(!form||mon.id!==form.id||mon.megaKey) return false;
+  if(!form||mon.id!==form.id||mon.megaKey||mon.p9Tera) return false;
   undoTransform(mon);
   mon.megaKey=form.key;
   mon.base=form.base.slice();
@@ -11701,9 +11871,9 @@ async function useMegaStone(run,id){
   if(!form) return false;
   activeMegaEvolutions.add(run);
   try{
-    const slot=await chooseItemPartyTarget(run,musicLabel('選擇進行 MEGA 進化的寶可夢','Choose a Pokémon to Mega Evolve'),mon=>mon.id===form.id&&!mon.megaKey&&!mon.gmaxKey);
+    const slot=await chooseItemPartyTarget(run,musicLabel('選擇進行 MEGA 進化的寶可夢','Choose a Pokémon to Mega Evolve'),mon=>mon.id===form.id&&!mon.megaKey&&!mon.gmaxKey&&!mon.p9Tera);
     const mon=run.team[slot];
-    if(!mon||mon.id!==form.id||mon.megaKey) return false;
+    if(!mon||mon.id!==form.id||mon.megaKey||mon.p9Tera) return false;
     const next={...mon,megaKey:form.key,type:form.type,base:form.base,name:'MEGA'+speciesById(mon.id).name+(form.key.endsWith('-x')?'X':form.key.endsWith('-y')?'Y':'')};
     await showEvolution(mon,next);
     if(!applyMegaForm(mon,form,run)) return false;
@@ -12193,12 +12363,17 @@ globalThis.installGalarMoves?.();
 globalThis.installGalarEvolution?.();
 globalThis.installGalarWorld?.();
 globalThis.installGalarTrainers?.();
+globalThis.installPaldea();
+globalThis.installPaldeaRegion();
+p9Sig.init();
+globalThis.installPaldeaMedia();
 globalThis.installPaldeaPreview?.();
 globalThis.installIndividualValues?.();
 globalThis.installCaptureIvNotice?.();
 globalThis.installProgressionItems?.();
 globalThis.installBattleInterface?.();
 globalThis.installPartySwitch?.();
+globalThis.installTeamForms();
 globalThis.installSetupShinyDefaults?.();
 globalThis.installReleaseRewards?.();
 globalThis.installGameLocales?.();
@@ -12211,6 +12386,7 @@ globalThis.installUi091MenuTeam?.();
 globalThis.installUi091Pages?.();
 globalThis.installUi091Battle?.();
 globalThis.installUi091InterfaceFixes?.();
+lab200.install();
 globalThis.ui091Ready=Boolean(globalThis.ui091MenuTeam&&globalThis.ui091Pages&&globalThis.ui091Battle&&globalThis.ui091InterfaceFixes);
 refreshReleaseBadge();
 
@@ -12220,30 +12396,38 @@ refreshReleaseBadge();
 <script src="./assets/galar-animations.js?v=20261202-prelaunch-3"></script>
 <script src="./assets/galar-move-animations.js?v=20261202-galar-1"></script>
 <script src="./assets/galar-engine.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/paldea-data.js?v=012bab6794936b"></script>
+<script src="./assets/paldea-media.js?v=42fe9109520758"></script>
+<script src="./assets/paldea-signatures.js?v=1218r2"></script>
+<script src="./assets/paldea-rules.js?v=1218r2"></script>
+<script src="./assets/paldea-species.js?v=37c688d7307f5e"></script>
+<script src="./assets/paldea-region.js?v=20261217-forms-1"></script>
 <script src="./assets/galar-moves.js?v=20261202-galar-1"></script>
 <script src="./assets/galar-world.js?v=20261204-090"></script>
-<script src="./assets/galar-evolution.js?v=20261213-luck-1"></script>
+<script src="./assets/galar-evolution.js?v=20261217-forms-1"></script>
 <script src="./assets/galar-trainer-data.js?v=20261202-galar-1"></script>
 <script src="./assets/galar-trainers.js?v=20261202-galar-1"></script>
 <script src="./assets/paldea-preview-data.js?v=20261202-galar-1"></script>
-<script src="./assets/paldea-preview.js?v=20261202-galar-1"></script>
+<script src="./assets/paldea-preview.js?v=b78400ef0441d0"></script>
 <script src="./assets/alola-effects.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/alola-animations.js?v=20261129-1"></script>
-<script src="./assets/alola-engine.js?v=20261213-luck-1"></script>
+<script src="./assets/paldea-alola.js?v=20261217-forms-1"></script>
 <script src="./assets/progression-items.js?v=20261201-candy-notice-2"></script>
 <script src="./assets/reliable-media.js?v=20261127-media-1"></script>
 <script src="./assets/ability-notices.js?v=20261130-flow-fix-2"></script>
 <script src="./assets/battle-interface.js?v=20261202-items-button-2"></script>
 <script src="./assets/party-switch.js?v=20261202-prelaunch-3"></script>
-<script src="./assets/setup-shiny-defaults.js?v=20261202-prelaunch-3"></script>
+<script src="./assets/team-forms.js?v=20261217-forms-1"></script>
+<script src="./assets/setup-shiny-defaults.js?v=20261217-forms-1"></script>
 <script src="./assets/individual-values.js?v=20261212-092-1"></script>
 <script src="./assets/capture-iv-notice.js?v=20261212-092-1"></script>
 <script src="./assets/release-rewards.js?v=20261212-092-1"></script>
 <script src="./assets/vendor/opencc-full-1.4.2.js"></script>
 <script src="./assets/game-locales.js?v=20261206-language-1"></script>
-<script src="./assets/ui091-menu-team.js?v=20261212-092-1"></script>
-<script src="./assets/ui091-pages.js?v=20261209-ui091-1"></script>
+<script src="./assets/ui091-menu-team.js?v=20261217-forms-1"></script>
+<script src="./assets/ui091-pages.js?v=daily-20261222-1"></script>
 <script src="./assets/ui091-battle.js?v=20261209-ui091-1"></script>
 <script src="./assets/ui091-interface-fixes.js?v=20261209-ui091-fixes-3"></script>
+<link rel="stylesheet" href="./assets/lab200.css?v=2"><script src="./assets/lab-gyms.js?v=3"></script><script src="./assets/lab200.js?v=4"></script>
 <script defer src="./assets/player-account.js?v=20261210-account-recovery-1"></script>
 </html>

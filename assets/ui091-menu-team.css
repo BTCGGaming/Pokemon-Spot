@@ -114,3 +114,44 @@ html[lang=en] #menu.ui091-menu .ui091-menu-grid button{font-size:1.35cqw}html[la
 #setup.ui091-team :is(#setupReorder,#setupRemove,#startBattle){box-sizing:border-box;min-width:0;min-height:0}
 #teamMemberDialog.ui091-detail :is(button,#teamMemberTabs,.ui091-detail-body,.ui091-detail-page,.ui091-moves,.ui091-natures,.ui091-shiny-cards){min-width:0;min-height:0;box-sizing:border-box}
 #teamMemberDialog.ui091-detail #teamMemberTabs button,#teamMemberDialog.ui091-detail :is(.ui091-moves,.ui091-natures,.ui091-shiny-cards)>button{height:100%;max-height:100%}
+
+/* Party detail: separate form and color rows within the existing landscape panel. */
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel {
+  display:grid;grid-template-rows:42px minmax(0,1fr) 42px 136px;gap:8px;min-width:0;
+}
+#teamMemberDialog.ui091-detail .choice-title {
+  min-width:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;line-height:1.1;border:2px solid #666673;background:#33333d;color:#f6f5fb;
+}
+#teamMemberDialog.ui091-detail .choice-title strong{font-size:21px;font-weight:normal}
+#teamMemberDialog.ui091-detail .choice-title span{font-size:17px;color:#eeeef3}
+#teamMemberDialog.ui091-detail .choice-panel :is(.form-choices,.form-colors) {
+  display:grid;grid-template-columns:repeat(var(--choice-cols),minmax(0,1fr));
+  min-height:0;min-width:0;grid-auto-rows:minmax(0,1fr);gap:6px;
+}
+#teamMemberDialog.ui091-detail .choice-panel[data-form-total="9"] .form-choices {grid-template-columns:repeat(10,minmax(0,1fr))}
+#teamMemberDialog.ui091-detail .choice-panel[data-form-total="9"] .form-choices button {grid-column:span 2}
+#teamMemberDialog.ui091-detail .choice-panel[data-form-total="9"] .form-choices button:nth-child(6){grid-column:2/span 2}
+#teamMemberDialog.ui091-detail .choice-panel .form-colors {grid-template-columns:repeat(2,minmax(0,1.8fr)) repeat(6,minmax(0,1fr))}
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel button {
+  min-width:0;min-height:0;max-width:none;width:100%;height:100%;margin:0;padding:5px 2px 7px;
+  position:relative;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;gap:3px;
+  background:#33333d;border:2px solid #696979;box-shadow:inset 0 -3px #282830;
+  font-size:17px;line-height:1.1;color:#fafaff;opacity:1;filter:none;white-space:normal;
+}
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel .form-colors button {grid-template-rows:minmax(0,1fr) auto auto}
+#teamMemberDialog.ui091-detail .choice-panel button img {
+  display:block;width:100%;height:100%;min-height:0;min-width:0;max-width:150px;max-height:140px;
+  object-fit:contain;image-rendering:pixelated
+}
+#teamMemberDialog.ui091-detail .choice-panel button small{font-size:14px;color:#dfdfea}
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel button[aria-pressed=true] {
+  color:white;background:#4c4c5b;border-color:#f3f3fa;box-shadow:inset 0 -4px #ffd572;
+}
+#teamMemberDialog.ui091-detail .choice-panel button[aria-pressed=true] small{color:#ffdf90}
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel button:where(:hover,:focus-visible):not(:disabled){border-color:#ffe2a6;outline:0}
+#teamMemberDialog.ui091-detail #teamMemberDetails .choice-panel button[data-shiny-version=shiny]:disabled[aria-pressed=false] img{opacity:.45;filter:grayscale(1)}
+#teamMemberDialog.ui091-detail .form-reserved {display:grid;place-items:center;border:2px solid #42424b;background:#282830;color:#777784;font-size:20px}
+#teamMemberDialog.ui091-detail .choice-panel[data-form-total="28"] .form-choices {gap:4px}
+#teamMemberDialog.ui091-detail .choice-panel[data-form-total="28"] .form-choices img {width:100%;max-height:70px}
+

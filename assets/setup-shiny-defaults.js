@@ -42,7 +42,7 @@ globalThis.installSetupShinyDefaults = function () {
   renderSetup = function (...args) {
     synchronizeDefaults();
     const nextKey = JSON.stringify([
-      mode,
+      mode, teamForms.signature(),
       profile.shinyUnlocked,
       profile.shinyUnlocked.map(id => [id, preferred(id)])
     ]);
@@ -61,7 +61,7 @@ globalThis.installSetupShinyDefaults = function () {
     const load = image => {
       const id = Number(image.dataset.dexArt), mon = speciesById(id);
       image.removeAttribute('data-dex-art');
-      image.src = sprite({ ...mon, shiny: mode === 'formal' && preferred(id) });
+      image.src = sprite({...teamForms.catalog(mon),shiny:mode==='formal'&&preferred(id)});
     };
     if (typeof IntersectionObserver !== 'function') {
       images.forEach(load);

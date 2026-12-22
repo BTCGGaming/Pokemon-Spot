@@ -81,7 +81,7 @@
     audio.play().catch(() => {});
   }
 
-  async function play(id, { arena, overlay, rear = overlay, between = overlay, source, target, enemy, speed, volume, reduced, cry, fallbackSound, behindBattlers, requireGraphic }) {
+  async function play(id, { paldea = false, arena, overlay, rear = overlay, between = overlay, source, target, enemy, speed, volume, reduced, cry, fallbackSound, behindBattlers, requireGraphic }) {
     const pending = preload(id);
     let timeout;
     const variants = await Promise.race([pending, new Promise(resolve => { timeout = setTimeout(() => resolve(null), 220); })]);
@@ -203,7 +203,7 @@
       }
     }
 
-    let completed = false, frameRequest, deadline;
+    let completed = false, frameRequest, deadline, slowFrame;
     try {
       await new Promise((resolve, reject) => {
         let settled = false;
@@ -211,18 +211,37 @@
           if (settled) return;
           settled = true;
           clearTimeout(deadline);
-          cancelAnimationFrame(frameRequest);
+          clearTimeout(slowFrame);cancelAnimationFrame(frameRequest);
           if (error) reject(error); else resolve();
         };
         deadline = setTimeout(() => finish(), Math.max(1000, Math.min(15000, animation.frames.length * ms + 2000)));
         const start = performance.now();
+        // Only race a timer on Paldea effects. A suspended refresh callback must not silently skip a short move.
+        function requestTick() {
+          frameRequest = requestAnimationFrame(tick);
+          if (paldea) slowFrame = setTimeout(() => {
+            cancelAnimationFrame(frameRequest);
+            tick(performance.now());
+          }, Math.max(48, ms));
+        }
         function tick(now) {
+          if (paldea) clearTimeout(slowFrame);
           if (settled) return;
           try { draw(now); } catch (error) { finish(error); }
         }
         function draw(now) {
           const frame = Math.max(0, Math.floor((now - start) / ms));
-          const visible = Math.min(frame, animation.frames.length - 1);
+          let visible = Math.min(frame, animation.frames.length - 1);
+          // If the very first refresh is already too late, preserve a visible impact for one frame.
+          let hold = false;
+          if (paldea && !painted && !reduced && visible > lastFrame + 1 && frame >= animation.frames.length - 1) {
+            let best = 0, limit = visible;
+            for (let i = lastFrame + 1; i <= limit; i++) {
+              const score = animation.frames[i].reduce((sum, f) =>
+                sum + (f.target === 2 && f.visible !== false ? (f.opacity ?? 255) : 0), 0);
+              if (score > best) { best = score; visible = i; hold = true; }
+            }
+          }
           for (let index = lastFrame + 1; index <= visible; index++) {
             for (const event of events[index] ?? []) {
               if (event.eventType === 'AnimTimedSoundEvent') playSound(event, volume, cry);
@@ -234,14 +253,14 @@
             renderFrame(visible);
             lastFrame = visible;
           }
-          if (frame < animation.frames.length && overlay.isConnected) frameRequest = requestAnimationFrame(tick);
+          if ((hold || frame < animation.frames.length) && overlay.isConnected) requestTick();
           else { completed = true; finish(); }
         }
-        frameRequest = requestAnimationFrame(tick);
+        requestTick();
       });
     } finally {
       clearTimeout(deadline);
-      cancelAnimationFrame(frameRequest);
+      clearTimeout(slowFrame);cancelAnimationFrame(frameRequest);
       for (const ctx of layers.values()) ctx.canvas.remove();
       for (const [sprite] of saved) releaseSpriteStyle(sprite);
     }

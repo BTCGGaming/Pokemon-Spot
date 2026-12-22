@@ -243,3 +243,8 @@
 #shop.ui091-page #shopStatus{color:#f4f3f2}
 
 #shop.ui091-page #shopEggs .egg-art img{position:static;inset:auto;transform:none;display:block;max-height:none;min-height:0;margin:0;align-self:center;justify-self:center}#shop.ui091-page #shopEggs .egg-art{flex:none}
+
+
+/* Daily featured timer shares the description row and the existing card layout. */
+#shop.ui091-page .machine-card{grid-template-rows:3.2cqw 11.2cqw 5.4cqw minmax(0,1fr) 3.3cqw}
+#dailyFeaturedCountdown{display:block;margin-top:.2cqw;color:#ffdf87;font-size:1.05cqw;line-height:1.5;font-variant-numeric:tabular-nums}

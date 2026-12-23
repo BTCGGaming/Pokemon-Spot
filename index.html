@@ -8649,6 +8649,7 @@ const releaseNotes=[
     ['新增帕底亞地區 寶可夢/地區冒險','Added Paldea Pokémon and regional adventures'],
     ['商店神獸扭蛋機功能更新','Updated the Legendary Pokémon Egg Machine in the shop'],
     ['部分寶可夢技能/特性實裝','Implemented additional Pokémon moves and abilities'],
+    ['實裝太晶化系統','Implemented the Terastallization system'],
     ['全新200關內容 目前開發進度40%','Development of the new 200-stage content is 40% complete.']
   ]},
   {version:'0.9.2',date:'2026-12-12',changes:[
@@ -10956,9 +10957,10 @@ function contextualRewardWeights(ids,run){
 const signatureDiscOfferChance=.10;
 function eligibleSignatureDiscs(run){return Object.entries(technicalMachines).filter(([id,tm])=>id.startsWith('signature:')&&run.team.some(mon=>tm.species.has(mon.id)&&!mon.moves.includes(tm.name))).map(([id])=>id);}
 function rewardOptions(s){
+  const teraRewardAllowed=mode!=='formal'||lab200.cap(s)!==100||s.stage>50;
   const typesInTeam=new Set(s.team.flatMap(mon=>mon.type));
   const moveTypes=new Set(s.team.flatMap(mon=>mon.moves.map(move=>skillDetails[move]?.type)));
-  const all=Object.keys(rewards).filter(id=>!id.startsWith('p9-shard:')&&!globalThis.galarEvolutionRules?.exclusiveOffer(s,id)&&id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
+  const all=Object.keys(rewards).filter(id=>(id!=='p9-shard'||teraRewardAllowed)&&!id.startsWith('p9-shard:')&&!globalThis.galarEvolutionRules?.exclusiveOffer(s,id)&&id!=='dynamax-band'&&!id.startsWith('mega:')&&!isEvolutionItem(id)&&!technicalMachines[id]?.signature&&(!rewards[id].type||typesInTeam.has(rewards[id].type))&&
     (!s.tutorial||!isNewReward(id))&&playerCanHoldItem(s,id)&&
     (id!=='super-shard'||s.stage>60)&& (id!=='gold-crown'||s.stage>=80)&& (id!=='hp-up'||s.stage>=20)&&
     (!immediateReward(id)||canApplyItem(s,id))&&
@@ -12437,3 +12439,4 @@ refreshReleaseBadge();
 <link rel="stylesheet" href="./assets/lab200.css?v=2"><script src="./assets/lab-gyms.js?v=3"></script><script src="./assets/lab200.js?v=4"></script>
 <script defer src="./assets/player-account.js?v=20261210-account-recovery-1"></script>
 </html>
+<script src="./assets/tera-glow-config.js?v=20261222-1"></script><script src="./assets/tera-glow.js?v=20261222-1"></script>

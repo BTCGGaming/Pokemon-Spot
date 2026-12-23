@@ -7751,6 +7751,19 @@ function initializeNewPlayerProfile(){
   saveProfile();
   return true;
 }
+// Paldea opened after older profiles received their default starter roster.
+// Fill only the three missing entries; saved individuals and family records stay intact.
+function ensurePaldeaStarters(){
+  let changed=false;
+  for(const id of regionalStarters.paldea??[]){
+    if(!speciesById(id))continue;
+    for(const key of ['caught','unlocked','seen']){
+      if(!profile[key].includes(id)){profile[key].push(id);changed=true;}
+    }
+  }
+  if(changed)saveProfile();
+  return changed;
+}
 function completeStage(s,message){
   if(s.won) return;
   s.won=true;
@@ -12386,6 +12399,7 @@ globalThis.installSetupShinyDefaults?.();
 globalThis.installReleaseRewards?.();
 globalThis.installGameLocales?.();
 initializeNewPlayerProfile();
+ensurePaldeaStarters();
 state=fresh();
 render();
 showDex();
@@ -12439,4 +12453,4 @@ refreshReleaseBadge();
 <link rel="stylesheet" href="./assets/lab200.css?v=2"><script src="./assets/lab-gyms.js?v=3"></script><script src="./assets/lab200.js?v=4"></script>
 <script defer src="./assets/player-account.js?v=20261210-account-recovery-1"></script>
 </html>
-<script src="./assets/tera-glow-config.js?v=20261222-1"></script><script src="./assets/tera-glow.js?v=20261222-1"></script>
+<script src="./assets/tera-glow-config.js?v=20261222-1"></script><script src="./assets/tera-glow.js?v=20261222-2"></script>

@@ -8,7 +8,7 @@
   return pendingLocal.then(()=>{const key=decodeURIComponent(new URL(src).pathname).match(/\/assets\/.+$/)?.[0]?.slice(1);return globalThis.teraGlowLocal[key]??src});
  }
  const pattern=new Image();pattern.src=cfg.pattern;
- const style=document.createElement('style');style.textContent='.tera-glow-source{visibility:hidden!important}.tera-glow-canvas{position:absolute;pointer-events:none;image-rendering:pixelated;z-index:2}.tera-glow-stars{position:absolute;inset:0;pointer-events:none;z-index:3}.tera-glow-stars img{position:absolute!important;bottom:auto!important;width:1.1cqw!important;height:1.1cqw!important;object-fit:contain;image-rendering:pixelated;animation:tera-glow-star 2.4s infinite steps(5)}@keyframes tera-glow-star{0%,70%,100%{opacity:0;scale:.35}35%{opacity:.95;scale:1.25}}@media(prefers-reduced-motion:reduce){.tera-glow-stars img{animation:none;opacity:.5}}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='.tera-glow-source{visibility:hidden!important}.tera-glow-canvas{position:absolute;pointer-events:none;image-rendering:pixelated;z-index:2}.tera-glow-stars{position:absolute;pointer-events:none;z-index:3}.tera-glow-canvas,.tera-glow-stars{animation:none!important}.tera-glow-stars img{position:absolute!important;bottom:auto!important;width:1.1cqw!important;height:1.1cqw!important;object-fit:contain;image-rendering:pixelated;animation:tera-glow-star 2.4s infinite steps(5)!important}@keyframes tera-glow-star{0%,70%,100%{opacity:0;scale:.35}35%{opacity:.95;scale:1.25}}@media(prefers-reduced-motion:reduce){.tera-glow-stars img{animation:none!important;opacity:.5}}';document.head.append(style);
  function build(side){
   const canvas=document.createElement('canvas');canvas.className='tera-glow-canvas';
   const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return null;
@@ -37,16 +37,20 @@
   };
   e.paint=()=>{
    const img=e.original;if(!e.active||!img?.isConnected||!e.ready)return;
-   const cs=getComputedStyle(img),w=img.clientWidth,h=img.clientHeight;
+   const cs=getComputedStyle(img),w=parseFloat(cs.width),h=parseFloat(cs.height);
    const hidden=img.hidden||cs.display==='none'||!w||!h;
    canvas.hidden=stars.hidden=hidden;if(hidden)return;
    img.classList.add('tera-glow-source');
-   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-   Object.assign(canvas.style,{left:img.offsetLeft+'px',top:img.offsetTop+'px',width:w+'px',height:h+'px',transform:cs.transform,transformOrigin:cs.transformOrigin,opacity:cs.opacity,filter:cs.filter});
+   const pixelWidth=Math.max(1,Math.round(w)),pixelHeight=Math.max(1,Math.round(h));
+   if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight}
+   // offsetLeft/clientWidth omit CSS translate and round fractional layout pixels.
+   // Follow the live sprite's full box and transform, including attack animations.
+   const placement={left:cs.left,top:cs.top,width:cs.width,height:cs.height,translate:cs.translate,rotate:cs.rotate,scale:cs.scale,transform:cs.transform,transformOrigin:cs.transformOrigin,opacity:cs.opacity,filter:cs.filter};
+   Object.assign(canvas.style,placement);Object.assign(stars.style,placement);
    const speed=Number(battleSpeed)||1;
-   for(const star of stars.children)star.style.animationDuration=2.4/speed+'s';
+   for(const star of stars.children)star.style.setProperty('animation-duration',2.4/speed+'s','important');
    const rgb=[1,3,5].map(i=>parseInt((colors[e.type]??colors.星晶).slice(i,i+2),16)/255);
-   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.imageSize,e.image.naturalWidth,e.image.naturalHeight);gl.uniform2f(uniforms.boxSize,w,h);gl.uniform3f(uniforms.teraColor,...rgb);gl.uniform1f(uniforms.elapsed,reducedMotion.matches?0:clock);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+   gl.viewport(0,0,pixelWidth,pixelHeight);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);gl.uniform2f(uniforms.imageSize,e.image.naturalWidth,e.image.naturalHeight);gl.uniform2f(uniforms.boxSize,w,h);gl.uniform3f(uniforms.teraColor,...rgb);gl.uniform1f(uniforms.elapsed,reducedMotion.matches?0:clock);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   };
   return e;
  }
